@@ -1,5 +1,4 @@
-import {Video} from '@remotion/media';
-import {AbsoluteFill, staticFile} from 'remotion';
+import {AbsoluteFill, OffthreadVideo, staticFile} from 'remotion';
 import {INK} from './phong_chu';
 import {usePop} from './hieu_ung_bat';
 
@@ -25,7 +24,7 @@ export const PipFrame: React.FC<{src: string}> = ({src}) => {
         }}
       >
         <div style={{width: '100%', height: '100%', boxSizing: 'border-box', borderRadius: 23, border: '6px solid #FFFFFF', background: '#FFFFFF', overflow: 'hidden'}}>
-          <Video src={staticFile(src)} muted style={{width: '100%', height: '100%', objectFit: 'cover', borderRadius: 17, display: 'block'}} />
+          <OffthreadVideo src={staticFile(src)} muted style={{width: '100%', height: '100%', objectFit: 'cover', borderRadius: 17, display: 'block'}} />
         </div>
       </div>
     </AbsoluteFill>

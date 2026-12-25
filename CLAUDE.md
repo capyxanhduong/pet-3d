@@ -65,6 +65,12 @@ Frame đếm từ **0**, `end_frame` không tính vào. **Frame Blender = frame 
 - `cut_to()` chỉ khi có mục đích rõ: tua thời gian, cận cảnh mặt cắt, góc POV, chèn PiP.
 - Không bao giờ teleport nhân vật trước ống kính.
 
+## Luật đạo diễn (cứng)
+- **Nhịp hành động 3 giây:** trong cảnh chính, tuyệt đối không để thú cưng nằm im một chỗ quá **2 giây** (60 khung); cứ mỗi **2–3 giây** phải có thay đổi rõ: hành động của thú, đạo cụ hạ cánh, hoặc góc lia máy.
+- **Bối cảnh PiP 3D (`pip_*.py`):** mỗi clip phải thuộc đúng một trong hai dạng:
+  - (a) **Sơ đồ / giải thích cơ chế 3D:** nền studio sáng, phẳng, riêng biệt, không giống mặt tủ trong phòng.
+  - (b) **Cận cảnh trong bể:** bắt buộc dựng lại đúng nền bể (đất / sỏi / nước) và vách kính phía sau, để không bị hiểu nhầm là thú nằm ngoài tủ.
+
 ## API Blender 5.3
 - Sửa keyframe qua `bpy_extras.anim_utils.action_get_channelbag_for_slot(anim.action, anim.action_slot)`. **Không** dùng `action.fcurves`.
 - Viền: inverted-hull `Solidify`, `use_backface_culling = True`, `use_backface_culling_shadow = True`.

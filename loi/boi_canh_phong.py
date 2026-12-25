@@ -62,19 +62,69 @@ def _wall():
             petals.append(pts)
             hearts.append([(x + 0.009 * math.cos(i / 10 * math.tau), 0, z + 0.009 * math.sin(i / 10 * math.tau))
                            for i in range(10)])
+    stripe = toon(_mix(WALL, "#B08A50", 0.09), "wall_stripe")
+    stripes = [[(x - 0.035, 0, 0), (x + 0.035, 0, 0), (x + 0.035, 0, 3.8), (x - 0.035, 0, 3.8)]
+               for x in (i * 0.42 + 0.105 for i in range(-10, 10))]
+    _mesh_from_faces("wall_stripes", stripes, stripe, WALL_Y - 0.0005)
+    box("baseboard", (9.0, 0.018, 0.11), (0, WALL_Y - 0.009, 0.055), toon(_mix(WALL, WOOD, 0.45)), bevel=0.004)
     _mesh_from_faces("wall_flowers_petal", petals, petal, WALL_Y - 0.001)
     _mesh_from_faces("wall_flowers_heart", hearts, heart, WALL_Y - 0.002)
 
 
-def _picture(x, z, w, h, sky, hill):
+def _oval(cx, cz, rx, rz, segments=20):
+    return [(cx + rx * math.cos(i / segments * math.tau), 0, cz + rz * math.sin(i / segments * math.tau))
+            for i in range(segments)]
+
+
+def _layers(x, y, z, layers):
+    """Flat toon shapes stacked back to front, each a hair in front of the one before."""
+    for depth, (colour, shapes) in enumerate(layers):
+        for pts in shapes:
+            polygon("art_layer", pts, toon(colour), (x, y - depth * 0.0006, z))
+
+
+def _landscape(hw, hh):
+    """Sun, cloud, two hills and a tree."""
+    return [
+        ("#F6D36B", [_oval(0.052, 0.082, 0.026, 0.026)]),
+        ("#FBF8EF", [_oval(-0.055, 0.070, 0.028, 0.015), _oval(-0.028, 0.078, 0.022, 0.020),
+                     _oval(-0.006, 0.068, 0.024, 0.013)]),
+        ("#A9C79A", [[(-hw, 0, -hh), (hw, 0, -hh), (hw, 0, 0.012), (0.045, 0, 0.034), (-0.02, 0, -0.03),
+                      (-hw, 0, -0.01)]]),
+        ("#7FA86C", [[(-hw, 0, -hh), (hw, 0, -hh), (hw, 0, -0.065), (0.02, 0, -0.045), (-0.055, 0, -0.012),
+                      (-hw, 0, -0.055)]]),
+        ("#8A5A38", [[(0.050, 0, -0.085), (0.062, 0, -0.085), (0.062, 0, -0.035), (0.050, 0, -0.035)]]),
+        ("#558A52", [_oval(0.056, -0.020, 0.028, 0.034)]),
+    ]
+
+
+def _lotus_pond(hw, hh):
+    """Sun, water, lily pads and one lotus."""
+    def petal(angle, length, width):
+        a = math.radians(angle)
+        ux, uz, base = math.sin(a), math.cos(a), -0.050
+        return [(0.012, 0, base), (0.012 + ux * length * 0.5 + uz * width, 0, base + uz * length * 0.5 - ux * width),
+                (0.012 + ux * length, 0, base + uz * length),
+                (0.012 + ux * length * 0.5 - uz * width, 0, base + uz * length * 0.5 + ux * width)]
+
+    return [
+        ("#F6E2A0", [_oval(-0.048, 0.078, 0.030, 0.030)]),
+        ("#8FC6C4", [[(-hw, 0, -hh), (hw, 0, -hh), (hw, 0, -0.022), (-hw, 0, -0.022)]]),
+        ("#6FA35A", [_oval(-0.052, -0.085, 0.040, 0.016), _oval(0.058, -0.108, 0.034, 0.014),
+                     _oval(0.018, -0.056, 0.046, 0.017)]),
+        ("#E58FA3", [petal(-58, 0.058, 0.014), petal(58, 0.058, 0.014)]),
+        ("#F2AEBE", [petal(-28, 0.070, 0.016), petal(28, 0.070, 0.016)]),
+        ("#FBD3DC", [petal(0, 0.078, 0.017)]),
+    ]
+
+
+def _picture(x, z, w, h, sky, art):
     y = WALL_Y - 0.018
     box("frame", (w, 0.03, h), (x, y, z), toon("#9A6740"))
     box("mat", (w - 0.06, 0.008, h - 0.06), (x, y - 0.017, z), toon("#FBF3E2"), bevel=0, outline=False)
     iw, ih = w - 0.12, h - 0.12
     box("art_sky", (iw, 0.006, ih), (x, y - 0.022, z), toon(sky), bevel=0, outline=False)
-    polygon("art_hill", [(-iw / 2, 0, -ih / 2), (iw / 2, 0, -ih / 2), (iw / 2, 0, -ih * 0.2),
-                         (iw * 0.1, 0, ih * 0.08), (-iw / 2, 0, -ih * 0.25)],
-            toon(hill), (x, y - 0.027, z))
+    _layers(x, y - 0.0265, z, art(iw / 2, ih / 2))
 
 
 def _clock(x, z):
@@ -169,8 +219,8 @@ def build_room(scene):
     _wall()
     _floor()
     _cabinet()
-    for x, sky, hill in ((-0.23, "#BFD9E6", "#8DB277"), (0.23, "#F3CFAE", "#C98262")):
-        _picture(x, 1.50, 0.34, 0.40, sky, hill)   # same size, same height, centred behind the tank
+    for x, sky, art in ((-0.23, "#BFD9E6", _landscape), (0.23, "#F3CFAE", _lotus_pond)):
+        _picture(x, 1.50, 0.34, 0.40, sky, art)   # same size, same height, centred behind the tank
     _clock(0.0, 1.88)
     plant(0.76, 0.14)
     return _lights(scene)

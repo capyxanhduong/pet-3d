@@ -6,7 +6,7 @@ import bpy
 
 from .hinh_khoi import box, polygon
 from .vien_muc import skip_outline
-from .vat_lieu_toon import flat, glass, toon, toon_water
+from .vat_lieu_toon import contact_shadow, flat, glass, toon, toon_water
 
 SIZE = (0.90, 0.45, 0.42)
 FRAME = "#2A272E"
@@ -59,6 +59,11 @@ def build_terrarium(center, base_z, label=LABEL_TEXT, water_level=0.0, substrate
         for sy in (-1, 1):
             box("post", (BAR, BAR, h - 2 * BAR), (sx * (w - BAR) / 2, sy * (d - BAR) / 2, h / 2), frame,
                 0.003, thickness=0.004, parent=root)
+
+    # soft contact shadow so the tank sits on the cabinet; 2 cm wider than the base on every side
+    sx, sy = w / 2 + 0.02, d / 2 + 0.02
+    polygon("bong_day_be", [(-sx, -sy, 0), (sx, -sy, 0), (sx, sy, 0), (-sx, sy, 0)], contact_shadow(sx, sy),
+            loc=(0, 0, 0.001), parent=root)
 
     g = glass()
     hw, hd = (w - BAR) / 2, (d - BAR) / 2

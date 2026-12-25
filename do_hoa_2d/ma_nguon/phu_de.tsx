@@ -4,8 +4,8 @@ import type {Word} from './kieu_du_lieu';
 
 // Band y = 1230-1415, centre 1320 (the band is not symmetric around the centre line).
 const CENTER_Y = 1320;
-const SIZE = 72;
-const STROKE = 9;
+const SIZE = 66;
+const STROKE = 6.5;
 const MAX_CHARS = 13; // two words longer than this together are shown one at a time
 const HOLD = 9; // keep a group on screen through pauses up to this many frames
 
@@ -58,6 +58,7 @@ const Line: React.FC<{words: Word[]; emphasis: Set<string>}> = ({words, emphasis
           WebkitTextStroke: `${STROKE * 2}px ${INK}`,
           paintOrder: 'stroke fill',
           strokeLinejoin: 'round',
+          textShadow: '0 4px 0 rgba(24,24,27,0.35)',
         }}
       >
         {words.map((w, i) => (

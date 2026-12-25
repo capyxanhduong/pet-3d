@@ -7,6 +7,7 @@ Thông số do chủ kênh cung cấp. Mục ghi **(code)** đã được hiện
 - Toon 2–3 bước: `Diffuse (Roughness 1.0, không specular) → Shader to RGB → ColorRamp (constant)`.
 - Viền Inverted Hull (`Solidify`, lật normal), màu mực ấm trong dải `#290700`–`#2E1A00` (đang dùng `#290700`), dày `0.004–0.008 m`.
 - **Tắt outline** cho kính, nước, bóng, hoa văn tường.
+- Đáy bể có bóng tiếp xúc mềm `bong_day_be` (`#2E1A00`, rộng hơn đáy `0.02 m` mỗi cạnh). Khung kính không đổ bóng.
 - Kính: trong suốt, vệt chéo trắng `alpha 0.18`. Nước: `toon_water()` (`#4FA3B5`, alpha 0.55). Gỗ: `toon_wood()` vân 8–10%.
 
 ## 2. Bảng màu theo bối cảnh
@@ -26,10 +27,16 @@ Viền mực `#290700`. Khung bể `#2A272E`.
 - `cut_to()` **chỉ** khi nhảy mốc thời gian, đổi POV hoặc mặt cắt.
 - Lens 45 mm, `shift_y -0.05`. Vùng an toàn: trừ 20% trên và 30% dưới.
 
+### Luật đạo diễn (cứng)
+- **Nhịp hành động 3 giây:** trong cảnh chính, tuyệt đối không để thú cưng nằm im một chỗ quá **2 giây** (60 khung); cứ mỗi **2–3 giây** phải có thay đổi rõ: hành động của thú, đạo cụ hạ cánh, hoặc góc lia máy.
+- **Bối cảnh PiP 3D (`pip_*.py`):** mỗi clip phải thuộc đúng một trong hai dạng:
+  - (a) **Sơ đồ / giải thích cơ chế 3D:** nền studio sáng, phẳng, riêng biệt, không giống mặt tủ trong phòng.
+  - (b) **Cận cảnh trong bể:** bắt buộc dựng lại đúng nền bể (đất / sỏi / nước) và vách kính phía sau, để không bị hiểu nhầm là thú nằm ngoài tủ.
+
 ## 4. Remotion 2D (code: `do_hoa_2d/`, khung 1080×1920)
 Font **Be Vietnam Pro 800**, đóng gói sẵn trong dự án (không tải mạng khi render).
 
-- **Sub (`SubOverlay`):** 1–2 chữ, tự gom từ `tu_ngu.json`; vùng `y = 1230–1415 px`, tâm `1320 px`; cỡ `72 px`; chữ `#FFFFFF`, viền `#18181B` `9 px`; từ nhấn `#FFB84D` (danh sách `emphasis`); pop-in 3 frame.
+- **Sub (`SubOverlay`):** 1–2 chữ, tự gom từ `tu_ngu.json`; vùng `y = 1230–1415 px`, tâm `1320 px`; cỡ `66 px`; chữ `#FFFFFF`, viền `#18181B` `6.5 px` (nét ngoài, stroke `13 px`), đổ bóng `0 4px 0 rgba(24,24,27,0.35)`; từ nhấn `#FFB84D` (danh sách `emphasis`); pop-in 3 frame.
 - **PiP (`PipFrame`):** `y = 180–760 px`, `x = 60–1020 px`, bo góc `28 px`, viền kép trắng `6 px` + `#18181B` `5 px`, đổ bóng nhẹ, pop-in/out. Clip là **3D Blender** cùng shader, dựng ngang `1216×720` (`init_scene(frames, pip=True)`).
 - **Tua lại (`RewindOverlay`):** pill `◀◀ TUA LẠI` góc trên trái + chớp trắng nhẹ (tối đa 16%).
 - **Callout Pill (`CalloutPill`):** bo tròn `999 px`, chữ `50 px`, icon vẽ SVG.
@@ -41,7 +48,9 @@ Font **Be Vietnam Pro 800**, đóng gói sẵn trong dự án (không tải mạ
 | `alert` | `#EF4444` (hoặc `#F97316`) | `5 px` | `#FFFFFF` | `alert` | Nhịp lỗi trực quan, Twist 70–80% |
 
 Icon có sẵn: `check`, `alert`, `temp`, `sun`, `drop`, `none`. Không gõ `✓` vào `text`, icon đã có.
-Vị trí mặc định của pill tránh đáy bể (chỗ có thú và đạo cụ): `y = 600`, hoặc `y = 850` khi đang có PiP. Muốn khác thì đặt `y` trong `nhip_phim.json`.
+Vị trí mặc định của pill: `y = 340` (trên tường, cao hơn viền bể), hoặc `y = 830` khi đang có PiP. Muốn khác thì đặt `y` trong `nhip_phim.json`.
+
+- Video nền và PiP dùng `OffthreadVideo`; `xuat_2d.py` render với `--concurrency=2`.
 
 ## 4b. Âm thanh (code: `cong_cu/tron_am_thanh.py`)
 - `giong_doc.wav` giữ nguyên, ưu tiên tuyệt đối. SFX trong `am_thanh/hieu_ung/`, đặt mốc trong `nhip_phim.json`, thường `-8` đến `-16 dB`.

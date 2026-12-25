@@ -127,7 +127,7 @@ def main():
     cli = ["node", str(REMOTION / "node_modules" / "@remotion" / "cli" / "remotion-cli.js"), "render",
            "ma_nguon/diem_vao.ts", "Episode"]
     common = [f"--props={stage / 'props.json'}", f"--public-dir={stage / 'public'}", f"--scale={width / 1080!r}",
-              "--log=error"]
+              "--log=error", "--concurrency=2"]
     if args.frames:
         out = folder / "xuat" / f"_frames_{args.preset}"
         shutil.rmtree(out, ignore_errors=True)

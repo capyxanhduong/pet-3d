@@ -1,5 +1,4 @@
-import {Video} from '@remotion/media';
-import {AbsoluteFill, Sequence, staticFile} from 'remotion';
+import {AbsoluteFill, OffthreadVideo, Sequence, staticFile} from 'remotion';
 import {CalloutPill} from './nhan_noi_bat';
 import {PipFrame} from './khung_pip';
 import {RewindOverlay} from './tua_lai';
@@ -9,14 +8,14 @@ import type {EpisodeProps, Span} from './kieu_du_lieu';
 const at = (s: Span) => ({from: s.start_frame, durationInFrames: s.end_frame - s.start_frame});
 
 // Default pill height keeps clear of the tank floor, where the animal and the props are:
-// above the tank, or over the empty glass right under the PiP window.
+// on the wall well above the rim, or right under the PiP window.
 const calloutY = (c: Span & {y?: number}, pips: Span[]) =>
-  c.y ?? (pips.some((p) => p.start_frame < c.end_frame && c.start_frame < p.end_frame) ? 850 : 600);
+  c.y ?? (pips.some((p) => p.start_frame < c.end_frame && c.start_frame < p.end_frame) ? 830 : 340);
 
 export const Episode: React.FC<EpisodeProps> = (p) => (
   <AbsoluteFill style={{backgroundColor: 'black'}}>
     {p.main ? (
-      <Video src={staticFile(p.main)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+      <OffthreadVideo src={staticFile(p.main)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
     ) : null}
     {p.rewinds.map((r, i) => (
       <Sequence key={`rewind-${i}`} name="Rewind" {...at(r)}>

@@ -179,3 +179,50 @@ def toon_water(hex_color="#4FA3B5", alpha=0.55, name="toon_water"):
     mat.surface_render_method = "BLENDED"
     mat.use_backface_culling = True
     return mat
+
+
+def contact_shadow(half_x, half_y, hex_color="#2E1A00", strength=0.62, fade=0.03, core=0.45, name="bong_tiep_xuc"):
+    """Soft unlit shadow for a flat quad centred on its object origin.
+
+    Alpha is 0 at the quad edge, peaks `fade` metres inward (under the base of whatever stands on it)
+    and eases down to strength * core towards the middle, so the floor stays readable.
+    """
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    mat = new_material(name)
+    n, ln = mat.node_tree.nodes, mat.node_tree.links
+
+    def math(op, a, b):
+        node = n.new("ShaderNodeMath")
+        node.operation = op
+        for i, v in enumerate((a, b)):
+            if isinstance(v, (int, float)):
+                node.inputs[i].default_value = v
+            else:
+                ln.new(v, node.inputs[i])
+        return node.outputs[0]
+
+    coord = n.new("ShaderNodeTexCoord")
+    sep = n.new("ShaderNodeSeparateXYZ")
+    ln.new(coord.outputs["Object"], sep.inputs[0])
+    def clamp01(v):
+        return math("MINIMUM", math("MAXIMUM", v, 0.0), 1.0)
+
+    inward = [math("SUBTRACT", half, math("ABSOLUTE", axis, 0.0))
+              for axis, half in ((sep.outputs[0], half_x), (sep.outputs[1], half_y))]
+    depth = math("MINIMUM", inward[0], inward[1])       # distance from the nearest edge
+    rise = clamp01(math("DIVIDE", depth, fade))
+    ease = clamp01(math("DIVIDE", math("SUBTRACT", depth, fade), 0.07))
+    level = math("SUBTRACT", 1.0, math("MULTIPLY", ease, 1.0 - core))
+    alpha = math("MULTIPLY", math("MULTIPLY", rise, level), strength)
+    tr = n.new("ShaderNodeBsdfTransparent")
+    emit = n.new("ShaderNodeEmission")
+    emit.inputs["Color"].default_value = lin(hex_color)
+    mix = n.new("ShaderNodeMixShader")
+    out = n.new("ShaderNodeOutputMaterial")
+    ln.new(alpha, mix.inputs[0])
+    ln.new(tr.outputs[0], mix.inputs[1])
+    ln.new(emit.outputs[0], mix.inputs[2])
+    ln.new(mix.outputs[0], out.inputs["Surface"])
+    mat.surface_render_method = "BLENDED"
+    return mat
