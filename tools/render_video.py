@@ -2,6 +2,8 @@
 
 python tools/render_video.py <blend_path> <draft|final> [--out <name>]
   draft = 360x640, 10 samples      final = 1080x1920, 32 samples
+  PiP clips (scene["is_pip"]): draft 608x360, final 1216x720, same samples.
+--out: a bare name goes to out/<name>.mp4, a path ending in .mp4 is used as given.
 Frame range and fps come from <blend>.meta.json (written by core.scene_base.save_blend).
 """
 import argparse
@@ -13,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BLENDER = r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
 PRESETS = {"draft": (360, 640, 10, "draft_360p"), "final": (1080, 1920, 32, "final_1080")}
+PIP_SIZES = {"draft": (608, 360), "final": (1216, 720)}
 WORKERS = 2
 
 parser = argparse.ArgumentParser()
@@ -28,7 +31,13 @@ if not blend.exists() or not meta_path.exists():
 meta = json.loads(meta_path.read_text(encoding="utf-8"))
 first, last = meta["frame_start"], meta["frame_end"]
 width, height, samples, suffix = PRESETS[args.preset]
-name = args.out or f"{blend.stem}_{suffix}"
+if meta.get("is_pip"):
+    width, height = PIP_SIZES[args.preset]
+if args.out and args.out.endswith(".mp4"):
+    result = Path(args.out).resolve()
+else:
+    result = ROOT / "out" / f"{args.out or f'{blend.stem}_{suffix}'}.mp4"
+name = result.stem
 
 total = last - first + 1
 size = -(-total // WORKERS)
@@ -51,8 +60,7 @@ if any([w.wait() for w in workers]):
 
 listing = chunk_dir / "list.txt"
 listing.write_text("".join(f"file '{f.as_posix()}'\n" for f in files), encoding="utf-8")
-(ROOT / "out").mkdir(exist_ok=True)
-result = ROOT / "out" / f"{name}.mp4"
+result.parent.mkdir(parents=True, exist_ok=True)
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing),
                 "-c", "copy", str(result)], check=True)
 print("VIDEO", result, f"({total} frames, {len(chunks)} workers)")

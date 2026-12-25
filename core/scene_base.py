@@ -5,13 +5,18 @@ from pathlib import Path
 import bpy
 
 
-def init_scene(frames, fps=30):
-    """Fresh 9:16 EEVEE scene at final quality (1080x1920, 32 samples)."""
+PIP_SIZE = (1216, 720)      # aspect of the PiP window in Remotion (inner 938x558)
+
+
+def init_scene(frames, fps=30, pip=False):
+    """Fresh EEVEE scene at final quality: 1080x1920, or PIP_SIZE for a picture-in-picture clip."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     r = scene.render
     r.engine = "BLENDER_EEVEE"   # Blender 5.x name of EEVEE Next
-    r.resolution_x, r.resolution_y, r.resolution_percentage = 1080, 1920, 100
+    r.resolution_x, r.resolution_y = PIP_SIZE if pip else (1080, 1920)
+    r.resolution_percentage = 100
+    scene["is_pip"] = pip
     r.fps = fps
     r.film_transparent = False
     r.use_motion_blur = False
@@ -42,6 +47,7 @@ def save_blend(path):
     meta = {"frame_start": scene.frame_start, "frame_end": scene.frame_end, "fps": scene.render.fps,
             "subject_objects": [n for n, r in tagged if r in ("pet", "prop")],
             "tank_name": next((n for n, r in tagged if r == "tank"), None),
+            "is_pip": bool(scene.get("is_pip", False)),
             "camera_cuts": list(scene.get("cut_frames", []))}
     path.with_suffix(".meta.json").write_text(json.dumps(meta), encoding="utf-8")
     print("SAVED", path)

@@ -2,6 +2,7 @@
 import math
 from dataclasses import dataclass
 
+import bpy
 from mathutils import Vector
 
 from .scene_base import key
@@ -14,17 +15,24 @@ def add_prop(obj, at_frame, enter="drop_bounce", height=0.6, duration=18, offset
              role="prop"):
     """Animate `obj` into its current place, starting at `at_frame`. Never teleports.
 
-    drop_bounce: waits `height` above its place, falls with gravity, one small bounce.
-    slide_in:    waits at place + offset, eases in.
+    drop_bounce: appears `height` above its place, falls with gravity, one small bounce.
+    slide_in:    appears at place + offset, eases in.
     pop_scale:   scales up from zero with a slight overshoot.
-    Before at_frame the object holds its start state (no hide_viewport toggling).
+    Until at_frame - 1 the object has zero scale (no hide_viewport toggling). obj["appear_frame"]
+    tells tools/validate.py when to start checking it.
     """
     if enter not in ENTERS:
         raise ValueError(f"enter must be one of {ENTERS}")
     if "role" not in obj:
         obj["role"] = role
-    rest = obj.location.copy()
+    obj["appear_frame"] = at_frame
+    rest, base = obj.location.copy(), obj.scale.copy()
     end = at_frame + duration
+    first = bpy.context.scene.frame_start
+    if enter != "pop_scale" and at_frame > first:
+        for f in sorted({first, at_frame - 1}):
+            key(obj, "scale", f, (0, 0, 0))
+        key(obj, "scale", at_frame, base)
     if enter == "drop_bounce":
         for f in range(at_frame, end + 1):
             u = (f - at_frame) / duration
@@ -36,7 +44,6 @@ def add_prop(obj, at_frame, enter="drop_bounce", height=0.6, duration=18, offset
             u = (f - at_frame) / duration
             key(obj, "location", f, rest + Vector(offset) * (1 - u * u * (3 - 2 * u)))
     else:
-        base = obj.scale.copy()
         mid = at_frame + round(duration * 0.7)
         for f, s in ((at_frame, 0.0), (mid, 1.12), (end, 1.0)):
             key(obj, "scale", f, base * s)

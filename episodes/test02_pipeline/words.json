@@ -1,0 +1,135 @@
+[
+ {
+  "word": "Bé",
+  "start": 0.2,
+  "end": 0.512,
+  "start_frame": 6,
+  "end_frame": 15
+ },
+ {
+  "word": "rắn",
+  "start": 0.539,
+  "end": 0.852,
+  "start_frame": 16,
+  "end_frame": 26
+ },
+ {
+  "word": "khát",
+  "start": 0.879,
+  "end": 1.191,
+  "start_frame": 26,
+  "end_frame": 36
+ },
+ {
+  "word": "nước",
+  "start": 1.218,
+  "end": 1.531,
+  "start_frame": 37,
+  "end_frame": 46
+ },
+ {
+  "word": "rồi.",
+  "start": 1.558,
+  "end": 1.87,
+  "start_frame": 47,
+  "end_frame": 56
+ },
+ {
+  "word": "Bể",
+  "start": 2.247,
+  "end": 2.56,
+  "start_frame": 67,
+  "end_frame": 77
+ },
+ {
+  "word": "này",
+  "start": 2.587,
+  "end": 2.899,
+  "start_frame": 78,
+  "end_frame": 87
+ },
+ {
+  "word": "thiếu",
+  "start": 2.926,
+  "end": 3.239,
+  "start_frame": 88,
+  "end_frame": 97
+ },
+ {
+  "word": "chén",
+  "start": 3.266,
+  "end": 3.578,
+  "start_frame": 98,
+  "end_frame": 107
+ },
+ {
+  "word": "nước.",
+  "start": 3.605,
+  "end": 3.918,
+  "start_frame": 108,
+  "end_frame": 118
+ },
+ {
+  "word": "Thả",
+  "start": 4.295,
+  "end": 4.607,
+  "start_frame": 129,
+  "end_frame": 138
+ },
+ {
+  "word": "chén",
+  "start": 4.634,
+  "end": 4.947,
+  "start_frame": 139,
+  "end_frame": 148
+ },
+ {
+  "word": "vào",
+  "start": 4.974,
+  "end": 5.286,
+  "start_frame": 149,
+  "end_frame": 159
+ },
+ {
+  "word": "đáy",
+  "start": 5.313,
+  "end": 5.625,
+  "start_frame": 159,
+  "end_frame": 169
+ },
+ {
+  "word": "bể.",
+  "start": 5.653,
+  "end": 5.965,
+  "start_frame": 170,
+  "end_frame": 179
+ },
+ {
+  "word": "Giờ",
+  "start": 6.342,
+  "end": 6.654,
+  "start_frame": 190,
+  "end_frame": 200
+ },
+ {
+  "word": "thì",
+  "start": 6.682,
+  "end": 6.994,
+  "start_frame": 200,
+  "end_frame": 210
+ },
+ {
+  "word": "uống",
+  "start": 7.021,
+  "end": 7.333,
+  "start_frame": 211,
+  "end_frame": 220
+ },
+ {
+  "word": "thôi!",
+  "start": 7.361,
+  "end": 7.673,
+  "start_frame": 221,
+  "end_frame": 230
+ }
+]

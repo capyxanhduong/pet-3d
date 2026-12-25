@@ -12,13 +12,13 @@ Thông số do chủ kênh cung cấp. Mục ghi **(code)** đã được hiện
 ## 2. Bảng màu theo bối cảnh
 | Bối cảnh | Tường / nền | Gỗ / phụ | Sàn / đất |
 |---|---|---|---|
-| Phòng ấm | `#DFC193` | `#804B29` | `#C88344` |
+| **Phòng ấm (chuẩn chính thức)** | `#E8D8B8` | `#7D5032` | `#C37542` |
 | Phòng sáng | `#CBE2E1` | `#D1B5AC` | `#D8E2DC` |
 | Ngoại cảnh | `#A6D6DA` | `#718943` | `#345565` |
 
-> `core/room_stage.py` đang dùng bảng phòng ấm của bản V1 đã duyệt (`#E8D8B8` / `#7D5032` / `#C37542`), **chưa** đổi sang cột "Phòng ấm" ở trên. Phòng sáng và ngoại cảnh chưa dựng. Đổi màu cần người dùng duyệt.
+> Phòng ấm là bảng đang dùng trong `core/room_stage.py`, đã được duyệt ở Test #1: **không đổi**. Phòng sáng và ngoại cảnh chưa dựng.
 
-Màu đo thêm từ mẫu chuẩn: viền `#290700`; khung bể `#202125`–`#2A272E` (code: `#2A272E`); tủ gỗ `#804B29` / `#5C2F19`; sàn `#C88344` / `#C37542`; tường `#DFC193` / `#E8D8B8`.
+Viền mực `#290700`. Khung bể `#2A272E`.
 
 ## 3. Camera (code: `core/camera_rig.py`)
 - **One-Take là mặc định.**
@@ -26,11 +26,27 @@ Màu đo thêm từ mẫu chuẩn: viền `#290700`; khung bể `#202125`–`#2A
 - `cut_to()` **chỉ** khi nhảy mốc thời gian, đổi POV hoặc mặt cắt.
 - Lens 45 mm, `shift_y -0.05`. Vùng an toàn: trừ 20% trên và 30% dưới.
 
-## 4. Remotion 2D (khung 1080×1920)
-- **Sub:** 1–2 chữ, `y = 1230–1415 px` (tâm `1320 px`), cỡ `68–80 px`, chữ trắng, viền `#18181B` `8–10 px`, từ nhấn `#FFB84D`.
-- **Callout Pill:** 3 loại (chủ kênh chưa mô tả chi tiết từng loại: hỏi trước khi dựng).
-- **PiP:** nửa trên, `y = 180–760 px`, ghép clip **3D Blender** cùng phong cách Toon.
-- **Overlay:** `◀◀ TUA LẠI`.
+## 4. Remotion 2D (code: `remotion/`, khung 1080×1920)
+Font **Be Vietnam Pro 800**, đóng gói sẵn trong dự án (không tải mạng khi render).
+
+- **Sub (`SubOverlay`):** 1–2 chữ, tự gom từ `words.json`; vùng `y = 1230–1415 px`, tâm `1320 px`; cỡ `72 px`; chữ `#FFFFFF`, viền `#18181B` `9 px`; từ nhấn `#FFB84D` (danh sách `emphasis`); pop-in 3 frame.
+- **PiP (`PipFrame`):** `y = 180–760 px`, `x = 60–1020 px`, bo góc `28 px`, viền kép trắng `6 px` + `#18181B` `5 px`, đổ bóng nhẹ, pop-in/out. Clip là **3D Blender** cùng shader, dựng ngang `1216×720` (`init_scene(frames, pip=True)`).
+- **Tua lại (`RewindOverlay`):** pill `◀◀ TUA LẠI` góc trên trái + chớp trắng nhẹ (tối đa 16%).
+- **Callout Pill (`CalloutPill`):** bo tròn `999 px`, chữ `50 px`, icon vẽ SVG.
+
+| Loại | Nền | Viền `#18181B` | Chữ | Icon mặc định | Dùng khi |
+|---|---|---|---|---|---|
+| `metric` | `#FFFFFF` | `4 px` | `#18181B` | `temp` | Thông số ngắn: `28–32°C`, `UVB 5.0` |
+| `upgrade` | `#22C55E` (hoặc `#FFB84D`) | `5 px` | `#FFFFFF` | `check` | Chốt đạo cụ vừa lắp: `ĐÃ LẮP NẮP LƯỚI` |
+| `alert` | `#EF4444` (hoặc `#F97316`) | `5 px` | `#FFFFFF` | `alert` | Nhịp lỗi trực quan, Twist 70–80% |
+
+Icon có sẵn: `check`, `alert`, `temp`, `sun`, `drop`, `none`. Không gõ `✓` vào `text`, icon đã có.
+Vị trí mặc định của pill tránh đáy bể (chỗ có thú và đạo cụ): `y = 600`, hoặc `y = 850` khi đang có PiP. Muốn khác thì đặt `y` trong `beats.json`.
+
+## 4b. Âm thanh (code: `tools/audio_master.py`)
+- `voice.wav` giữ nguyên, ưu tiên tuyệt đối. SFX trong `audio/sfx/`, đặt mốc trong `beats.json`, thường `-8` đến `-16 dB`.
+- BGM tùy chọn trong `audio/bgm/`, tự hạ khoảng 10 dB khi có giọng.
+- Đích: `-15.1 LUFS`, True Peak tối đa `-1.2 dBTP`, `48 kHz` stereo AAC.
 
 ## 5. Công thức kịch bản (95–125 s)
 - 6–8 vòng, mỗi vòng: **lỗi trực quan xảy ra trước hoặc song song thoại → giải thích / PiP 3D → đạo cụ nâng cấp bể → chốt nhãn 2D**.
@@ -38,9 +54,9 @@ Màu đo thêm từ mẫu chuẩn: viền `#290700`; khung bể `#202125`–`#2A
 - Kết: kéo lùi khoe bể hoàn chỉnh, loop về `0:00`.
 
 ## 6. Cổng kiểm (`tools/validate.py`)
-1. **Safe-zone:** đầu + cổ thú trong vùng an toàn mọi khung; cả bể, đạo cụ, thú trong `establishing_frames`.
-2. **No-Teleport:** không vật gắn role nào nhảy quá `0.30 m` một khung hoặc bật/tắt hiển thị, trừ `cut_frames`.
-3. **No-Clipping:** không đỉnh nào của thú hoặc đạo cụ nằm trong thành/viền bể hoặc chìm dưới sàn (theo `TankBounds`).
+1. **Safe-zone:** đầu + cổ thú trong vùng an toàn mọi khung; cả bể, đạo cụ, thú trong `establishing_frames`. Cảnh cận (kể cả PiP) thì không khai `establishing_frames`.
+2. **No-Teleport:** không vật gắn role nào nhảy quá `0.30 m` một khung hoặc bật/tắt hiển thị, trừ `cut_frames`. Đạo cụ có `appear_frame` chỉ được kiểm từ khung đó.
+3. **No-Clipping:** không điểm nào trên đỉnh và cạnh (mỗi 8 mm) của thú hoặc đạo cụ nằm trong thành/viền bể hoặc chìm dưới sàn (theo `TankBounds`).
 4. **Curve Pinch:** đường bò không gập gắt hơn `2.5 × radius`.
 5. **Hygiene:** `BLENDER_EEVEE`, `Standard`, `look None`, không DOF, 30 fps, tem `@DuongZoo`, mọi mesh có material và viền đúng slot mực.
 

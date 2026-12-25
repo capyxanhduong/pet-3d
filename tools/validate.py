@@ -6,9 +6,14 @@ Exit code is non-zero if any gate fails. Needs <file>.meta.json (core.scene_base
  1 SAFE-ZONE    pet head+neck in the 9:16 safe area on every frame; tank, props and whole pet too on
                 the frames listed in scene["establishing_frames"] = [first, last, first, last, ...]
  2 NO-TELEPORT  no tagged thing moves > 0.30 m in one frame (or toggles visibility) outside cut_frames
- 3 NO-CLIPPING  no pet or prop vertex inside a tank wall / rim, or under the floor it is over
+ 3 NO-CLIPPING  no pet or prop surface (vertices + points every 8 mm along edges) inside a tank wall /
+                rim, or under the floor it is over
  4 CURVE-PINCH  no pet path bends tighter than 2.5 x its radius
  5 HYGIENE      EEVEE, Standard, no DOF, 30 fps, @DuongZoo label, every mesh has material + outline slot
+
+A pet marks its head with pet["head_verts"] (vertex indices) or pet["head_obj"] (object name, for rigs
+made of several parts). A prop with prop["appear_frame"] (set by add_prop) is ignored before that frame.
+scene["is_pip"] = True: no tank or label needed, and a prop may stand in for the pet as the subject.
 """
 import json
 import sys
@@ -26,6 +31,7 @@ from core.terrarium import LABEL_TEXT  # noqa: E402
 
 SAFE_U, SAFE_V = (0.02, 0.98), (0.30, 0.80)
 MAX_STEP = 0.30
+EDGE_STEP = 0.008   # a wall is 20 mm thick, so a box pushed through it cannot slip between samples
 
 scene = bpy.context.scene
 cam = scene.camera
@@ -34,6 +40,7 @@ if not meta_path.exists():
     sys.exit(f"VALIDATE: {meta_path.name} missing - save the scene with core.scene_base.save_blend")
 meta = json.loads(meta_path.read_text(encoding="utf-8"))
 cuts = set(meta["camera_cuts"])
+is_pip = bool(scene.get("is_pip", False))
 spans = list(scene.get("establishing_frames", []))
 establishing = {f for a, b in zip(spans[::2], spans[1::2]) for f in range(a, b + 1)}
 roles = {}
@@ -42,7 +49,7 @@ for ob in scene.objects:
         roles.setdefault(ob["role"], []).append(ob)
 pets, tanks, props = roles.get("pet", []), roles.get("tank", []), roles.get("prop", [])
 errors = {1: [], 2: [], 3: [], 4: [], 5: []}
-missing = [n for n in [*meta["subject_objects"], meta["tank_name"]] if n not in scene.objects]
+missing = [n for n in [*meta["subject_objects"], meta["tank_name"]] if n and n not in scene.objects]
 if missing:
     sys.exit(f"VALIDATE: listed in meta but not in the scene: {missing}")
 
@@ -54,7 +61,7 @@ for label, ok in (("engine is BLENDER_EEVEE", scene.render.engine == "BLENDER_EE
                   ("30 fps", scene.render.fps == 30 and scene.render.fps_base == 1)):
     if not ok:
         errors[5].append((0, f"expected: {label}"))
-for tank in tanks:
+for tank in () if is_pip else tanks:
     if not any(c.type == "FONT" and c.data.body == LABEL_TEXT for c in tank.children_recursive):
         errors[5].append((0, f"{tank.name}: no {LABEL_TEXT} label"))
 for ob in scene.objects:
@@ -69,31 +76,38 @@ for ob in scene.objects:
             errors[5].append((0, f"{ob.name}: outline does not use the ink slot"))
 
 # an empty scene must not pass
-for name, found in (("pet", pets), ("tank", tanks), ("camera", [cam] if cam else [])):
+for name, found in (("pet", pets or (is_pip and props)), ("tank", is_pip or tanks), ("camera", cam)):
     if not found:
         sys.exit(f"VALIDATE: nothing tagged '{name}' - refusing to pass an unchecked scene")
 
-for ob in pets:
-    for mod in ob.modifiers:
-        if mod.type in ("SOLIDIFY", "SUBSURF"):
-            mod.show_viewport = False   # check the control cage (slightly larger than the render)
-
-# gate 4 (static)
-for pet in pets:
-    for mod in pet.modifiers:
-        if mod.type == "CURVE":
-            got, need = min_bend_radius(mod.object), 2.5 * pet["radius"]
-            if got < need - 0.001:
-                errors[4].append((0, f"{pet.name}: bend radius {got:.3f} < {need:.3f}"))
 
 
 def family(ob):
     return [ob, *ob.children_recursive]
 
 
-def world_points(ob, dg):
-    """World vertices of an object and everything parented to it, as an (n, 3) array."""
-    out = []
+for pet in pets:
+    head = pet.get("head_obj")
+    if head is None and "head_verts" not in pet:
+        sys.exit(f"VALIDATE: {pet.name} needs head_verts or head_obj")
+    if head is not None and head not in scene.objects:
+        sys.exit(f"VALIDATE: {pet.name}: head_obj '{head}' is not in the scene")
+    for part in family(pet):
+        for mod in part.modifiers:
+            if mod.type in ("SOLIDIFY", "SUBSURF"):
+                mod.show_viewport = False   # check the control cage (slightly larger than the render)
+            elif mod.type == "CURVE":       # gate 4 (static)
+                got, need = min_bend_radius(mod.object), 2.5 * pet["radius"]
+                if got < need - 0.001:
+                    errors[4].append((0, f"{pet.name}: bend radius {got:.3f} < {need:.3f}"))
+
+
+def world_points(ob, dg, edges=False):
+    """World vertices of an object and everything parented to it, as an (n, 3) array.
+
+    edges=True appends samples along every edge longer than EDGE_STEP (after all the vertices).
+    """
+    out, extra = [], []
     for part in family(ob):
         if part.type not in ("MESH", "FONT"):
             continue
@@ -101,10 +115,20 @@ def world_points(ob, dg):
         me = ev.to_mesh()
         co = np.empty(len(me.vertices) * 3, np.float32)
         me.vertices.foreach_get("co", co)
+        pairs = np.empty(len(me.edges) * 2, np.int32)
+        me.edges.foreach_get("vertices", pairs)
         ev.to_mesh_clear()
         mw = np.array(ev.matrix_world)
-        out.append(co.reshape(-1, 3) @ mw[:3, :3].T + mw[:3, 3])
-    return np.concatenate(out) if out else np.empty((0, 3))
+        co = co.reshape(-1, 3) @ mw[:3, :3].T + mw[:3, 3]
+        out.append(co)
+        if edges and len(pairs):
+            a, b = co[pairs[::2]], co[pairs[1::2]]
+            count = np.ceil(np.linalg.norm(b - a, axis=1) / EDGE_STEP).astype(int)
+            for n in np.unique(count[count > 1]):
+                pick = count == n
+                t = (np.arange(1, n) / n)[:, None, None]
+                extra.append((a[pick] * (1 - t) + b[pick] * t).reshape(-1, 3))
+    return np.concatenate(out + extra) if out else np.empty((0, 3))
 
 
 def outside_safe(points):
@@ -136,6 +160,8 @@ for frame in range(scene.frame_start, scene.frame_end + 1):
                 errors[1].append((frame, f"{tank.name} {bad}"))
 
     for prop in props:
+        if frame < prop.get("appear_frame", frame):
+            continue    # not on screen yet; its first tracked frame has no predecessor, so no jump
         ev = prop.evaluated_get(dg)
         tracked[prop.name] = (np.array(ev.matrix_world.translation), prop.hide_render)
         pts = world_points(prop, dg)
@@ -145,15 +171,21 @@ for frame in range(scene.frame_start, scene.frame_end + 1):
             bad = outside_safe(pts)
             if bad:
                 errors[1].append((frame, f"{prop.name} {bad}"))
+        solid = world_points(prop, dg, edges=True) if boxes else None
         for c, rel in boxes:
-            in_wall, under = tank_hits(pts - c, rel)
+            in_wall, under = tank_hits(solid - c, rel)
             if in_wall.any() or under.any():
                 errors[3].append((frame, f"{prop.name}: {int(in_wall.sum())} in wall, "
                                          f"{int(under.sum())} under floor"))
 
     for pet in pets:
         pts = world_points(pet, dg)
-        head = pts[list(pet["head_verts"])]
+        if "head_obj" in pet:
+            head = world_points(scene.objects[pet["head_obj"]], dg)
+        else:
+            head = pts[list(pet["head_verts"])]
+        if not len(head):
+            sys.exit(f"VALIDATE: {pet.name}: the head has no geometry")
         tracked[pet.name + " head"] = (head.mean(0), pet.hide_render)
         tracked[pet.name + " body"] = (pts.mean(0), pet.hide_render)
         bad = outside_safe(head)
@@ -163,10 +195,11 @@ for frame in range(scene.frame_start, scene.frame_end + 1):
             bad = outside_safe(pts)
             if bad:
                 errors[1].append((frame, f"{pet.name} {bad}"))
+        solid = world_points(pet, dg, edges=True) if boxes else None
         for c, rel in boxes:
-            in_wall, under = tank_hits(pts - c, rel)
+            in_wall, under = tank_hits(solid - c, rel)
             if in_wall.any() or under.any():
-                errors[3].append((frame, f"{pet.name}: {int(in_wall.sum())} verts in wall, "
+                errors[3].append((frame, f"{pet.name}: {int(in_wall.sum())} points in wall, "
                                          f"{int(under.sum())} under floor"))
 
     for name, (pos, hidden) in tracked.items():

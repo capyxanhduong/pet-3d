@@ -2,3 +2,5 @@ cache/
 out/
 __pycache__/
 *.blend1
+.venv-asr/
+node_modules/

@@ -1,0 +1,93 @@
+{
+ "episode": "test02_pipeline",
+ "fps": 30,
+ "duration_sec": 8.0,
+ "total_frames": 240,
+ "mock_voice": true,
+ "main": "main",
+ "beats": [
+  {
+   "id": 1,
+   "text": "Bé rắn khát nước rồi.",
+   "start_frame": 6,
+   "end_frame": 56,
+   "visual": "Rắn nằm trong bể trống, camera đẩy vào"
+  },
+  {
+   "id": 2,
+   "text": "Bể này thiếu chén nước.",
+   "start_frame": 67,
+   "end_frame": 118,
+   "visual": "PiP 3D: rắn tìm tới chén nước"
+  },
+  {
+   "id": 3,
+   "text": "Thả chén vào đáy bể.",
+   "start_frame": 129,
+   "end_frame": 179,
+   "visual": "Chén nước rơi vào bể, nảy nhẹ"
+  },
+  {
+   "id": 4,
+   "text": "Giờ thì uống thôi!",
+   "start_frame": 190,
+   "end_frame": 230,
+   "visual": "Rắn bò tới chén"
+  }
+ ],
+ "emphasis": [
+  "khát",
+  "nước",
+  "uống"
+ ],
+ "callouts": [
+  {
+   "type": "alert",
+   "text": "THIẾU NƯỚC",
+   "start_frame": 12,
+   "end_frame": 56
+  },
+  {
+   "type": "upgrade",
+   "text": "ĐÃ CÓ CHÉN NƯỚC",
+   "start_frame": 162,
+   "end_frame": 226
+  }
+ ],
+ "pips": [
+  {
+   "src": "pip_demo",
+   "start_frame": 60,
+   "end_frame": 128
+  }
+ ],
+ "rewinds": [],
+ "sfx": [
+  {
+   "file": "pop.wav",
+   "frame": 12,
+   "gain_db": -12
+  },
+  {
+   "file": "whoosh.wav",
+   "frame": 59,
+   "gain_db": -14
+  },
+  {
+   "file": "whoosh.wav",
+   "frame": 139,
+   "gain_db": -16
+  },
+  {
+   "file": "thud.wav",
+   "frame": 157,
+   "gain_db": -8
+  },
+  {
+   "file": "ding.wav",
+   "frame": 163,
+   "gain_db": -14
+  }
+ ],
+ "bgm": null
+}
