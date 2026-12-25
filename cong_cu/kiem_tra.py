@@ -13,6 +13,7 @@ Exit code is non-zero if any gate fails. Needs <file>.meta.json (loi.canh_co_ban
 
 A pet marks its head with pet["head_verts"] (vertex indices) or pet["head_obj"] (object name, for rigs
 made of several parts). A prop with prop["appear_frame"] (set by add_prop) is ignored before that frame.
+scene["pov_frames"] = [first, last, ...]: the lens is the animal's eye, so gate 1 skips the pet head there.
 scene["is_pip"] = True: no tank or label needed, and a prop may stand in for the pet as the subject.
 """
 import json
@@ -43,6 +44,10 @@ cuts = set(meta["camera_cuts"])
 is_pip = bool(scene.get("is_pip", False))
 spans = list(scene.get("establishing_frames", []))
 establishing = {f for a, b in zip(spans[::2], spans[1::2]) for f in range(a, b + 1)}
+pov_spans = list(scene.get("pov_frames", []))
+if len(pov_spans) % 2:
+    sys.exit("VALIDATE: pov_frames must hold first/last pairs")
+pov = {f for a, b in zip(pov_spans[::2], pov_spans[1::2]) for f in range(a, b + 1)}
 roles = {}
 for ob in scene.objects:
     if "role" in ob:
@@ -188,7 +193,7 @@ for frame in range(scene.frame_start, scene.frame_end + 1):
             sys.exit(f"VALIDATE: {pet.name}: the head has no geometry")
         tracked[pet.name + " head"] = (head.mean(0), pet.hide_render)
         tracked[pet.name + " body"] = (pts.mean(0), pet.hide_render)
-        bad = outside_safe(head)
+        bad = None if frame in pov else outside_safe(head)
         if bad:
             errors[1].append((frame, f"{pet.name} head {bad}"))
         if frame in establishing:

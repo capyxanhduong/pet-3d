@@ -60,8 +60,8 @@ def build_terrarium(center, base_z, label=LABEL_TEXT, water_level=0.0, substrate
             box("post", (BAR, BAR, h - 2 * BAR), (sx * (w - BAR) / 2, sy * (d - BAR) / 2, h / 2), frame,
                 0.003, thickness=0.004, parent=root)
 
-    # soft contact shadow so the tank sits on the cabinet; 2 cm wider than the base on every side
-    sx, sy = w / 2 + 0.02, d / 2 + 0.02
+    # soft contact shadow so the tank sits on the cabinet; 2.5 cm wider than the base on every side
+    sx, sy = w / 2 + 0.025, d / 2 + 0.025
     polygon("bong_day_be", [(-sx, -sy, 0), (sx, -sy, 0), (sx, sy, 0), (-sx, sy, 0)], contact_shadow(sx, sy),
             loc=(0, 0, 0.001), parent=root)
 

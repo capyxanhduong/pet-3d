@@ -1,60 +1,159 @@
-import {AbsoluteFill} from 'remotion';
+import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {FONT, INK} from './phong_chu';
 import {usePop} from './hieu_ung_bat';
-import type {Callout} from './kieu_du_lieu';
+import type {Callout, KyHieu} from './kieu_du_lieu';
 
-const STYLE = {
-  metric: {background: '#FFFFFF', border: 4, color: INK, icon: 'temp'},
-  upgrade: {background: '#22C55E', border: 5, color: '#FFFFFF', icon: 'check'},
-  alert: {background: '#EF4444', border: 5, color: '#FFFFFF', icon: 'alert'},
-} as const;
+const PAPER = '#FFFDF7';
+const NIGHT = 'rgba(24,24,27,0.78)';
 
-const PATHS: Record<string, React.ReactNode> = {
-  check: <path d="M4 13l5 5L20 6" />,
-  alert: <path d="M12 4v10M12 19.5v.5" />,
-  temp: <path d="M10 14V5a2 2 0 0 1 4 0v9a4.5 4.5 0 1 1-4 0zM12 9v8" />,
-  sun: (
-    <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19" />
-  ),
-  drop: <path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" />,
-};
-
-export const CalloutPill: React.FC<Callout & {y: number}> = ({type, text, icon, color, y}) => {
+// Everything is anchored by its centre at (x, y) in the 1080x1920 frame.
+const Anchor: React.FC<{x: number; y: number; children: React.ReactNode}> = ({x, y, children}) => {
   const {scale, opacity} = usePop();
-  const s = STYLE[type];
-  const shape = icon ?? s.icon;
   return (
     <AbsoluteFill>
-      <div style={{position: 'absolute', top: y, width: '100%', display: 'flex', justifyContent: 'center', translate: '0 -50%'}}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 18,
-            maxWidth: 960,
-            padding: '16px 40px 16px 32px',
-            borderRadius: 999,
-            background: color ?? s.background,
-            border: `${s.border}px solid ${INK}`,
-            boxShadow: '0 8px 0 rgba(24,24,27,0.25)',
-            color: s.color,
-            fontFamily: FONT,
-            fontWeight: 800,
-            fontSize: 50,
-            lineHeight: 1.25,
-            whiteSpace: 'nowrap',
-            scale: String(scale),
-            opacity,
-          }}
-        >
-          {shape === 'none' ? null : (
-            <svg width={50} height={50} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round">
-              {PATHS[shape]}
-            </svg>
-          )}
-          {text}
-        </div>
+      <div style={{position: 'absolute', left: x, top: y, translate: '-50% -50%', scale: String(scale), opacity, width: 'max-content'}}>
+        {children}
       </div>
     </AbsoluteFill>
+  );
+};
+
+const card = (dem: boolean, border: number): React.CSSProperties => ({
+  display: 'flex',
+  alignItems: 'center',
+  gap: 12,
+  background: dem ? NIGHT : PAPER,
+  color: dem ? PAPER : INK,
+  border: `${border}px solid ${INK}`,
+  boxShadow: '0 5px 0 rgba(24,24,27,0.22)',
+  fontFamily: FONT,
+  fontWeight: 800,
+  lineHeight: 1.3,
+  whiteSpace: 'nowrap',
+});
+
+const Arrows: React.FC<{back: boolean}> = ({back}) => (
+  <svg width={40} height={26} viewBox="0 0 28 18" fill="currentColor" style={{rotate: back ? '180deg' : '0deg'}}>
+    <path d="M1 1l12 8-12 8zM15 1l12 8-12 8z" />
+  </svg>
+);
+
+// ---- hand-drawn symbols: viewBox 100x100, ink underneath and colour on top
+const Stroke: React.FC<{d: string; color: string; width?: number; dash?: string}> = ({d, color, width = 13, dash}) => (
+  <g fill="none" strokeLinecap="round" strokeLinejoin="round" strokeDasharray={dash}>
+    <path d={d} stroke={INK} strokeWidth={width + 9} />
+    <path d={d} stroke={color} strokeWidth={width} />
+  </g>
+);
+
+const HEART = 'M50 82C22 62 12 48 12 34a19 19 0 0 1 38-4 19 19 0 0 1 38 4c0 14-10 28-38 48z';
+
+const COLOURS: Record<KyHieu, string> = {
+  cham_than: '#FFB84D',
+  dau_x: '#EF4444',
+  trai_tim: '#FF6B8A',
+  song_mui: '#FFFDF7',
+  mui_ten: '#FFB84D',
+  vong_tron: '#FFFDF7',
+};
+
+const Symbol: React.FC<{kind: KyHieu; size: number; colour: string; angle: number}> = ({kind, size, colour, angle}) => {
+  const frame = useCurrentFrame();
+  const beat = 1 + 0.07 * Math.sin(frame / 4);
+  const svg = (children: React.ReactNode, style?: React.CSSProperties) => (
+    <svg width={size} height={size} viewBox="0 0 100 100" style={{overflow: 'visible', display: 'block', ...style}}>
+      {children}
+    </svg>
+  );
+  if (kind === 'cham_than') {
+    return svg(<Stroke d="M50 14v46M50 86v.5" color={colour} width={17} />, {scale: String(beat)});
+  }
+  if (kind === 'dau_x') {
+    return svg(<Stroke d="M20 20l60 60M80 20L20 80" color={colour} width={16} />, {scale: String(beat)});
+  }
+  if (kind === 'trai_tim') {
+    // three small hearts that rise and fade, one after another
+    return svg(
+      [0, 1, 2].map((i) => {
+        const t = ((frame + i * 8) % 24) / 24;
+        return (
+          <g key={i} opacity={Math.min(1, 2 * (1 - t))} transform={`translate(${(i - 1) * 32 + 19} ${30 - 62 * t}) scale(0.62)`}>
+            <path d={HEART} fill={colour} stroke={INK} strokeWidth={11} strokeLinejoin="round" />
+          </g>
+        );
+      }),
+    );
+  }
+  if (kind === 'song_mui') {
+    return svg(
+      [20, 50, 80].map((x, i) => {
+        const lift = ((frame + i * 5) % 20) / 20;
+        return (
+          <g key={x} transform={`translate(0 ${8 - 16 * lift})`}>
+            <Stroke d={`M${x} 86c-13-12 13-22 0-36s13-22 0-36`} color={colour} width={8} />
+          </g>
+        );
+      }),
+    );
+  }
+  if (kind === 'mui_ten') {
+    const nudge = 7 * Math.abs(Math.sin(frame / 5));
+    return svg(
+      <g transform={`translate(${nudge} 0)`}>
+        <Stroke d="M10 50h70M56 24l28 26-28 26" color={colour} width={14} />
+      </g>,
+      {rotate: `${angle}deg`},
+    );
+  }
+  return svg(<Stroke d="M50 6a44 44 0 1 1-.1 0z" color={colour} width={6} dash="20 17" />, {rotate: `${frame * 1.5}deg`});
+};
+
+export const CalloutPill: React.FC<Callout & {x: number; y: number}> = (c) => {
+  if (c.type === 'bieu_tuong') {
+    const size = c.co ?? (c.ky_hieu === 'vong_tron' || c.ky_hieu === 'trai_tim' ? 84 : 72);
+    return (
+      <Anchor x={c.x} y={c.y}>
+        <Symbol kind={c.ky_hieu} size={size} colour={c.mau ?? COLOURS[c.ky_hieu]} angle={c.goc_do ?? 0} />
+      </Anchor>
+    );
+  }
+  const dem = c.dem ?? false;
+  if (c.type === 'thoi_gian') {
+    const huong = c.huong ?? 'khong';
+    return (
+      <Anchor x={c.x} y={c.y}>
+        <div style={{...card(dem, 3.5), borderRadius: 999, padding: '8px 28px', fontSize: 36}}>
+          {huong === 'khong' ? null : <Arrows back={huong === 'lui'} />}
+          {c.text}
+        </div>
+      </Anchor>
+    );
+  }
+  if (c.kieu === 'chu_noi') {
+    // bold text straight on the picture, outlined so it reads on any background
+    return (
+      <Anchor x={c.x} y={c.y}>
+        <div
+          style={{
+            fontFamily: FONT,
+            fontWeight: 800,
+            fontSize: 44,
+            lineHeight: 1.3,
+            whiteSpace: 'nowrap',
+            color: c.mau ?? (dem ? PAPER : INK),
+            WebkitTextStroke: `10px ${dem ? INK : PAPER}`,
+            paintOrder: 'stroke fill',
+            strokeLinejoin: 'round',
+          }}
+        >
+          {c.text}
+        </div>
+      </Anchor>
+    );
+  }
+  return (
+    <Anchor x={c.x} y={c.y}>
+      <div style={{...card(dem, 4), borderRadius: 14, padding: '8px 22px', fontSize: 38}}>{c.text}</div>
+    </Anchor>
   );
 };

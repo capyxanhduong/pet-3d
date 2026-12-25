@@ -43,12 +43,17 @@ Mẫu chạy được trọn vòng: `tap/test02_quy_trinh/` (`giong_doc.wav` ở
 Frame đếm từ **0**, `end_frame` không tính vào. **Frame Blender = frame beats + 1.**
 ```json
 {"total_frames": 240, "main": "canh_chinh", "emphasis": ["nước"],
- "callouts": [{"type": "metric|upgrade|alert", "text": "ĐÃ CÓ CHÉN NƯỚC", "start_frame": 162, "end_frame": 226}],
- "pips": [{"src": "pip_mau", "start_frame": 60, "end_frame": 128}],
+ "callouts": [{"type": "thoi_gian", "text": "▶▶ Nửa đêm", "start_frame": 0, "end_frame": 56},
+              {"type": "chu_thich", "text": "22°C", "x": 260, "start_frame": 70, "end_frame": 125},
+              {"type": "bieu_tuong", "ky_hieu": "cham_than", "x": 655, "y": 1045, "start_frame": 12, "end_frame": 56}],
+ "pips": [],
  "rewinds": [{"start_frame": 0, "end_frame": 20}],
  "sfx": [{"file": "bich.wav", "frame": 157, "gain_db": -8}],
  "bgm": null}
 ```
+Mỗi phần tử `beats` có `text`, khung đầu/cuối và 3 trường **bắt buộc điền**: `goc_may`, `hanh_dong_thu`, `bien_co`.
+`x`, `y` là tâm của đồ họa trong khung 1080×1920.
+
 `main` và `src` là tên gốc: tool tự tìm `xuat/<tên>_<draft|final>.mp4` và báo lỗi nếu thiếu, không lấy bản draft thay cho final.
 
 ### Cài một lần trên máy mới
@@ -60,16 +65,19 @@ Frame đếm từ **0**, `end_frame` không tính vào. **Frame Blender = frame 
 - Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`. Engine `BLENDER_EEVEE` (5.3 không còn tên `BLENDER_EEVEE_NEXT`).
 - Tối đa **2 worker Blender song song**. **Cấm** tự hạ samples, độ phân giải hay chất lượng bản final.
 
-## Đạo diễn camera
-- **One-Take là mặc định**: lia mượt BEZIER (`CameraRig.move_to` / `move_smooth`), Hook push-in `0.6–0.8 s` đầu clip để vào thẳng tình huống.
-- `cut_to()` chỉ khi có mục đích rõ: tua thời gian, cận cảnh mặt cắt, góc POV, chèn PiP.
-- Không bao giờ teleport nhân vật trước ống kính.
-
 ## Luật đạo diễn (cứng)
-- **Nhịp hành động 3 giây:** trong cảnh chính, tuyệt đối không để thú cưng nằm im một chỗ quá **2 giây** (60 khung); cứ mỗi **2–3 giây** phải có thay đổi rõ: hành động của thú, đạo cụ hạ cánh, hoặc góc lia máy.
-- **Bối cảnh PiP 3D (`pip_*.py`):** mỗi clip phải thuộc đúng một trong hai dạng:
-  - (a) **Sơ đồ / giải thích cơ chế 3D:** nền studio sáng, phẳng, riêng biệt, không giống mặt tủ trong phòng.
-  - (b) **Cận cảnh trong bể:** bắt buộc dựng lại đúng nền bể (đất / sỏi / nước) và vách kính phía sau, để không bị hiểu nhầm là thú nằm ngoài tủ.
+- **Mute-Test (tắt tiếng vẫn hiểu):** mỗi beat 3–4 giây trong `nhip_phim.json` phải có diễn xuất nhân quả của thú (`hanh_dong_thu`) và một thay đổi thị giác cụ thể (`bien_co`), kèm `goc_may`. Cấm để thú nằm im quá **2 giây** (60 khung) rồi dùng phụ đề hay nhãn chữ kể hộ hình.
+- **Camera linh hoạt:** chọn theo nội dung tập — One-Take lia mượt (kiểu Hamster / Hải ly) hoặc cắt có chủ đích sang cận mặt cắt / trên xuống / POV (kiểu Rắn / Thỏ). Hook đẩy vào `0.6–0.8 s`. Không teleport nhân vật trước ống kính. Luôn ưu tiên 5 preset.
+- **PiP 3D là tùy chọn:** ưu tiên lia/cắt thẳng vào mặt cắt 3D trong bể chính (nền đất, mực nước, hang trú). Chỉ bật PiP khi cần giải thích thứ **ngoài bể** không quay trực tiếp được (môi trường tự nhiên, mặt cắt giải phẫu, sơ đồ cơ chế). **Cấm** dùng PiP quay lặp lại cảnh đang diễn ra trong bể bên dưới. Nền PiP: sơ đồ / giải phẫu dùng nền studio sáng phẳng, môi trường tự nhiên dựng đúng cảnh của nó; không dùng mặt tủ trong phòng.
+- **Đồ họa 2D:** chỉ 3 dạng gọn `thoi_gian`, `chu_thich`, `bieu_tuong`. Tuyệt đối không dán thanh nút bấm web đỏ/xanh to giữa màn hình.
+
+| Preset (`loi/may_quay.py`) | Dùng khi |
+|---|---|
+| `goc_toan_canh(bounds)` | Chính diện toàn bể và tường phía trên |
+| `goc_cheo(bounds, ben="phai"/"trai", gan=False)` | Thú leo, cào, tương tác với thành bể |
+| `goc_can_mat_cat(bounds, x=0.0, z_le=0.0)` | Ăn, uống, đào nền, mặt cắt nước |
+| `goc_tu_tren(bounds, x=0.0)` | Soi lưng/mai, nền lót, mực nước |
+| `goc_nhin_thu(vi_tri_mat, nhin_ve, tu_frame, den_frame)` | POV từ mắt thú; chỉ dùng với `cut_to()`; mắt đặt ngay tại đầu thú |
 
 ## API Blender 5.3
 - Sửa keyframe qua `bpy_extras.anim_utils.action_get_channelbag_for_slot(anim.action, anim.action_slot)`. **Không** dùng `action.fcurves`.
@@ -93,6 +101,7 @@ add_prop(obj, at_frame, "drop_bounce" | "slide_in" | "pop_scale")   # vô hình 
 animate_lighting(sun, bg, f0, f1, "day" | "dusk" | "night")
 cam = CameraRig(scene); cam.set(...); cam.move_to(frame, ...); cam.cut_to(frame, ...)
 scene["establishing_frames"] = [first, last]         # khung phải thấy trọn bể + thú
+# preset: cam.set(1, *goc_toan_canh(bounds)); cam.cut_to(f, *goc_tu_tren(bounds))
 save_blend(ROOT / "bo_nho_dem" / "tapXX.blend")            # ghi kèm tapXX.meta.json (kiem_tra và xuat_video đọc)
 ```
 - Gắn role cho `kiem_tra.py`: `obj["role"]` = `pet` (kèm `radius` nếu bò theo curve, và `head_verts` hoặc `head_obj` = tên object đầu cho rig nhiều mảnh như rùa), `tank`, `prop`, `camera`. Asset và core tự gắn; asset mới phải tự gắn.

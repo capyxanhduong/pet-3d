@@ -3,14 +3,16 @@ import {CalloutPill} from './nhan_noi_bat';
 import {PipFrame} from './khung_pip';
 import {RewindOverlay} from './tua_lai';
 import {SubOverlay} from './phu_de';
-import type {EpisodeProps, Span} from './kieu_du_lieu';
+import type {Callout, EpisodeProps, Span} from './kieu_du_lieu';
 
 const at = (s: Span) => ({from: s.start_frame, durationInFrames: s.end_frame - s.start_frame});
 
-// Default pill height keeps clear of the tank floor, where the animal and the props are:
-// on the wall well above the rim, or right under the PiP window.
-const calloutY = (c: Span & {y?: number}, pips: Span[]) =>
-  c.y ?? (pips.some((p) => p.start_frame < c.end_frame && c.start_frame < p.end_frame) ? 830 : 340);
+// Defaults: time pills near the top; notes on the wall, or under the PiP window while one is showing.
+const place = (c: Callout, pips: Span[]) => {
+  const underPip = pips.some((p) => p.start_frame < c.end_frame && c.start_frame < p.end_frame);
+  const y = c.type === 'thoi_gian' ? 260 : underPip ? 830 : 340;
+  return {x: c.x ?? 540, y: c.y ?? y};
+};
 
 export const Episode: React.FC<EpisodeProps> = (p) => (
   <AbsoluteFill style={{backgroundColor: 'black'}}>
@@ -29,7 +31,7 @@ export const Episode: React.FC<EpisodeProps> = (p) => (
     ))}
     {p.callouts.map((c, i) => (
       <Sequence key={`callout-${i}`} name={`Callout ${c.type}`} {...at(c)}>
-        <CalloutPill {...c} y={calloutY(c, p.pips)} />
+        <CalloutPill {...c} {...place(c, p.pips)} />
       </Sequence>
     ))}
     <SubOverlay words={p.words} emphasis={p.emphasis} />

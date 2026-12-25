@@ -107,7 +107,8 @@ def beats_template(episode, words, duration, total, mock):
         if last or words[i + 1]["start"] - w["end"] >= 0.3 or re.search(r"[.!?…]$", w["word"]):
             beats.append({"id": len(beats) + 1, "text": " ".join(x["word"] for x in group),
                           "start_frame": group[0]["start_frame"], "end_frame": group[-1]["end_frame"],
-                          "visual": ""})
+                          # required by the mute test: shot, animal acting, visible event
+                          "goc_may": "", "hanh_dong_thu": "", "bien_co": ""})
             group = []
     return {"episode": episode, "fps": FPS, "duration_sec": round(duration, 3), "total_frames": total,
             "mock_voice": mock, "main": "canh_chinh", "beats": beats, "emphasis": [],

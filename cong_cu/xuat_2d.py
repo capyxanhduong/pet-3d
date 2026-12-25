@@ -20,7 +20,9 @@ ROOT = Path(__file__).resolve().parents[1]
 REMOTION = ROOT / "do_hoa_2d"
 FPS = 30
 SIZES = {"draft": (360, 640), "final": (1080, 1920)}
-CALLOUTS = ("metric", "upgrade", "alert")
+CALLOUTS = ("thoi_gian", "chu_thich", "bieu_tuong")
+SYMBOLS = ("cham_than", "dau_x", "trai_tim", "song_mui", "mui_ten", "vong_tron")
+ARROWS = {"▶▶": "toi", "◀◀": "lui"}      # may be typed in front of a time pill's text; drawn as an icon
 
 
 def fail(message):
@@ -48,6 +50,36 @@ def probe(path):
         fail(f"cannot read {path}: {done.stderr.strip()}")
     s = json.loads(done.stdout)["streams"][0]
     return s["width"], s["height"], s["r_frame_rate"], int(s["nb_read_packets"])
+
+
+def check_callout(item):
+    """Fill in what the text implies and reject anything Remotion would draw wrong."""
+    kind = item.get("type")
+    if kind not in CALLOUTS:
+        fail(f"callout type must be one of {CALLOUTS}, got {kind}")
+    item = dict(item)
+    for axis, limit in (("x", 1080), ("y", 1920)):
+        if axis in item and not 0 <= item[axis] <= limit:
+            fail(f"{kind}: {axis}={item[axis]} is outside 0..{limit}")
+    if kind == "bieu_tuong":
+        if item.get("ky_hieu") not in SYMBOLS:
+            fail(f"bieu_tuong: ky_hieu must be one of {SYMBOLS}, got {item.get('ky_hieu')}")
+        if "x" not in item or "y" not in item:
+            fail("bieu_tuong needs x and y: it has to sit next to the head or object it is about")
+        if item["ky_hieu"] != "vong_tron" and not 56 <= item.get("co", 72) <= 84:
+            fail(f"bieu_tuong: co must be 56..84, got {item['co']}")
+        return item
+    if not item.get("text", "").strip():
+        fail(f"{kind} needs text")
+    if kind == "thoi_gian":
+        for arrow, direction in ARROWS.items():
+            if item["text"].startswith(arrow):
+                item["text"], item["huong"] = item["text"][len(arrow):].strip(), direction
+        if item.get("huong", "khong") not in ("toi", "lui", "khong"):
+            fail(f"thoi_gian: huong must be toi, lui or khong, got {item['huong']}")
+    elif item.get("kieu", "the") not in ("the", "chu_noi"):
+        fail(f"chu_thich: kieu must be the or chu_noi, got {item['kieu']}")
+    return item
 
 
 def load_episode(folder, preset):
@@ -95,10 +127,7 @@ def load_episode(folder, preset):
         if item["end_frame"] - item["start_frame"] > frames:
             fail(f"PiP {item['src']} is on screen longer than its {frames} frames")
         pips.append({**item, "src": path.name})
-    callouts = list(spans("callouts"))
-    for item in callouts:
-        if item["type"] not in CALLOUTS:
-            fail(f"callout type must be one of {CALLOUTS}, got {item['type']}")
+    callouts = [check_callout(item) for item in spans("callouts")]
     props = {"total_frames": total, "main": clips[beats["main"]][0].name, "words": words,
              "emphasis": beats.get("emphasis", []), "callouts": callouts, "pips": pips,
              "rewinds": list(spans("rewinds"))}

@@ -10,9 +10,12 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import bpy
+from bpy_extras.object_utils import world_to_camera_view
+from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from loi.may_quay import CameraRig  # noqa: E402
+from loi.may_quay import (CameraRig, goc_can_mat_cat, goc_cheo, goc_nhin_thu, goc_toan_canh,  # noqa: E402
+                          goc_tu_tren)
 from loi.chuong_nuoi import ENTERS, add_prop  # noqa: E402
 from loi.hinh_khoi import box, ellipsoid  # noqa: E402
 from loi.vien_muc import add_outline  # noqa: E402
@@ -59,6 +62,56 @@ scene.frame_set(60)
 assert (cam.cam.location - before).length > 0.5, "cut_to did not cut"
 print("SMOKE core: OK")
 
+# ---- contact shadow under the tank
+scene = init_scene(60)
+tank, b = build_terrarium((0, 0), TOP_Z)
+shadow = bpy.data.objects["bong_day_be"]
+assert shadow.parent == tank and abs(shadow.location.z - 0.001) < 1e-6 and not shadow.visible_shadow
+bpy.context.view_layer.update()
+assert abs(shadow.dimensions.x - (b.outer_size[0] + 0.05)) < 1e-4, shadow.dimensions.x
+assert abs(shadow.dimensions.y - (b.outer_size[1] + 0.05)) < 1e-4, shadow.dimensions.y
+print("SMOKE bong_day_be: OK")
+
+# ---- the five camera presets
+rig = CameraRig(scene)
+
+
+def shot(frame, pose):
+    (rig.set if frame == 1 else rig.cut_to)(frame, *pose)
+    scene.frame_set(frame)
+
+
+def uv(point):
+    p = world_to_camera_view(scene, rig.cam, Vector(point))
+    return p.x, p.y
+
+
+def safe(points):
+    return all(0.02 <= u <= 0.98 and 0.30 <= v <= 0.80 for u, v in map(uv, points))
+
+
+ox, oy = b.outer_size[0] / 2, b.outer_size[1] / 2
+shot(1, goc_toan_canh(b))
+assert safe([(x, y, z) for x in (-ox, ox) for y in (-oy, oy) for z in (b.base_z, b.rim_top_z)]), "toan_canh"
+for frame, side, sign in ((5, "phai", 1), (9, "trai", -1)):
+    pose = goc_cheo(b, side)
+    shot(frame, pose)
+    assert sign * rig.cam.location.x > 0.5 and safe([pose[0], (sign * ox, -oy, b.rim_top_z),
+                                                     (sign * ox, -oy, b.base_z)]), f"cheo {side}"
+assert goc_cheo(b, gan=True)[3] < goc_cheo(b)[3]
+pose = goc_can_mat_cat(b, x=0.15)
+shot(13, pose)
+assert abs(uv(pose[0])[0] - 0.5) < 0.02 and safe([pose[0]]), "can_mat_cat"
+assert rig.cam.location.y < -oy and 0 < rig.cam.location.z - b.floor_z < 0.25, rig.cam.location
+shot(17, goc_tu_tren(b))
+assert rig.cam.location.z > b.rim_top_z + 1
+assert safe([(x, y, b.floor_z) for x in b.inner_x for y in b.inner_y]), "tu_tren"
+eye = Vector((-0.2, 0.0, b.floor_z + 0.06))
+shot(21, goc_nhin_thu(eye, eye + Vector((0.4, -0.05, 0)), 21, 30))
+assert (rig.cam.location - eye).length < 1e-4 and list(scene["pov_frames"]) == [21, 30]
+assert abs(uv(eye + Vector((0.4, -0.05, 0)))[0] - 0.5) < 0.02, "nhin_thu"
+print("SMOKE presets may_quay: OK")
+
 # ---- cong_cu/kiem_tra.py on small saved scenes
 TMP = Path(tempfile.mkdtemp(prefix="pet3d_smoke_"))
 VALIDATE = Path(__file__).with_name("kiem_tra.py")
@@ -100,7 +153,9 @@ def small_scene(pip):
     build_room(scene)
     if not pip:
         build_terrarium((0, 0), TOP_Z)
-    CameraRig(scene).set(1, (0, 0, 0.90), 0, 16, 3.0 if not pip else 1.4)
+    global rig
+    rig = CameraRig(scene)
+    rig.set(1, (0, 0, 0.90), 0, 16, 3.0 if not pip else 1.4)
     scene["establishing_frames"] = [1, 40]
     return scene
 
@@ -128,6 +183,17 @@ turtle(0.0, TOP_Z)
 expect("is_pip", True)
 scene["is_pip"] = False
 expect("same scene, not a pip", False, "nothing tagged 'tank'")
+# 4: POV frames skip the head safe-zone check, and only that
+scene = small_scene(False)
+del scene["establishing_frames"]
+turtle(-0.15, TOP_Z)
+wide = ((0, 0, 0.90), 0, 16, 3.0)
+rig.cut_to(10, *goc_nhin_thu((-0.04, 0.0, TOP_Z + 0.09), (-0.04, 0.35, TOP_Z + 0.09), 10, 20))
+rig.cut_to(21, *wide)
+expect("pov_frames", True)
+del scene["pov_frames"]
+expect("same POV without pov_frames", False, "turtle head")
+
 with ThreadPoolExecutor(2) as pool:     # at most 2 Blender workers
     results = list(pool.map(run_case, CASES))
 for passed, line in results:

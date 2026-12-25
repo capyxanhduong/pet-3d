@@ -77,3 +77,66 @@ class CameraRig:
                     elif round(k.co.x) == frame:
                         k.handle_left_type = k.handle_right_type = "VECTOR"
                 curve.update()
+
+
+# ---- pose presets. Each returns (target, azimuth, elevation, distance): rig.set(1, *goc_toan_canh(b)),
+# rig.move_to(f, *goc_cheo(b)) or rig.cut_to(f, *goc_tu_tren(b)). Lens 45 mm, 9:16.
+
+def _centre(bounds, height, dx=0.0, y=None):
+    return Vector((bounds.center[0] + dx, bounds.center[1] if y is None else y, bounds.base_z + height))
+
+
+def goc_toan_canh(bounds):
+    """Dead front: the whole tank plus the wall above it."""
+    width, _, height = bounds.outer_size
+    return (_centre(bounds, height * 0.5), 0, 16, width * 10 / 3)
+
+
+def goc_cheo(bounds, ben="phai", gan=False):
+    """3/4 view hugging the right ("phai") or left ("trai") wall, for climbing and scratching."""
+    if ben not in ("phai", "trai"):
+        raise ValueError("ben must be 'phai' or 'trai'")
+    side = 1 if ben == "phai" else -1
+    width, _, height = bounds.outer_size
+    target = _centre(bounds, height * 0.55, dx=side * width * (0.38 if gan else 0.28))
+    return (target, side * 32, 14, width * (1.6 if gan else 2.1))
+
+
+def goc_can_mat_cat(bounds, x=0.0, z_le=0.0):
+    """Eye level just outside the front pane: eating, drinking, digging, water line.
+
+    x: offset from the tank centre along the glass; z_le: extra height of the aim point.
+    """
+    target = Vector((bounds.center[0] + x, bounds.inner_y[0] + 0.10, bounds.floor_z + 0.07 + z_le))
+    return (target, 0, 7, bounds.outer_size[0] * 1.4)
+
+
+def goc_tu_tren(bounds, x=0.0):
+    """High angle into the tank: back / shell, substrate, water level."""
+    target = Vector((bounds.center[0] + x, bounds.center[1], bounds.floor_z))
+    return (target, 0, 80, bounds.outer_size[0] * 2.6)
+
+
+def goc_nhin_thu(vi_tri_mat, nhin_ve, tu_frame=None, den_frame=None):
+    """POV: the lens sits at the animal's eye and looks at `nhin_ve`.
+
+    Put the eye on the head itself: the 10 cm near clip then removes the whole head. Placed next to
+    the body instead, the clip slices into it and shows the inside of the ink outline.
+
+    With tu_frame and den_frame the range is recorded in scene["pov_frames"], where tools skip the
+    head safe-zone check. Use it with cut_to(): easing into a POV would fly through the head.
+    """
+    eye, target = Vector(vi_tri_mat), Vector(nhin_ve)
+    offset = eye - target
+    if offset.length < 0.11:
+        raise ValueError("nhin_ve must be at least 11 cm from the eye (the lens clips closer than 10 cm)")
+    if (tu_frame is None) != (den_frame is None):
+        raise ValueError("give both tu_frame and den_frame, or neither")
+    if tu_frame is not None:
+        if den_frame < tu_frame:
+            raise ValueError("den_frame is before tu_frame")
+        scene = bpy.context.scene
+        scene["pov_frames"] = [*scene.get("pov_frames", []), tu_frame, den_frame]
+    azimuth = math.degrees(math.atan2(offset.x, -offset.y))
+    elevation = math.degrees(math.asin(offset.z / offset.length))
+    return (target, azimuth, elevation, offset.length)

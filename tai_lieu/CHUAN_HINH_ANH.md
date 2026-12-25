@@ -7,7 +7,7 @@ Thông số do chủ kênh cung cấp. Mục ghi **(code)** đã được hiện
 - Toon 2–3 bước: `Diffuse (Roughness 1.0, không specular) → Shader to RGB → ColorRamp (constant)`.
 - Viền Inverted Hull (`Solidify`, lật normal), màu mực ấm trong dải `#290700`–`#2E1A00` (đang dùng `#290700`), dày `0.004–0.008 m`.
 - **Tắt outline** cho kính, nước, bóng, hoa văn tường.
-- Đáy bể có bóng tiếp xúc mềm `bong_day_be` (`#2E1A00`, rộng hơn đáy `0.02 m` mỗi cạnh). Khung kính không đổ bóng.
+- Đáy bể có bóng tiếp xúc mềm `bong_day_be` (`#2E1A00`, rộng hơn đáy `0.025 m` mỗi cạnh). Khung kính không đổ bóng.
 - Kính: trong suốt, vệt chéo trắng `alpha 0.18`. Nước: `toon_water()` (`#4FA3B5`, alpha 0.55). Gỗ: `toon_wood()` vân 8–10%.
 
 ## 2. Bảng màu theo bối cảnh
@@ -22,16 +22,22 @@ Thông số do chủ kênh cung cấp. Mục ghi **(code)** đã được hiện
 Viền mực `#290700`. Khung bể `#2A272E`.
 
 ## 3. Camera (code: `loi/may_quay.py`)
-- **One-Take là mặc định.**
-- Mặc định `move_smooth()` (nội suy mượt theo quỹ đạo). Hook đẩy nhanh trong `0.6–0.8 s`.
-- `cut_to()` **chỉ** khi nhảy mốc thời gian, đổi POV hoặc mặt cắt.
+- Theo luật camera linh hoạt bên dưới. `move_to` / `move_smooth` để lia mượt, `cut_to` để cắt có chủ đích.
 - Lens 45 mm, `shift_y -0.05`. Vùng an toàn: trừ 20% trên và 30% dưới.
 
 ### Luật đạo diễn (cứng)
-- **Nhịp hành động 3 giây:** trong cảnh chính, tuyệt đối không để thú cưng nằm im một chỗ quá **2 giây** (60 khung); cứ mỗi **2–3 giây** phải có thay đổi rõ: hành động của thú, đạo cụ hạ cánh, hoặc góc lia máy.
-- **Bối cảnh PiP 3D (`pip_*.py`):** mỗi clip phải thuộc đúng một trong hai dạng:
-  - (a) **Sơ đồ / giải thích cơ chế 3D:** nền studio sáng, phẳng, riêng biệt, không giống mặt tủ trong phòng.
-  - (b) **Cận cảnh trong bể:** bắt buộc dựng lại đúng nền bể (đất / sỏi / nước) và vách kính phía sau, để không bị hiểu nhầm là thú nằm ngoài tủ.
+- **Mute-Test (tắt tiếng vẫn hiểu):** mỗi beat 3–4 giây trong `nhip_phim.json` phải có diễn xuất nhân quả của thú (`hanh_dong_thu`) và một thay đổi thị giác cụ thể (`bien_co`), kèm `goc_may`. Cấm để thú nằm im quá **2 giây** (60 khung) rồi dùng phụ đề hay nhãn chữ kể hộ hình.
+- **Camera linh hoạt:** chọn theo nội dung tập — One-Take lia mượt (kiểu Hamster / Hải ly) hoặc cắt có chủ đích sang cận mặt cắt / trên xuống / POV (kiểu Rắn / Thỏ). Hook đẩy vào `0.6–0.8 s`. Không teleport nhân vật trước ống kính. Luôn ưu tiên 5 preset.
+- **PiP 3D là tùy chọn:** ưu tiên lia/cắt thẳng vào mặt cắt 3D trong bể chính (nền đất, mực nước, hang trú). Chỉ bật PiP khi cần giải thích thứ **ngoài bể** không quay trực tiếp được (môi trường tự nhiên, mặt cắt giải phẫu, sơ đồ cơ chế). **Cấm** dùng PiP quay lặp lại cảnh đang diễn ra trong bể bên dưới. Nền PiP: sơ đồ / giải phẫu dùng nền studio sáng phẳng, môi trường tự nhiên dựng đúng cảnh của nó; không dùng mặt tủ trong phòng.
+- **Đồ họa 2D:** chỉ 3 dạng gọn `thoi_gian`, `chu_thich`, `bieu_tuong`. Tuyệt đối không dán thanh nút bấm web đỏ/xanh to giữa màn hình.
+
+| Preset (`loi/may_quay.py`) | Dùng khi |
+|---|---|
+| `goc_toan_canh(bounds)` | Chính diện toàn bể và tường phía trên |
+| `goc_cheo(bounds, ben="phai"/"trai", gan=False)` | Thú leo, cào, tương tác với thành bể |
+| `goc_can_mat_cat(bounds, x=0.0, z_le=0.0)` | Ăn, uống, đào nền, mặt cắt nước |
+| `goc_tu_tren(bounds, x=0.0)` | Soi lưng/mai, nền lót, mực nước |
+| `goc_nhin_thu(vi_tri_mat, nhin_ve, tu_frame, den_frame)` | POV từ mắt thú; chỉ dùng với `cut_to()`; mắt đặt ngay tại đầu thú |
 
 ## 4. Remotion 2D (code: `do_hoa_2d/`, khung 1080×1920)
 Font **Be Vietnam Pro 800**, đóng gói sẵn trong dự án (không tải mạng khi render).
@@ -39,17 +45,16 @@ Font **Be Vietnam Pro 800**, đóng gói sẵn trong dự án (không tải mạ
 - **Sub (`SubOverlay`):** 1–2 chữ, tự gom từ `tu_ngu.json`; vùng `y = 1230–1415 px`, tâm `1320 px`; cỡ `66 px`; chữ `#FFFFFF`, viền `#18181B` `6.5 px` (nét ngoài, stroke `13 px`), đổ bóng `0 4px 0 rgba(24,24,27,0.35)`; từ nhấn `#FFB84D` (danh sách `emphasis`); pop-in 3 frame.
 - **PiP (`PipFrame`):** `y = 180–760 px`, `x = 60–1020 px`, bo góc `28 px`, viền kép trắng `6 px` + `#18181B` `5 px`, đổ bóng nhẹ, pop-in/out. Clip là **3D Blender** cùng shader, dựng ngang `1216×720` (`init_scene(frames, pip=True)`).
 - **Tua lại (`RewindOverlay`):** pill `◀◀ TUA LẠI` góc trên trái + chớp trắng nhẹ (tối đa 16%).
-- **Callout Pill (`CalloutPill`):** bo tròn `999 px`, chữ `50 px`, icon vẽ SVG.
+- **Đồ họa theo tọa độ (`CalloutPill`):** `x`, `y` là tâm, khung 1080×1920; nhiều mục được hiện cùng lúc.
 
-| Loại | Nền | Viền `#18181B` | Chữ | Icon mặc định | Dùng khi |
-|---|---|---|---|---|---|
-| `metric` | `#FFFFFF` | `4 px` | `#18181B` | `temp` | Thông số ngắn: `28–32°C`, `UVB 5.0` |
-| `upgrade` | `#22C55E` (hoặc `#FFB84D`) | `5 px` | `#FFFFFF` | `check` | Chốt đạo cụ vừa lắp: `ĐÃ LẮP NẮP LƯỚI` |
-| `alert` | `#EF4444` (hoặc `#F97316`) | `5 px` | `#FFFFFF` | `alert` | Nhịp lỗi trực quan, Twist 70–80% |
+| `type` | Hình | Vị trí mặc định | Tùy chọn |
+|---|---|---|---|
+| `thoi_gian` | Pill trắng `#FFFDF7`, viền `#18181B` `3.5 px`, chữ `36 px` | `x=540`, `y=260` | `huong`: `toi` (▶▶) / `lui` (◀◀); gõ `▶▶` đầu `text` cũng được; `dem: true` = nền tối trong suốt |
+| `chu_thich`, `kieu: "the"` | Thẻ trắng, bo `14 px`, viền `4 px`, chữ `38 px` | `x=540`, `y=340` (có PiP: `830`) | `dem` |
+| `chu_thich`, `kieu: "chu_noi"` | Chữ đậm `44 px` có viền, không nền | như trên | `dem` (chữ trắng viền đen), `mau` |
+| `bieu_tuong` | SVG nét đậm viền tối, `56–84 px`, có chuyển động | **bắt buộc** `x`, `y` | `ky_hieu`: `cham_than`, `dau_x`, `trai_tim`, `song_mui`, `mui_ten` (`goc_do`), `vong_tron` (`co` lớn tùy ý); `mau` |
 
-Icon có sẵn: `check`, `alert`, `temp`, `sun`, `drop`, `none`. Không gõ `✓` vào `text`, icon đã có.
-Vị trí mặc định của pill: `y = 340` (trên tường, cao hơn viền bể), hoặc `y = 830` khi đang có PiP. Muốn khác thì đặt `y` trong `nhip_phim.json`.
-
+Đồ họa đứng yên trên màn hình, không bám vật khi máy quay di chuyển: đặt nhãn bám vật trong đoạn máy gần như đứng.
 - Video nền và PiP dùng `OffthreadVideo`; `xuat_2d.py` render với `--concurrency=2`.
 
 ## 4b. Âm thanh (code: `cong_cu/tron_am_thanh.py`)
@@ -64,7 +69,7 @@ Vị trí mặc định của pill: `y = 340` (trên tường, cao hơn viền b
 
 ## 6. Cổng kiểm (`cong_cu/kiem_tra.py`)
 1. **Safe-zone:** đầu + cổ thú trong vùng an toàn mọi khung; cả bể, đạo cụ, thú trong `establishing_frames`. Cảnh cận (kể cả PiP) thì không khai `establishing_frames`.
-2. **No-Teleport:** không vật gắn role nào nhảy quá `0.30 m` một khung hoặc bật/tắt hiển thị, trừ `cut_frames`. Đạo cụ có `appear_frame` chỉ được kiểm từ khung đó.
+2. **No-Teleport:** không vật gắn role nào nhảy quá `0.30 m` một khung hoặc bật/tắt hiển thị, trừ `cut_frames`. Khung trong `pov_frames` được miễn Safe-zone cho đầu thú. Đạo cụ có `appear_frame` chỉ được kiểm từ khung đó.
 3. **No-Clipping:** không điểm nào trên đỉnh và cạnh (mỗi 8 mm) của thú hoặc đạo cụ nằm trong thành/viền bể hoặc chìm dưới sàn (theo `TankBounds`).
 4. **Curve Pinch:** đường bò không gập gắt hơn `2.5 × radius`.
 5. **Hygiene:** `BLENDER_EEVEE`, `Standard`, `look None`, không DOF, 30 fps, tem `@DuongZoo`, mọi mesh có material và viền đúng slot mực.

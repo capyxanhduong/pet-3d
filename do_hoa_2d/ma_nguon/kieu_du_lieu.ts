@@ -1,13 +1,13 @@
 // Mirrors tap/tapXX/tu_ngu.json and nhip_phim.json. All frames are 0-based at 30 fps; end is exclusive.
 export type Word = {word: string; start_frame: number; end_frame: number};
 export type Span = {start_frame: number; end_frame: number};
-export type Callout = Span & {
-  type: 'metric' | 'upgrade' | 'alert';
-  text: string;
-  icon?: 'check' | 'alert' | 'temp' | 'sun' | 'drop' | 'none';
-  color?: string; // upgrade: #22C55E | #FFB84D, alert: #EF4444 | #F97316
-  y?: number; // centre, px in the 1080x1920 frame
-};
+// Positions are the centre of the item in the 1080x1920 frame. Several items may be on screen at once.
+export type KyHieu = 'cham_than' | 'dau_x' | 'trai_tim' | 'song_mui' | 'mui_ten' | 'vong_tron';
+export type Callout = Span & {x?: number; y?: number} & (
+    | {type: 'thoi_gian'; text: string; huong?: 'toi' | 'lui' | 'khong'; dem?: boolean}
+    | {type: 'chu_thich'; text: string; kieu?: 'the' | 'chu_noi'; dem?: boolean; mau?: string}
+    | {type: 'bieu_tuong'; ky_hieu: KyHieu; x: number; y: number; co?: number; goc_do?: number; mau?: string}
+  );
 export type Pip = Span & {src: string};
 export type EpisodeProps = {
   total_frames: number;

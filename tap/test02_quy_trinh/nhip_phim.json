@@ -11,28 +11,36 @@
    "text": "Bé rắn khát nước rồi.",
    "start_frame": 6,
    "end_frame": 56,
-   "visual": "Rắn nằm trong bể trống, camera đẩy vào"
+   "goc_may": "goc_toan_canh, đẩy vào 0,7 s",
+   "hanh_dong_thu": "Rắn nằm ngẩng nhẹ đầu, chưa đổi vị trí",
+   "bien_co": "Biểu tượng chấm than bật trên đầu rắn"
   },
   {
    "id": 2,
    "text": "Bể này thiếu chén nước.",
    "start_frame": 67,
    "end_frame": 118,
-   "visual": "PiP 3D: rắn tìm tới chén nước"
+   "goc_may": "Giữ góc bể, PiP cận cảnh",
+   "hanh_dong_thu": "PiP: rắn trườn tới chén",
+   "bien_co": "Khung PiP bật ra, hai nhãn nhiệt độ"
   },
   {
    "id": 3,
    "text": "Thả chén vào đáy bể.",
    "start_frame": 129,
    "end_frame": 179,
-   "visual": "Chén nước rơi vào bể, nảy nhẹ"
+   "goc_may": "Lia nhẹ sang phải",
+   "hanh_dong_thu": "Rắn nằm chờ",
+   "bien_co": "Chén nước rơi vào bể và nảy"
   },
   {
    "id": 4,
    "text": "Giờ thì uống thôi!",
    "start_frame": 190,
    "end_frame": 230,
-   "visual": "Rắn bò tới chén"
+   "goc_may": "Đẩy vào góc phải, sát chén",
+   "hanh_dong_thu": "Rắn trườn tới sát chén",
+   "bien_co": "Tim bay lên từ đầu rắn"
   }
  ],
  "emphasis": [
@@ -42,16 +50,64 @@
  ],
  "callouts": [
   {
-   "type": "alert",
-   "text": "THIẾU NƯỚC",
-   "start_frame": 12,
-   "end_frame": 56
+   "type": "thoi_gian",
+   "start_frame": 0,
+   "end_frame": 56,
+   "text": "▶▶ Nửa đêm"
   },
   {
-   "type": "upgrade",
-   "text": "ĐÃ CÓ CHÉN NƯỚC",
+   "type": "bieu_tuong",
+   "start_frame": 12,
+   "end_frame": 56,
+   "ky_hieu": "cham_than",
+   "x": 655,
+   "y": 1045
+  },
+  {
+   "type": "chu_thich",
+   "start_frame": 70,
+   "end_frame": 125,
+   "text": "22°C",
+   "x": 260
+  },
+  {
+   "type": "chu_thich",
+   "start_frame": 76,
+   "end_frame": 125,
+   "text": "30°C",
+   "x": 820
+  },
+  {
+   "type": "chu_thich",
    "start_frame": 162,
-   "end_frame": 226
+   "end_frame": 194,
+   "text": "Chén nước",
+   "x": 800,
+   "y": 955
+  },
+  {
+   "type": "bieu_tuong",
+   "start_frame": 162,
+   "end_frame": 194,
+   "ky_hieu": "vong_tron",
+   "x": 808,
+   "y": 1088,
+   "co": 200
+  },
+  {
+   "type": "chu_thich",
+   "start_frame": 196,
+   "end_frame": 232,
+   "text": "Đủ nước!",
+   "kieu": "chu_noi"
+  },
+  {
+   "type": "bieu_tuong",
+   "start_frame": 200,
+   "end_frame": 232,
+   "ky_hieu": "trai_tim",
+   "x": 690,
+   "y": 1035
   }
  ],
  "pips": [
