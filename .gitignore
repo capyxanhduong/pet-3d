@@ -1,5 +1,5 @@
-cache/
-out/
+bo_nho_dem/
+xuat/
 __pycache__/
 *.blend1
 .venv-asr/

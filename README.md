@@ -1,26 +1,26 @@
 # pet-3d — engine hoạt hình toon của kênh Dương Zoo
 
-Blender 5.3.1, 9:16, 30 fps. Luật làm việc: [CLAUDE.md](CLAUDE.md). Thông số hình ảnh: [docs/STYLE_BIBLE.md](docs/STYLE_BIBLE.md).
+Blender 5.3.1, 9:16, 30 fps. Luật làm việc: [CLAUDE.md](CLAUDE.md). Thông số hình ảnh: [tai_lieu/CHUAN_HINH_ANH.md](tai_lieu/CHUAN_HINH_ANH.md).
 
 | Thư mục | Nội dung |
 |---|---|
-| `core/` | `scene_base`, `camera_rig`, `curve_utils`, `enclosure`, `room_stage`, `terrarium`, `toon_shader`, `outline`, `mesh` |
-| `assets/` | `corn_snake`, `water_bowl` |
-| `scenes/` | `test01_snake_escape` (240 khung) |
-| `episodes/` | mỗi tập một thư mục; `test02_pipeline` là mẫu chạy trọn vòng |
-| `remotion/` | phụ đề, callout, khung PiP, overlay tua lại |
-| `audio/` | `sfx/` tự sinh, `bgm/` tùy chọn |
-| `tools/` | `validate` (5 cổng), `smoke_test`, `render_video`, `render`, `contact_sheet`, `align_voice`, `render_remotion`, `audio_master` |
+| `loi/` | `canh_co_ban`, `may_quay`, `duong_cong`, `chuong_nuoi`, `boi_canh_phong`, `be_kinh`, `vat_lieu_toon`, `vien_muc`, `hinh_khoi` |
+| `vat_the/` | `ran_ngo`, `chen_nuoc` |
+| `canh_test/` | `test01_ran_vuot_be` (240 khung) |
+| `tap/` | mỗi tập một thư mục; `test02_quy_trinh` là mẫu chạy trọn vòng |
+| `do_hoa_2d/` | phụ đề, callout, khung PiP, overlay tua lại |
+| `am_thanh/` | `hieu_ung/` tự sinh, `nhac_nen/` tùy chọn |
+| `cong_cu/` | `kiem_tra` (5 cổng), `kiem_thu_nhanh`, `xuat_video`, `xuat_hinh`, `anh_xem_nhanh`, `dong_bo_giong`, `xuat_2d`, `tron_am_thanh` |
 
 ## Chạy (PowerShell, tại root repo)
 
 ```powershell
 $B = "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
-& $B -b --factory-startup --python-exit-code 1 --python scenes/test01_snake_escape.py   # cache/test01.blend + .meta.json
-& $B -b cache/test01.blend --python-exit-code 1 --python tools/validate.py              # 0 lỗi mới render
-python tools/render_video.py cache/test01.blend draft                                    # hoặc: final
-& $B -b cache/test01.blend --python tools/render.py -- stills 540 960 8 out/_stills 15,105,225
-python tools/contact_sheet.py out/_stills out/contact_sheet.jpg
+& $B -b --factory-startup --python-exit-code 1 --python canh_test/test01_ran_vuot_be.py   # bo_nho_dem/test01.blend + .meta.json
+& $B -b bo_nho_dem/test01.blend --python-exit-code 1 --python cong_cu/kiem_tra.py              # 0 lỗi mới render
+python cong_cu/xuat_video.py bo_nho_dem/test01.blend draft                                    # hoặc: final
+& $B -b bo_nho_dem/test01.blend --python cong_cu/xuat_hinh.py -- stills 540 960 8 xuat/_stills 15,105,225
+python cong_cu/anh_xem_nhanh.py xuat/_stills xuat/contact_sheet.jpg
 ```
 
 Ghi chú: Blender 5.x gọi EEVEE Next là `BLENDER_EEVEE`.

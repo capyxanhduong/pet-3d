@@ -1,0 +1,10 @@
+# Speech recognition for cong_cu/dong_bo_giong.py, kept apart from the system Python:
+# ctranslate2 4.9.4 and onnxruntime 1.32 crash (access violation) on this machine.
+#   python -m venv .venv-asr
+#   .venv-asr\Scripts\python -m pip install -r cong_cu/yeu_cau_nhan_giong.txt
+faster-whisper==1.2.1
+ctranslate2==4.6.0
+onnxruntime==1.20.1
+setuptools<81
+nvidia-cublas-cu12<13
+nvidia-cudnn-cu12<10
