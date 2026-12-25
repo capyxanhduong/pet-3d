@@ -22,7 +22,7 @@ if mode == "stills":
     r.image_settings.file_format = "PNG"
     for f in nums:
         scene.frame_set(f)
-        r.filepath = str(out / f"f{f:03d}.png")
+        r.filepath = str(out / f"f{f:05d}.png")
         bpy.ops.render.render(write_still=True)
 else:
     r.image_settings.media_type = "VIDEO"

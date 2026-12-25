@@ -1,37 +1,23 @@
-# pet-3d
+# pet-3d — engine hoạt hình toon của kênh Dương Zoo
 
-Hoạt hình 3D toon (cel-shaded, viền mực) dựng bằng Blender 5.3.1, 9:16, 30fps.
+Blender 5.3.1, 9:16, 30 fps. Luật làm việc: [CLAUDE.md](CLAUDE.md). Thông số hình ảnh: [docs/STYLE_BIBLE.md](docs/STYLE_BIBLE.md).
 
 | Thư mục | Nội dung |
 |---|---|
-| `core/` | `toon_shader`, `outline`, `mesh`, `room_stage`, `terrarium` (tái sử dụng) |
-| `assets/` | `corn_snake` (trườn theo Bezier bằng một tham số `offset`) |
-| `scenes/` | `test01_snake_escape` (240 frames) |
-| `tools/` | kiểm khung, kiểm xuyên kính, render, ghép contact sheet |
+| `core/` | `scene_base`, `camera_rig`, `curve_utils`, `enclosure`, `room_stage`, `terrarium`, `toon_shader`, `outline`, `mesh` |
+| `assets/` | `corn_snake` |
+| `scenes/` | `test01_snake_escape` (240 khung) |
+| `tools/` | `validate` (5 cổng), `smoke_test`, `render_video`, `render`, `contact_sheet` |
 
-Đổi chữ tem: `LABEL_TEXT` trong `core/terrarium.py`.
-
-## Chạy (PowerShell, tại thư mục repo)
+## Chạy (PowerShell, tại root repo)
 
 ```powershell
 $B = "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
-& $B -b --factory-startup --python scenes/test01_snake_escape.py          # dựng cache/test01.blend
-& $B -b cache/test01.blend --python tools/check_framing.py                # vùng an toàn 9:16
-& $B -b cache/test01.blend --python tools/check_clearance.py              # rắn có xuyên kính không
-& $B -b cache/test01.blend --python tools/render.py -- stills 540 960 8 out/_stills 15,55,105,165,225
-python tools/contact_sheet.py out/_stills out/test01_contact_sheet.jpg
-python tools/render_video.py draft                                        # 360p; "final" = 1080x1920, 32 samples
+& $B -b --factory-startup --python-exit-code 1 --python scenes/test01_snake_escape.py   # cache/test01.blend + .meta.json
+& $B -b cache/test01.blend --python-exit-code 1 --python tools/validate.py              # 0 lỗi mới render
+python tools/render_video.py cache/test01.blend draft                                    # hoặc: final
+& $B -b cache/test01.blend --python tools/render.py -- stills 540 960 8 out/_stills 15,105,225
+python tools/contact_sheet.py out/_stills out/contact_sheet.jpg
 ```
-
-## Quyết định dàn dựng test01
-
-- **f061: cut** sang cận góc phải bể (thay cho trượt camera), để đầu rắn to và rõ hơn quanh f105.
-- Đổi lại, bể không nằm trọn trong khung cận. `check_framing.py` giữ cả bể + rắn ở f001–f024 và f034–f060, từ f061 chỉ giữ đầu và cổ rắn.
-
-V2:
-- Góc tổng chính diện, tủ tràn ngang khung; bể đặt sẵn giữa tủ, không đổ bóng.
-- f001–f024 rắn nằm trước bể; f025 jump cut, rắn được thả từ trên miệng bể, nảy 3 frame.
-- Viền mực `#290700`. Đường bò dùng twist `MINIMUM` + tự chỉnh tilt (`level_belly`).
-- Đầu ra: `out/test01_v2_*`.
 
 Ghi chú: Blender 5.x gọi EEVEE Next là `BLENDER_EEVEE`.

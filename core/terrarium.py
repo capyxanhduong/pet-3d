@@ -1,20 +1,47 @@
 """Rectangular glass tank (open top, no floor pane, so it can be lowered around an animal)."""
 import math
+from dataclasses import astuple, dataclass
 
 import bpy
 
 from .mesh import box, polygon
 from .outline import skip_outline
-from .toon_shader import flat, glass, toon
+from .toon_shader import flat, glass, toon, toon_water
 
 SIZE = (0.90, 0.45, 0.42)
 FRAME = "#2A272E"
 BAR = 0.02
-LABEL_TEXT = "@PetLab3D"   # config: override through build_terrarium(label=...)
+LABEL_TEXT = "@DuongZoo"   # config: override through build_terrarium(label=...)
+SUBSTRATE = "#B08A5E"
 
 
-def build_terrarium(center, base_z, label=LABEL_TEXT):
-    """Returns the root empty; move/animate it to move the tank. Origin = bottom centre."""
+@dataclass
+class TankBounds:
+    inner_x: tuple      # world (min, max) between the walls
+    inner_y: tuple
+    floor_z: float      # top of the substrate (= base_z without substrate)
+    rim_top_z: float
+    wall_t: float
+    base_z: float       # surface the tank stands on
+    center: tuple       # world (x, y)
+    outer_size: tuple   # (width, depth, height)
+    water_level: float  # above base_z, 0 = dry
+    substrate_depth: float
+
+    @property
+    def inner_z(self):
+        return (self.floor_z, self.rim_top_z)
+
+    @property
+    def rim_z(self):
+        return self.rim_top_z
+
+
+def build_terrarium(center, base_z, label=LABEL_TEXT, water_level=0.0, substrate_depth=0.0):
+    """Returns (root, TankBounds). Animate the root to move the tank. Origin = bottom centre.
+
+    water_level is measured from base_z; 0 means dry.
+    """
     w, d, h = SIZE
     root = bpy.data.objects.new("terrarium", None)
     bpy.context.collection.objects.link(root)
@@ -66,7 +93,25 @@ def build_terrarium(center, base_z, label=LABEL_TEXT):
         curve.size *= lw * 0.9 / text.dimensions.x
     curve.materials.append(flat("#17161A"))
     skip_outline(text)
+
+    iw, idp = w - 2 * BAR, d - 2 * BAR
+    if substrate_depth > 0:
+        box("substrate", (iw, idp, substrate_depth), (0, 0, substrate_depth / 2), toon(SUBSTRATE), 0.0,
+            outline=False, parent=root)
+    if water_level > substrate_depth:
+        depth = water_level - substrate_depth
+        water = box("water", (iw - 0.004, idp - 0.004, depth), (0, 0, substrate_depth + depth / 2),
+                    toon_water(), 0.0, outline=False, parent=root)
+        water.visible_shadow = False
     bpy.context.view_layer.update()
     for part in root.children:
         part.visible_shadow = False   # no tank shadow falling across the wall
-    return root
+    bounds = TankBounds((center[0] - iw / 2, center[0] + iw / 2), (center[1] - idp / 2, center[1] + idp / 2),
+                        base_z + substrate_depth, base_z + h, BAR, base_z, (center[0], center[1]), SIZE,
+                        water_level, substrate_depth)
+    root["role"] = "tank"
+    ix, iy, floor_z, rim, wall_t, base = astuple(bounds)[:6]
+    # relative to the root, so tools/validate.py follows the tank if it moves
+    root["bounds"] = [ix[0] - center[0], ix[1] - center[0], iy[0] - center[1], iy[1] - center[1],
+                      floor_z - base, rim - base, wall_t]
+    return root, bounds

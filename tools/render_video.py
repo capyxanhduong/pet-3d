@@ -1,29 +1,49 @@
-"""Split the video over at most 2 Blender workers, then join the chunks without re-encoding.
+"""Render any episode .blend over at most 2 Blender workers, then join without re-encoding.
 
-python tools/render_video.py draft      # 360x640, 10 samples -> out/test01_v2_draft_360p.mp4
-python tools/render_video.py final      # 1080x1920, 32 samples -> out/test01_v2_final_1080.mp4
-Rebuild cache/test01.blend first if the scene changed.
+python tools/render_video.py <blend_path> <draft|final> [--out <name>]
+  draft = 360x640, 10 samples      final = 1080x1920, 32 samples
+Frame range and fps come from <blend>.meta.json (written by core.scene_base.save_blend).
 """
+import argparse
+import json
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BLENDER = r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
-PRESETS = {"draft": (360, 640, 10, "test01_v2_draft_360p"), "final": (1080, 1920, 32, "test01_v2_final_1080")}
-CHUNKS = ((1, 120), (121, 240))   # one worker each: max 2
+PRESETS = {"draft": (360, 640, 10, "draft_360p"), "final": (1080, 1920, 32, "final_1080")}
+WORKERS = 2
 
-width, height, samples, name = PRESETS[sys.argv[1]]
+parser = argparse.ArgumentParser()
+parser.add_argument("blend", type=Path)
+parser.add_argument("preset", choices=PRESETS)
+parser.add_argument("--out", help="output name without extension")
+args = parser.parse_args()
+
+blend = args.blend.resolve()
+meta_path = blend.with_suffix(".meta.json")
+if not blend.exists() or not meta_path.exists():
+    sys.exit(f"need both {blend} and {meta_path.name}: build the scene first")
+meta = json.loads(meta_path.read_text(encoding="utf-8"))
+first, last = meta["frame_start"], meta["frame_end"]
+width, height, samples, suffix = PRESETS[args.preset]
+name = args.out or f"{blend.stem}_{suffix}"
+
+total = last - first + 1
+size = -(-total // WORKERS)
+chunks = [(s, min(s + size - 1, last)) for s in range(first, last + 1, size)]
+
 chunk_dir = ROOT / "cache" / "chunks" / name
 chunk_dir.mkdir(parents=True, exist_ok=True)
 files, workers = [], []
-for start, end in CHUNKS:
-    out = chunk_dir / f"{start:03d}.mp4"
+for start, end in chunks:
+    out = chunk_dir / f"{start:05d}.mp4"
     out.unlink(missing_ok=True)
     files.append(out)
     log = open(out.with_suffix(".log"), "w")
     workers.append(subprocess.Popen(
-        [BLENDER, "-b", str(ROOT / "cache" / "test01.blend"), "--python-exit-code", "1", "--python",
+        [BLENDER, "-b", str(blend), "--python-exit-code", "1", "--python",
          str(ROOT / "tools" / "render.py"), "--", "video", str(width), str(height), str(samples),
          str(out), f"{start},{end}"], stdout=log, stderr=subprocess.STDOUT))
 if any([w.wait() for w in workers]):
@@ -35,4 +55,4 @@ listing.write_text("".join(f"file '{f.as_posix()}'\n" for f in files), encoding=
 result = ROOT / "out" / f"{name}.mp4"
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing),
                 "-c", "copy", str(result)], check=True)
-print("VIDEO", result)
+print("VIDEO", result, f"({total} frames, {len(chunks)} workers)")

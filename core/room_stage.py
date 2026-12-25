@@ -6,7 +6,8 @@ import bpy
 from mathutils import Vector
 
 from .mesh import box, disc, ellipsoid, polygon
-from .toon_shader import lin, toon
+from .outline import skip_outline
+from .toon_shader import lin, toon, toon_wood
 
 WALL = "#E8D8B8"
 WOOD = "#7D5032"
@@ -16,7 +17,7 @@ SUN_COLOR, SUN_STRENGTH = "#FFF6E8", 2.4
 WORLD_COLOR, WORLD_STRENGTH = "#E6EDF2", 0.65
 
 WALL_Y = 0.42
-CAB_X, CAB_W, CAB_D = 0.0, 1.80, 0.76
+CAB_X, CAB_W, CAB_D = 0.0, 2.50, 0.76
 TOP_Z = 0.75   # cabinet top surface
 
 
@@ -26,12 +27,28 @@ def _mix(a, b, t):
     return "#" + "".join(f"{round(x + (y - x) * t):02X}" for x, y in zip(pa, pb))
 
 
+def _mesh_from_faces(name, faces, mat, y):
+    """One unoutlined object holding many flat decals."""
+    verts, polys = [], []
+    for pts in faces:
+        polys.append(range(len(verts), len(verts) + len(pts)))
+        verts.extend(pts)
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], [list(p) for p in polys])
+    me.materials.append(mat)
+    obj = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(obj)
+    obj.location = (0, y, 0)
+    return skip_outline(obj)
+
+
 def _wall():
     box("wall", (9.0, 0.05, 6.0), (0, WALL_Y + 0.025, 2.0), toon(WALL), bevel=0, outline=False)
     petal = toon(_mix(WALL, "#B5586A", 0.15), "flower_petal")
     heart = toon(_mix(WALL, "#8A6A2A", 0.15), "flower_heart")
     rng = random.Random(7)
     step = 0.21
+    petals, hearts = [], []
     for row in range(-1, 18):
         for col in range(-12, 13):
             x = col * step + (row % 2) * step / 2 + rng.uniform(-0.012, 0.012)
@@ -40,12 +57,13 @@ def _wall():
             pts = []
             for i in range(30):
                 a = spin + i / 30 * math.tau
-                r = 0.036 * (0.62 + 0.38 * abs(math.cos(2.5 * (a - spin))))
-                pts.append((x + r * math.cos(a), 0, z + r * math.sin(a)))
-            polygon("flower", pts, petal, (0, WALL_Y - 0.001, 0))
-            dot = [(x + 0.009 * math.cos(i / 10 * math.tau), 0, z + 0.009 * math.sin(i / 10 * math.tau))
-                   for i in range(10)]
-            polygon("flower_heart", dot, heart, (0, WALL_Y - 0.002, 0))
+                radius = 0.036 * (0.62 + 0.38 * abs(math.cos(2.5 * (a - spin))))
+                pts.append((x + radius * math.cos(a), 0, z + radius * math.sin(a)))
+            petals.append(pts)
+            hearts.append([(x + 0.009 * math.cos(i / 10 * math.tau), 0, z + 0.009 * math.sin(i / 10 * math.tau))
+                           for i in range(10)])
+    _mesh_from_faces("wall_flowers_petal", petals, petal, WALL_Y - 0.001)
+    _mesh_from_faces("wall_flowers_heart", hearts, heart, WALL_Y - 0.002)
 
 
 def _picture(x, z, w, h, sky, hill):
@@ -79,7 +97,7 @@ def _clock(x, z):
 def _cabinet():
     wood, dark = toon(WOOD), toon("#6B4229")
     front = -CAB_D / 2
-    box("cab_top", (CAB_W + 0.06, CAB_D + 0.04, 0.045), (CAB_X, 0, TOP_Z - 0.0225), toon("#8E5C3A"),
+    box("cab_top", (CAB_W + 0.06, CAB_D + 0.04, 0.045), (CAB_X, 0, TOP_Z - 0.0225), toon_wood("#8E5C3A", "#3E1E0E", scale=14.0, strength=0.10),
         bevel=0.01)
     box("cab_body", (CAB_W, CAB_D, 0.62), (CAB_X, 0, 0.395), wood, bevel=0.01)
     for sx in (-1, 1):
@@ -156,3 +174,25 @@ def build_room(scene):
     _clock(0.0, 1.88)
     plant(0.76, 0.14)
     return _lights(scene)
+
+
+# sun colour, sun energy, world colour, world strength
+MOODS = {
+    "day": (SUN_COLOR, SUN_STRENGTH, WORLD_COLOR, WORLD_STRENGTH),
+    "dusk": ("#FFD2A0", 2.25, "#E0C0A6", 0.56),
+    "night": ("#A9BCE8", 1.5, "#5A648C", 0.55),
+}
+
+
+def animate_lighting(sun, bg, f0, f1, mood="day"):
+    """Blend from whatever the lights are at f0 to `mood` at f1."""
+    sun_col, sun_energy, sky, strength = MOODS[mood]
+    for frame, values in ((f0, None), (f1, (lin(sun_col)[:3], sun_energy, lin(sky), strength))):
+        if values:
+            sun.data.color, sun.data.energy = values[0], values[1]
+            bg.inputs["Color"].default_value = values[2]
+            bg.inputs["Strength"].default_value = values[3]
+        sun.data.keyframe_insert("color", frame=frame)
+        sun.data.keyframe_insert("energy", frame=frame)
+        bg.inputs["Color"].keyframe_insert("default_value", frame=frame)
+        bg.inputs["Strength"].keyframe_insert("default_value", frame=frame)

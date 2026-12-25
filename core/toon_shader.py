@@ -128,3 +128,54 @@ def glass(name="toon_glass", base_alpha=0.05, streak_alpha=0.18):
     mat.surface_render_method = "BLENDED"
     mat.use_backface_culling = True
     return mat
+
+
+def toon_wood(base_hex, grain_hex, scale=12.0, strength=0.09, name=None):
+    """Toon material with faint wood grain running along the object's X axis."""
+    name = name or f"wood_{base_hex}_{grain_hex}_{scale}"
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    mat = new_material(name)
+    n, ln = mat.node_tree.nodes, mat.node_tree.links
+    coord = n.new("ShaderNodeTexCoord")
+    stretch = n.new("ShaderNodeVectorMath")
+    stretch.operation = "MULTIPLY"
+    stretch.inputs[1].default_value = (0.12, 1.0, 1.0)
+    noise = n.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = scale
+    band = n.new("ShaderNodeMath")
+    band.operation = "GREATER_THAN"
+    band.inputs[1].default_value = 0.55
+    amount = n.new("ShaderNodeMath")
+    amount.operation = "MULTIPLY"
+    amount.inputs[1].default_value = strength
+    mix = n.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.inputs[6].default_value = lin(base_hex)
+    mix.inputs[7].default_value = lin(grain_hex)
+    ln.new(coord.outputs["Object"], stretch.inputs[0])
+    ln.new(stretch.outputs[0], noise.inputs["Vector"])
+    ln.new(noise.outputs["Fac"], band.inputs[0])
+    ln.new(band.outputs[0], amount.inputs[0])
+    ln.new(amount.outputs[0], mix.inputs[0])
+    return toon_from_color(mat, mix.outputs[2])
+
+
+def toon_water(hex_color="#4FA3B5", alpha=0.55, name="toon_water"):
+    """Flat translucent water. Never outlined."""
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    mat = new_material(name)
+    n, ln = mat.node_tree.nodes, mat.node_tree.links
+    tr = n.new("ShaderNodeBsdfTransparent")
+    emit = n.new("ShaderNodeEmission")
+    emit.inputs["Color"].default_value = lin(hex_color)
+    mix = n.new("ShaderNodeMixShader")
+    mix.inputs[0].default_value = alpha
+    out = n.new("ShaderNodeOutputMaterial")
+    ln.new(tr.outputs[0], mix.inputs[1])
+    ln.new(emit.outputs[0], mix.inputs[2])
+    ln.new(mix.outputs[0], out.inputs["Surface"])
+    mat.surface_render_method = "BLENDED"
+    mat.use_backface_culling = True
+    return mat

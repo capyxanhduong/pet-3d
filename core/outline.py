@@ -34,15 +34,17 @@ def thickness_for(obj):
 
 
 def add_outline(obj, thickness=None):
-    if obj.get(SKIP_KEY) or obj.type != "MESH":
+    if obj.get(SKIP_KEY) or obj.type != "MESH" or "Outline" in obj.modifiers:
         return None
-    assert len(obj.data.materials) == 1, f"{obj.name}: outline needs exactly one base material"
-    obj.data.materials.append(ink_material())
+    n = len(obj.data.materials)
+    if not n:
+        return None
+    obj.data.materials.append(ink_material())   # hull face indices are clamped to this last slot
     mod = obj.modifiers.new("Outline", "SOLIDIFY")
     mod.thickness = thickness or thickness_for(obj)
     mod.offset = 1.0
     mod.use_flip_normals = True
     mod.use_even_offset = True
     mod.use_rim = False
-    mod.material_offset = 1
+    mod.material_offset = n
     return mod

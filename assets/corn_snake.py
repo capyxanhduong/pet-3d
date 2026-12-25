@@ -4,12 +4,15 @@ The mesh lies along +X (tail at x=0, snout at x=LENGTH) and a Curve modifier ben
 so the only animation parameter is `offset` = object.location.x = arc length of the tail.
 """
 import math
+from dataclasses import dataclass
 
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
+from core.curve_utils import level_belly, make_curve
 from core.outline import add_outline, skip_outline
+from core.scene_base import key
 from core.toon_shader import flat, lin, new_material, toon_from_color
 
 LENGTH = 1.12
@@ -166,102 +169,24 @@ def _face_mesh():
     return me
 
 
-def _curve(points):
-    cu = bpy.data.curves.new("snake_path", "CURVE")
-    cu.dimensions = "3D"
-    cu.twist_mode = "MINIMUM"
-    cu.resolution_u = 32
-    sp = cu.splines.new("BEZIER")
-    sp.bezier_points.add(len(points) - 1)
-    for bp, p in zip(sp.bezier_points, points):
-        bp.co = p
-        bp.handle_left_type = bp.handle_right_type = "AUTO"
-    ob = bpy.data.objects.new("snake_path", cu)
-    bpy.context.collection.objects.link(ob)
-    return ob
+@dataclass
+class SnakeRig:
+    root: object     # move this to move the whole animal (drop it in, etc.)
+    body: object
+    face: object
+    curve: object
 
-
-def arc_length_at(curve_obj, index):
-    """Arc length from the start of the path to control point `index`."""
-    sp = curve_obj.data.splines[0]
-    total = 0.0
-    pts = sp.bezier_points
-    for a, b in zip(pts[:index], pts[1:index + 1]):
-        prev = a.co.copy()
-        for i in range(1, 65):
-            t = i / 64
-            p = (a.co * (1 - t) ** 3 + a.handle_right * 3 * (1 - t) ** 2 * t
-                 + b.handle_left * 3 * (1 - t) * t ** 2 + b.co * t ** 3)
-            total += (p - prev).length
-            prev = p
-    return total
-
-
-def level_belly(curve, samples=600, passes=8):
-    """Set per-point tilt so the belly stays underneath wherever the path is not steep.
-
-    Minimum twist avoids flips on the climb but lets roll drift through coils; a probe strip bent
-    along the whole path measures that drift. Returns the worst remaining roll in degrees.
-    """
-    points = curve.data.splines[0].bezier_points
-    lengths = [arc_length_at(curve, i) for i in range(len(points))]
-    total = lengths[-1]
-    me = bpy.data.meshes.new("belly_probe")
-    verts = [(total * i / (samples - 1), 0, z) for i in range(samples) for z in (0.0, 0.02)]
-    me.from_pydata(verts, [(2 * i, 2 * i + 1) for i in range(samples)], [])
-    probe = bpy.data.objects.new("belly_probe", me)
-    bpy.context.collection.objects.link(probe)
-    mod = probe.modifiers.new("Path", "CURVE")
-    mod.object, mod.deform_axis = curve, "POS_X"
-
-    def measure():
-        curve.data.update_tag()
-        bpy.context.view_layer.update()
-        ev = probe.evaluated_get(bpy.context.evaluated_depsgraph_get())
-        co = [v.co.copy() for v in ev.to_mesh().vertices]
-        ev.to_mesh_clear()
-        errors = {}
-        for k, s in enumerate(lengths):
-            i = min(samples - 3, max(2, round(s / total * (samples - 1))))
-            tangent = (co[2 * i + 4] - co[2 * i - 4]).normalized()
-            if abs(tangent.z) > 0.6:
-                continue
-            up = co[2 * i + 1] - co[2 * i]
-            up = (up - tangent * up.dot(tangent)).normalized()
-            ref = Vector((0, 0, 1)) - tangent * tangent.z
-            ref.normalize()
-            errors[k] = math.atan2(tangent.dot(up.cross(ref)), up.dot(ref))
-        return errors
-
-    sign, errors = 1.0, measure()
-    for _ in range(passes):
-        before = [p.tilt for p in points]
-        keys = sorted(errors)
-        tilts = {k: points[k].tilt + sign * errors[k] for k in keys}
-        for k, p in enumerate(points):
-            if k in tilts:
-                p.tilt = tilts[k]
-                continue
-            lo = max((i for i in keys if i < k), default=keys[0])
-            hi = min((i for i in keys if i > k), default=keys[-1])
-            u = (lengths[k] - lengths[lo]) / (lengths[hi] - lengths[lo]) if hi != lo else 0.0
-            p.tilt = tilts[lo] + (tilts[hi] - tilts[lo]) * u
-        new = measure()
-        if max(map(abs, new.values())) > max(map(abs, errors.values())) + 1e-4:
-            for p, v in zip(points, before):
-                p.tilt = v
-            sign = -sign
-            errors = measure()
-        else:
-            errors = new
-    bpy.data.objects.remove(probe)
-    bpy.data.meshes.remove(me)
-    return math.degrees(max(map(abs, errors.values())))
+    def slide_to(self, frame, head_arc):
+        """Key the head at `head_arc` metres along the path."""
+        for ob in (self.body, self.face):
+            key(ob, "location", frame, head_arc - LENGTH, index=0)
 
 
 def build_snake(path_points, name="corn_snake"):
-    """Returns (body, face, curve). Animate body.location.x and face.location.x together."""
-    curve = _curve(path_points)
+    """path_points: (co, handle_left, handle_right) from core.curve_utils.fillet_path()."""
+    root = bpy.data.objects.new(name + "_rig", None)
+    bpy.context.collection.objects.link(root)
+    curve = make_curve(path_points, name + "_path")
     print("BELLY", name, "max roll %.1f deg" % level_belly(curve))
     body = bpy.data.objects.new(name, _body_mesh())
     face = bpy.data.objects.new(name + "_face", _face_mesh())
@@ -277,4 +202,10 @@ def build_snake(path_points, name="corn_snake"):
         mod = ob.modifiers.new("Path", "CURVE")
         mod.object = curve
         mod.deform_axis = "POS_X"
-    return body, face, curve
+    for ob in (curve, body, face):
+        ob.parent = root
+    body["role"] = "pet"
+    body["radius"] = RADIUS
+    # vertices of the front 0.22 m (head + neck), for the safe-zone gate
+    body["head_verts"] = [i for i, v in enumerate(body.data.vertices) if v.co.x > LENGTH - 0.22]
+    return SnakeRig(root, body, face, curve)
