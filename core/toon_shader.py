@@ -1,0 +1,130 @@
+"""Cel-shaded materials. Colors are given as sRGB hex and shown as-is under the Standard view transform."""
+import bpy
+
+# Lighting (luminance of a white Diffuse BSDF, scaled by LIGHT_SCALE) -> flat tint.
+LIGHT_SCALE = 0.6
+STEPS = (
+    (0.00, (0.55, 0.47, 0.52)),   # shadow: slightly warm-violet
+    (0.34, (0.80, 0.75, 0.74)),   # mid
+    (0.50, (1.00, 1.00, 1.00)),   # light
+)
+
+
+def lin(hex_color, alpha=1.0):
+    """sRGB hex -> linear RGBA."""
+    h = hex_color.lstrip("#")
+    out = []
+    for i in (0, 2, 4):
+        c = int(h[i:i + 2], 16) / 255
+        out.append(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)
+    return (*out, alpha)
+
+
+def new_material(name):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    mat.node_tree.nodes.clear()
+    return mat
+
+
+def toon_from_color(mat, color_socket):
+    """Finish a node tree: toon-light the color coming from `color_socket`."""
+    nt = mat.node_tree
+    n, ln = nt.nodes, nt.links
+    diff = n.new("ShaderNodeBsdfDiffuse")
+    diff.inputs["Color"].default_value = (1, 1, 1, 1)
+    diff.inputs["Roughness"].default_value = 1.0
+    s2r = n.new("ShaderNodeShaderToRGB")
+    bw = n.new("ShaderNodeRGBToBW")
+    scale = n.new("ShaderNodeMath")
+    scale.operation = "MULTIPLY"
+    scale.inputs[1].default_value = LIGHT_SCALE
+    ramp = n.new("ShaderNodeValToRGB")
+    ramp.color_ramp.interpolation = "CONSTANT"
+    el = ramp.color_ramp.elements
+    el[0].position, el[0].color = STEPS[0][0], (*STEPS[0][1], 1)
+    el[1].position, el[1].color = STEPS[1][0], (*STEPS[1][1], 1)
+    for pos, col in STEPS[2:]:
+        el.new(pos).color = (*col, 1)
+    mul = n.new("ShaderNodeVectorMath")
+    mul.operation = "MULTIPLY"
+    emit = n.new("ShaderNodeEmission")
+    out = n.new("ShaderNodeOutputMaterial")
+    ln.new(diff.outputs[0], s2r.inputs[0])
+    ln.new(s2r.outputs[0], bw.inputs[0])
+    ln.new(bw.outputs[0], scale.inputs[0])
+    ln.new(scale.outputs[0], ramp.inputs[0])
+    ln.new(ramp.outputs[0], mul.inputs[0])
+    ln.new(color_socket, mul.inputs[1])
+    ln.new(mul.outputs[0], emit.inputs["Color"])
+    ln.new(emit.outputs[0], out.inputs["Surface"])
+    return mat
+
+
+def toon(hex_color, name=None):
+    name = name or f"toon_{hex_color}"
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    mat = new_material(name)
+    rgb = mat.node_tree.nodes.new("ShaderNodeRGB")
+    rgb.outputs[0].default_value = lin(hex_color)
+    return toon_from_color(mat, rgb.outputs[0])
+
+
+def flat(hex_color, name=None):
+    """Unlit color (eye highlights, label text)."""
+    name = name or f"flat_{hex_color}"
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    mat = new_material(name)
+    n = mat.node_tree.nodes
+    emit = n.new("ShaderNodeEmission")
+    emit.inputs["Color"].default_value = lin(hex_color)
+    out = n.new("ShaderNodeOutputMaterial")
+    mat.node_tree.links.new(emit.outputs[0], out.inputs["Surface"])
+    return mat
+
+
+def glass(name="toon_glass", base_alpha=0.05, streak_alpha=0.18):
+    """Clear pane with diagonal white streaks. Never outlined."""
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    mat = new_material(name)
+    nt = mat.node_tree
+    n, ln = nt.nodes, nt.links
+
+    def math(op, a, b=None):
+        node = n.new("ShaderNodeMath")
+        node.operation = op
+        for i, v in enumerate((a, b)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                node.inputs[i].default_value = v
+            else:
+                ln.new(v, node.inputs[i])
+        return node.outputs[0]
+
+    geo = n.new("ShaderNodeNewGeometry")
+    sep = n.new("ShaderNodeSeparateXYZ")
+    ln.new(geo.outputs["Position"], sep.inputs[0])
+    x, y, z = sep.outputs
+    diag = math("ADD", math("ADD", x, math("MULTIPLY", y, 0.6)), math("MULTIPLY", z, -0.9))
+    phase = math("FRACT", math("MULTIPLY", diag, 1.9))
+    wide = math("MULTIPLY", math("GREATER_THAN", phase, 0.10), math("LESS_THAN", phase, 0.22))
+    thin = math("MULTIPLY", math("GREATER_THAN", phase, 0.26), math("LESS_THAN", phase, 0.30))
+    streak = math("ADD", wide, thin)
+    alpha = math("ADD", math("MULTIPLY", streak, streak_alpha - base_alpha), base_alpha)
+
+    tr = n.new("ShaderNodeBsdfTransparent")
+    emit = n.new("ShaderNodeEmission")
+    emit.inputs["Color"].default_value = lin("#F4FBFF")
+    mix = n.new("ShaderNodeMixShader")
+    out = n.new("ShaderNodeOutputMaterial")
+    ln.new(alpha, mix.inputs[0])
+    ln.new(tr.outputs[0], mix.inputs[1])
+    ln.new(emit.outputs[0], mix.inputs[2])
+    ln.new(mix.outputs[0], out.inputs["Surface"])
+    mat.surface_render_method = "BLENDED"
+    mat.use_backface_culling = True
+    return mat
