@@ -40,7 +40,7 @@ class KhayCat:
 
         def hole(px, py):
             q = math.hypot((px - hx) / 0.047, (py - front) / 0.058)
-            rim = 0.011 * math.exp(-((q - 1.32) / 0.24) ** 2)
+            rim = 0.0045 * math.exp(-((q - 1.32) / 0.24) ** 2)
             return rim - (0.098 * (1 - q ** 2.6) if q < 1 else 0.0)
 
         def mound(px, py):

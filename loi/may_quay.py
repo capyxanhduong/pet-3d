@@ -118,6 +118,13 @@ def goc_tu_tren(bounds, x=0.0):
     return (target, 0, 80, bounds.outer_size[0] * 2.6)
 
 
+def goc_can_thu(vi_tri_thu, co_thu, azimuth=0, elevation=12, ty_le_ngang=0.40, lens=45):
+    """Close on the animal: its length `co_thu` fills `ty_le_ngang` of the 9:16 width, whatever the tank size."""
+    wide_per_metre = 36 * 9 / 16 / lens        # picture width / distance (36 mm sensor, portrait)
+    distance = max(co_thu / (ty_le_ngang * wide_per_metre), 0.16)
+    return (Vector(vi_tri_thu), azimuth, elevation, distance)
+
+
 def goc_nhin_thu(vi_tri_mat, nhin_ve, tu_frame=None, den_frame=None):
     """POV: the lens sits at the animal's eye and looks at `nhin_ve`.
 

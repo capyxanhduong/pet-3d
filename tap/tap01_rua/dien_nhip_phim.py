@@ -5,7 +5,7 @@ python tap/tap01_rua/dien_nhip_phim.py      run after canh_chinh.py, which write
 import json
 from pathlib import Path
 
-from moc_thoi_gian import TONG, moc
+from moc_thoi_gian import CANH, TONG, moc
 
 HERE = Path(__file__).resolve().parent
 PIXEL = json.loads((HERE.parents[1] / "bo_nho_dem" / "tap01_toa_do.json").read_text(encoding="utf-8"))
@@ -29,12 +29,12 @@ def chu(text, start, end, vat, dx=0, dy=0, **k):
 
 
 BEATS = [  # (first words, last words, camera, acting, visible event)
-    ("Bạn mua một", "cái lavabo", "Cận mặt, rơi cùng rùa rồi bật lên nhìn từ trên", "Há miệng quạt chân, rơi tõm xuống, xoay bên nào cũng cụng thành", "Nước bắn tung, dấu chấm than, chậu chật ních"),
+    ("Bạn mua một", "cái lavabo", "Cận từ trên xuống, bật nhẹ ra", "Chạm nước ngay khung 1, mắt mở to, xoay bên nào cũng cụng thành", "Nước bắn tung, dấu chấm than, chậu chật ních"),
     ("xả nước ngập", "nó chơi", "Hạ dần, vòng theo cú xoay", "Bị nước xối trúng mai, quay tít một vòng rồi nổi lên bơi", "Vòi xả mạnh, nước dâng đầy chậu"),
     ("Mới đầu nó", "vui vẻ", "Vòng cung ngược chiều bơi", "Bơi ba vòng tung tăng", "Quay đủ ba vòng quanh chậu"),
     ("Nhưng chỉ vài", "chán ngắt", "Đẩy gần dần", "Bơi chậm, mắt lim dim", "Mí mắt sụp xuống"),
     ("bơi hai sải", "quá nhỏ", "Cận góc phải thành sứ", "Đạp hai sải, cụng đầu hai lần, đạp tại chỗ", "Đầu dội lại, dấu chấm than"),
-    ("Bạn đổi ngay", "kính lớn 1m2", "Cắt sang goc_toan_canh, đẩy tới", "Được thả xuống, đạp chân, chạm đáy", "Bể 1,2 m trong phòng, nhãn 1,2 m"),
+    ("Bạn đổi ngay", "kính lớn 1m2", "Cắt sang goc_toan_canh, đẩy tới", "Được bàn tay đặt xuống, đạp chân, chạm đáy", "Bàn tay thả rùa vào bể 1,2 m, nước bắn"),
     ("đổ nước sâu", "chiều dài mai", "Hạ xuống ngang mực nước", "Bò rồi nổi dần theo nước", "Mực nước dâng gấp bốn lần"),
     ("để lỡ có", "lại được", "goc_can_mat_cat, bám sát thân", "Lật ngửa, quẫy chân, tự xoay lại", "Bụng vàng ngửa lên rồi úp xuống"),
     ("Vậy là có bể", "bể bơi", "Lùi mở rộng", "Bơi vòng thoải mái", "Khoảng nước rộng quanh rùa"),
@@ -47,11 +47,11 @@ BEATS = [  # (first words, last words, camera, acting, visible event)
     ("Thế là có chỗ", "chỗ nghỉ", "Lượn ngang thân rùa", "Nhịp chân sau, lắc cổ", "Mắt lim dim trong nắng"),
     ("Nhưng rùa ăn", "lần cá", "Chúi theo cú nhảy", "Nhảy xuống nước, đớp hai viên, thải phân", "Thức ăn và chất thải chìm xuống"),
     ("Hai ngày sau", "bốc mùi", "goc_can_mat_cat lùi rồi tiến", "Bơi uể oải, ngoi đầu lắc tránh mùi", "Ngày đêm chớp hai lần, nước chuyển xanh đục"),
-    ("Bạn lắp bộ lọc", "tạo dòng", "Lướt sang trái đón máy lọc", "Bơi né ra xem", "Máy lọc gắn vào, sóng loang"),
+    ("Bạn lắp bộ lọc", "tạo dòng", "goc_cheo trái, thấy kệ bể xếp chồng phía sau", "Bơi né ra xem", "Máy lọc gắn vào, tia nước chảy liên tục"),
     ("rải thêm đá", "nuốt nhầm", "Lướt thấp dọc hàng đá", "Quay nhìn đá rơi, chúi đầu hít thử", "Chín viên đá to rơi, đầu nhỏ hơn đá"),
     ("Vậy là có nước", "nước sạch", "Lùi mở rộng", "Bơi vòng khoan khoái", "Nước trong vắt trở lại"),
     ("Thấy nó nằm", "hơi buồn", "Nhìn chếch xuống đáy bể", "Lặn xuống đáy, gục đầu, lắc nhẹ", "Một mình giữa hàng đá"),
-    ("bạn mua thêm", "làm bạn", "Lùi ra đón cú thả", "Rùa cái rơi tùm, rùa đực giật mình quay lại", "Con thứ hai xuất hiện, nước bắn"),
+    ("bạn mua thêm", "làm bạn", "Lùi ra đón cú thả", "Bàn tay thả rùa cái, rùa đực giật mình quay lại", "Con thứ hai xuất hiện, nước bắn"),
     ("Vừa chạm mặt", "rùa cái", "Lao vào giữa hai cái đầu", "Rùa cái né sang, rùa đực bơi chặn", "Hai mũi đối nhau"),
     ("duỗi hai chân trước", "đối phương", "Siêu cận, vòng nhẹ", "Rùa đực duỗi thẳng tay, rung móng sát mặt", "Móng dài rung bần bật"),
     ("Trông cứ như", "tay chào", "Vòng sang bên kia", "Rùa cái rụt cổ, chớp mắt", "Rùa cái chớp mắt liên tục"),
@@ -67,19 +67,19 @@ BEATS = [  # (first words, last words, camera, acting, visible event)
     ("rồi trèo lên", "cứng ngắt", "Bám theo lên đảo", "Trèo dốc, cào hai chân sau", "Trời sáng dần, chân cào trên đá"),
     ("Bạn tưởng nó", "đòi trốn", "Cận thấp sau chân", "Cào dồn, ngoái đầu lại", "Thân rung theo nhịp cào"),
     ("Không phải đâu", "hố đẻ", "Vòng ra mặt rồi trở lại chân", "Lắc đầu, há miệng rặn, cào tiếp", "Nhãn Tìm đất đẻ trứng"),
-    ("Nếu không có", "nguy hiểm", "Tiến chậm lên mặt", "Cào kiệt sức, mắt lim dim", "Mí mắt sụp, nhịp cào nhanh hơn"),
-    ("Bạn lắp ngay", "mép đảo", "Lùi ra 3/4", "Quay lại ngó khay", "Khay cát thả xuống sát đảo, nhãn Sâu 20 cm"),
+    ("Nếu không có", "nguy hiểm", "Tiến chậm lên mặt", "Hoảng loạn, mắt mở to, cào dồn dập", "Vòng đứt nét nhấp nháy trên mai, dấu chấm than"),
+    ("Bạn lắp ngay", "mép đảo", "Lùi ra 3/4", "Quay lại ngó khay", "Khay cát trượt khớp khít cạnh đảo, nhãn Sâu 20 cm"),
     ("che nhẹ cho", "làm phiền", "Lùi dần ra xa", "Vươn cổ nhìn quanh", "Mái che hạ xuống"),
     ("Rùa cái lập", "tròn vo", "goc_can_mat_cat tại khay", "Lùi vào cát, hai chân sau đào", "Hố sâu dần qua mặt cắt, cát bắn"),
     ("đẻ từng quả", "trắng nhỏ", "Áp sát miệng hố", "Rặn từng nhịp", "Năm quả trứng rơi từng quả"),
     ("rồi cẩn thận", "phẳng lì", "Lùi nhẹ, vòng trái", "Gạt cát, vỗ phẳng", "Hố lấp đầy, mặt cát phẳng"),
     ("Vậy là có ổ", "ổ trứng", "Nâng nhẹ", "Vươn cổ ngoái nhìn", "Khay cát phẳng dưới mái che"),
     ("Còn anh rùa", "trêu tiếp", "Lùi ra cả bể", "Rùa đực nhảy xuống, bơi qua bơi lại dò xét", "Nước bắn bên trái"),
-    ("nên bạn tạm", "riêng ra", "Lướt phải theo vách", "Rùa đực húc vào lưới, đạp tại chỗ", "Vách lưới hạ xuống chia đôi bể"),
+    ("nên bạn tạm", "riêng ra", "Lướt phải theo vách", "Rùa đực húc vào lưới, đạp tại chỗ", "Vách lưới trượt xuống chia đôi bể"),
     ("cho cô vợ", "thêm canxi", "Tiến vào đảo phải", "Rùa cái vươn cổ gặm mai mực", "Mai mực trắng rơi xuống cạnh rùa"),
     ("Vài hôm sau", "trong veo", "Cắt sang cận, vòng quanh rùa cái", "Ngẩng cổ, duỗi hai chân sau", "Trời sáng, nước trong"),
     ("Từ một cái", "trong phòng", "Bay lùi về goc_toan_canh", "Hai con duỗi chân phơi nắng", "Toàn cảnh khu nghỉ dưỡng hoàn chỉnh"),
-    ("Vậy mà hồi", "hồi đầu", "Cắt về lavabo, bay vào đúng khung mở đầu", "Rùa đực lại đạp chân trên miệng chậu", "Vòi lại chảy, nối vào khung 1"),
+    ("Vậy mà hồi", "hồi đầu", "Cắt về lavabo, bay vào đúng khung mở đầu", "Bàn tay thả rùa đực trở lại đúng chỗ ở khung 1", "Rùa chạm nước, nối thẳng vào cú bắn nước mở đầu"),
 ]
 
 
@@ -94,12 +94,19 @@ def main():
         beats.append({"id": i, "text": " ".join(w["word"] for w in words if start <= w["start_frame"] < end),
                       "start_frame": start, "end_frame": end, "goc_may": goc, "hanh_dong_thu": thu, "bien_co": bien})
     data.update(
-        beats=beats, pips=[], rewinds=[], bgm=None,
+        canh=[[a - 1, z] for a, z in CANH], beats=beats, pips=[], rewinds=[], bgm=None,
         emphasis=["lavabo", "chán", "cụng", "1m2", "lật", "ngửa", "mỏi", "nhừ", "phổi", "kiệt", "sức", "32", "độ", "UVB", "duỗi", "đục", "ngầu",
                   "mùi", "lọc", "to", "đầu", "chặn", "rung", "móng", "múa", "tán", "tỉnh", "đè", "sai", "cắn", "lũa", "hòa", "bình", "đập", "cào",
                   "trứng", "20", "phân", "cát", "phẳng", "vách", "lưới", "canxi", "nghỉ", "dưỡng"],
         callouts=[
-            ky_hieu("cham_than", 32, 34, dx=10, dy=-235),
+            ky_hieu("cham_than", 26, 34, dx=10, dy=-235),
+            *[ky_hieu("dau_tich", f(p) + 6, 46, vat=v, dy=-250, co=84) for p, v in (
+                ("Vậy là có bể", "duc"), ("Thế là có chỗ", "duc"), ("Vậy là có nước", "duc"), ("Vậy là có ổ", "cai"))],
+            {"type": "bieu_tuong", "ky_hieu": "dau_tich", "x": 540, "y": 420, "co": 84, "start_frame": f("Thế là hòa") + 6, "end_frame": f("Vài tuần sau") - 2},
+            *[ky_hieu("tia_hanh_dong", t, 16, vat="chan_cao", dx=-70, dy=-40, goc_do=-60) for t in range(f("dùng hai chân sau cào") + 14, f("Bạn tưởng nó") + 20, 24)],
+            *[ky_hieu("tia_hanh_dong", t, 16, vat="chan_cao", dx=-70, dy=-40, goc_do=-60) for t in range(f("mang trứng"), f("Nếu không có") - 16, 26)],
+            ky_hieu("vong_dut_net", f("Nếu không có") + 6, f("Bạn lắp ngay") - f("Nếu không có") - 10, vat="mai_cai", dy=0, co=330),
+            ky_hieu("cham_than", f("Nếu không có") + 14, f("Bạn lắp ngay") - f("Nếu không có") - 20, vat="mai_cai", dx=0, dy=-215, mau="#EF4444"),
             ky_hieu("cham_than", f("cụng đầu"), 48, dx=10, dy=-235),
             chu("1,2 m", f("Bạn đổi ngay") + 16, f("đổ nước sâu") + 6, "canh_tren", dx=270, dy=-75),
             chu("Thở bằng phổi", f("bằng phổi") - 4, f("kiệt sức"), "duc", dy=-240, kieu="chu_noi"),
@@ -124,9 +131,9 @@ def main():
     )
     drop = f("Bạn đổi ngay")
     eggs = [f("đẻ từng quả") + 3 + i * 8 for i in range(5)]
-    cues = [("vut.wav", 0, -12), ("tom.wav", 13, -4), ("bich.wav", 31, -10), ("cao.wav", 38, -19), ("bich.wav", 59, -12),
+    cues = [("tom.wav", 0, -4), ("bich.wav", 25, -10), ("cao.wav", 32, -19), ("bich.wav", 57, -12),
             ("nuoc_xoi.wav", f("xả nước"), -13), ("tom.wav", f("xả nước") + 1, -13), ("bich.wav", f("cụng đầu"), -9), ("bich.wav", f("đụng thành sứ") + 17, -13),
-            ("vut.wav", drop + 2, -15), ("tom.wav", drop + 33, -15), ("tom.wav", f("đổ nước sâu") + 2, -13), ("vut.wav", f("lật ngửa") - 4, -16),
+            ("vut.wav", drop, -15), ("tom.wav", drop + 9, -11), ("tom.wav", f("đổ nước sâu") + 2, -13), ("vut.wav", f("lật ngửa") - 4, -16),
             ("cao.wav", f("bám mãi") + 14, -18), ("cao.wav", f("trượt tuột"), -18),
             ("vut.wav", f("Bạn xây vào") + 4, -15), ("bich.wav", f("Bạn xây vào") + 20, -11), ("bich.wav", f("kẹp thêm") + 6, -14),
             ("ting.wav", f("kẹp thêm") + 18, -17), ("bich.wav", f("đèn UVB"), -14), ("ting.wav", f("đèn UVB") + 12, -17),
@@ -145,7 +152,7 @@ def main():
             ("cao.wav", f("rồi cẩn thận") + 4, -19), ("ting.wav", f("Vậy là có ổ") + 4, -18), ("tom.wav", f("Còn anh rùa") + 4, -13),
             ("vut.wav", f("thả vách ngăn"), -14), ("bich.wav", f("thả vách ngăn") + 22, -12), ("bup.wav", f("và bồi bổ") + 12, -15),
             ("vut.wav", f("Vài hôm sau"), -16), ("ting.wav", f("duỗi chân phơi") + 10, -19), ("vut.wav", f("Từ một cái") + 10, -20),
-            ("vut.wav", f("Vậy mà hồi"), -16)]
+            ("vut.wav", TONG - 12, -13)]
     data["sfx"] = [{"file": n, "frame": fr, "gain_db": g} for n, fr, g in sorted(cues, key=lambda c: c[1])]
     assert data["total_frames"] == TONG
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")

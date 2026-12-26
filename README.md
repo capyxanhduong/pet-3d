@@ -4,13 +4,13 @@ Blender 5.3.1, 9:16, 30 fps. Luật làm việc: [CLAUDE.md](CLAUDE.md). Thông 
 
 | Thư mục | Nội dung |
 |---|---|
-| `loi/` | `canh_co_ban`, `may_quay`, `duong_cong`, `chuong_nuoi`, `boi_canh_phong` (Phòng Nuôi Thú V2), `boi_canh_phong_cu` (đóng băng), `be_kinh`, `vat_lieu_toon`, `vien_muc`, `hinh_khoi` |
-| `vat_the/` | `ran_ngo`, `rua_nuoc`, `chen_nuoc`, `chau_nhua_rua`, `bai_phoi_nang`, `den_suoi_uvb`, `vien_thuc_an`, `may_loc_nuoc`, `nap_luoi`, `lavabo_rua`, `khuc_lua`, `vach_ngan_luoi`, `khay_cat_trung` |
+| `loi/` | `canh_co_ban`, `may_quay`, `duong_cong`, `chuong_nuoi`, `boi_canh_phong` (Phòng Nuôi Thú V2), `boi_canh_phong_cu` (đóng băng), `be_kinh`, `vat_lieu_toon`, `vien_muc`, `hinh_khoi`, `khong_gian_be` (mặt đỡ, vật cản), `dien_xuat_thu` (6 biểu cảm) |
+| `vat_the/` | `ran_ngo`, `rua_nuoc`, `chen_nuoc`, `chau_nhua_rua`, `bai_phoi_nang`, `den_suoi_uvb`, `vien_thuc_an`, `may_loc_nuoc`, `nap_luoi`, `lavabo_rua`, `khuc_lua`, `vach_ngan_luoi`, `khay_cat_trung`, `canh_tay` |
 | `canh_test/` | `test01_ran_vuot_be` (240 khung), `duyet_phong_moi` (5 ảnh duyệt phòng) |
 | `tap/` | mỗi tập một thư mục; `tap01_rua` là Tập 1; `test02_quy_trinh` là mẫu thử |
 | `do_hoa_2d/` | phụ đề, callout, khung PiP, overlay tua lại |
 | `am_thanh/` | `hieu_ung/` tự sinh, `nhac_nen/` tùy chọn |
-| `cong_cu/` | `kiem_tra` (5 cổng), `kiem_thu_nhanh`, `xuat_video`, `xuat_hinh`, `anh_xem_nhanh`, `dong_bo_giong`, `xuat_2d`, `tron_am_thanh` |
+| `cong_cu/` | `kiem_tra` (8 cổng), `xuat_duyet_canh` (ảnh duyệt 2 khung mỗi cảnh), `kiem_thu_nhanh`, `xuat_video`, `xuat_hinh`, `anh_xem_nhanh`, `dong_bo_giong`, `xuat_2d`, `tron_am_thanh` |
 
 ## Chạy (PowerShell, tại root repo)
 

@@ -1,8 +1,8 @@
 """Clamp-on basking lamp with a warm light cone that fades in and out."""
 from loi.hinh_khoi import box, disc, ellipsoid
-from loi.vat_lieu_toon import flat, lin, toon
+from loi.vat_lieu_toon import ALPHA_NON_DEN, flat, lin, toon, vat_lieu_non_den
 from loi.vien_muc import skip_outline
-from vat_the.khoi_phu_tro import goc_rong, khoa_gia_tri, nut, ong, tron_xoay, vat_lieu_mo
+from vat_the.khoi_phu_tro import goc_rong, khoa_gia_tri, nut, ong, tron_xoay
 
 
 class DenSuoi:
@@ -31,15 +31,16 @@ class DenSuoi:
         self.bong = ellipsoid("bong_den", (0.030, 0.030, 0.026), (0, 0, h + 0.012), flat(self.bong_tat, "bong_den" if ten == "den_suoi" else f"bong_{ten}"),
                               outline=False, parent=root)
         low = z_chieu - rim + 0.004
-        mat, self.muc = vat_lieu_mo("chum_sang", sang, 0.0, mo_theo_z=(low, 0.35, h, 1.0))
+        mat, self.muc = vat_lieu_non_den(sang, 0.0, f"chum_sang_{ten}", mo_theo_z=(low, 0.35, h, 1.0))
         cone = tron_xoay("chum_sang", [(ban_kinh, low), (0.050, h - 0.002)], mat, parent=root, outline=False)
-        mat2, self.muc_vung = vat_lieu_mo("vung_am", sang, 0.0)
+        mat2, self.muc_vung = vat_lieu_non_den(sang, 0.0, f"vung_am_{ten}")
         pool = disc("vung_am", ban_kinh - 0.002, 0.0015, (0, 0, low - 0.002), mat2, axis="Z", outline=False, parent=root)
         for ob in (cone, pool, self.bong):
             skip_outline(ob).visible_shadow = False
 
-    def bat(self, f0, f1, muc=0.34):
-        """Fade the lamp to `muc` (0 = off) between two frames."""
+    def bat(self, f0, f1, muc=0.16):
+        """Fade the lamp to `muc` (0 = off, capped at ALPHA_NON_DEN) between two frames."""
+        muc = min(muc, ALPHA_NON_DEN)
         for sock, value in ((self.muc.outputs[0], muc), (self.muc_vung.outputs[0], muc * 0.9)):
             khoa_gia_tri(sock, (f0, sock.default_value), (f1, value))
         glow = nut(self.bong.data.materials[0], "ShaderNodeEmission").inputs["Color"]

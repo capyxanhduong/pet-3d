@@ -1,10 +1,34 @@
 """Hang-on filter for the left wall, its power cord along the back rim, and big river stones."""
+import bpy
+import numpy as np
+
+from loi.canh_co_ban import key
 from loi.hinh_khoi import box, ellipsoid
-from loi.vat_lieu_toon import toon
-from vat_the.khoi_phu_tro import goc_rong, ong
+from loi.vat_lieu_toon import tia_nuoc, toon
+from vat_the.khoi_phu_tro import ghi_mang, goc_rong, ong
+
+
+def _chay(loc, z_nuoc, tu_frame):
+    """Start the stream from the spout down to the water at world height z_nuoc."""
+    mx, my, mz = (a - b for a, b in zip(loc.mieng_xa, loc.root.location))
+    low = z_nuoc - loc.root.location.z - 0.006
+    stream, _ = tia_nuoc([(mx, my, mz), (mx + 0.008, my, mz - 0.03), (mx + 0.012, my, low)], 0.0085, "tia_loc", "#D6F3FC", 0.82,
+                         loc.root, tu_frame)
+    for f, s in ((1, 0), (tu_frame - 1, 0), (tu_frame, 1)):
+        key(stream, "scale", f, (s, s, s))
+    foam = toon("#F4FDFF")
+    for i in range(5):
+        blob = ellipsoid("bot_xa", (0.011, 0.011, 0.006), (mx + 0.012, my, low + 0.006), foam, outline=False, parent=loc.root)
+        f = np.arange(1, bpy.context.scene.frame_end + 1)
+        step = f // 4
+        a, r = i * 1.26 + f * 0.21, 0.010 + 0.006 * ((step + i) % 3)
+        ghi_mang(blob, "location", np.stack([mx + 0.012 + r * np.cos(a), my + r * np.sin(a), low + 0.006 + 0 * a], 1))
+        ghi_mang(blob, "scale", np.repeat(((0.6 + 0.3 * ((step + i) % 2)) * (f >= tu_frame))[:, None], 3, 1))
 
 
 class MayLoc:
+    chay = _chay
+
     """The cord dips over the right rim at y = y_day: that loop is what an animal can climb."""
 
     def __init__(self, bounds, y_day=-0.095, vong_day=True):
@@ -27,6 +51,14 @@ class MayLoc:
         ong("ong_hut", [(lx + 0.034, 0.030, 0.005), (lx + 0.034, 0.030, depth * 0.5), (lx + 0.034, 0.030, depth)], 0.0085,
             shell, parent=root)
         ong("dau_hut", [(lx + 0.034, 0.030, depth + 0.045), (lx + 0.034, 0.030, depth - 0.004)], 0.0135, dark, parent=root)
+        # outlet: a U bend out of the spill lip, pouring back into the tank
+        mouth = (lx + 0.088, -0.026, -0.052)
+        ong("voi_xa", [(lx + 0.030, -0.026, -0.010), (lx + 0.060, -0.026, 0.012), (lx + 0.088, -0.026, -0.004), mouth], 0.0125,
+            shell, parent=root, thickness=0.0045)
+        self.mieng_xa = (cx + mouth[0], cy + mouth[1], rim + mouth[2])
+        for name in ("moi_nuoc", "ong_hut", "dau_hut", "voi_xa"):
+            bpy.data.objects[name]["solid"] = True
+        self.lx = lx
         # cord: behind the tank, over the right rim, a loop inside, back over and down to the cabinet
         self.x_day, self.y_day = right - 0.024, y_day
         rx_in, mid, outside = rx - 0.024, rx + t / 2, rx + t + 0.022

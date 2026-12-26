@@ -22,7 +22,8 @@ Tên chuẩn:
 1. `tap/tapXX/giong_doc.wav` — bản thu có sẵn. **KHÔNG** tự gắn TTS, không lấy giọng dự án khác.
 2. `python cong_cu/dong_bo_giong.py tap/tapXX/giong_doc.wav` → `tu_ngu.json` + khung `nhip_phim.json`. Sau đó điền `emphasis`, `callouts`, `pips`, `rewinds`, `sfx`, `bgm`.
 3. Blender 3D: `canh_chinh.py` (cảnh chính) và `pip_*.py` (mỗi PiP là một cảnh **Blender 3D riêng**, cùng shader Toon).
-4. `cong_cu/kiem_tra.py` — **0 lỗi** trên mọi `.blend`, kể cả PiP. Rồi contact sheet.
+4. `cong_cu/kiem_tra.py` — **8/8 Gate PASS** trên mọi `.blend`, kể cả PiP. Khi đang sửa có thể chạy từng nửa (`-- 1-2000`), nhưng chốt phải chạy cả phim.
+   Rồi `cong_cu/xuat_duyet_canh.py` — **duyệt mắt 1 tấm ảnh** (2 khung mỗi cảnh, có nhãn khung và thời gian). Gate không thấy được vật che mặt thú hay bố cục xấu.
 5. `cong_cu/xuat_video.py` — draft, ghi thẳng vào `tap/tapXX/xuat/<tên>_draft.mp4`.
 6. `cong_cu/xuat_2d.py tap/tapXX draft` — ghép sub, callout, PiP, overlay (chưa có tiếng).
 7. `cong_cu/tron_am_thanh.py` — mix và master, tự đo lại LUFS.
@@ -68,7 +69,7 @@ Mỗi phần tử `beats` có `text`, khung đầu/cuối và 3 trường **bắ
 
 ## Luật đạo diễn (cứng)
 - **Mute-Test (tắt tiếng vẫn hiểu):** mỗi beat 3–4 giây trong `nhip_phim.json` phải có diễn xuất nhân quả của thú (`hanh_dong_thu`) và một thay đổi thị giác cụ thể (`bien_co`), kèm `goc_may`. Cấm để thú nằm im quá **2 giây** (60 khung) rồi dùng phụ đề hay nhãn chữ kể hộ hình.
-- **Camera linh hoạt:** chọn theo nội dung tập — One-Take lia mượt (kiểu Hamster / Hải ly) hoặc cắt có chủ đích sang cận mặt cắt / trên xuống / POV (kiểu Rắn / Thỏ). Hook đẩy vào `0.6–0.8 s`. Không teleport nhân vật trước ống kính. Luôn ưu tiên 5 preset.
+- **Camera linh hoạt:** chọn theo nội dung tập — One-Take lia mượt (kiểu Hamster / Hải ly) hoặc cắt có chủ đích sang cận mặt cắt / trên xuống / POV (kiểu Rắn / Thỏ). Hook đẩy vào `0.6–0.8 s`. Không teleport nhân vật trước ống kính. Luôn ưu tiên 6 preset.
 - **PiP 3D là tùy chọn:** ưu tiên lia/cắt thẳng vào mặt cắt 3D trong bể chính (nền đất, mực nước, hang trú). Chỉ bật PiP khi cần giải thích thứ **ngoài bể** không quay trực tiếp được (môi trường tự nhiên, mặt cắt giải phẫu, sơ đồ cơ chế). **Cấm** dùng PiP quay lặp lại cảnh đang diễn ra trong bể bên dưới. Nền PiP: sơ đồ / giải phẫu dùng nền studio sáng phẳng, môi trường tự nhiên dựng đúng cảnh của nó; không dùng mặt tủ trong phòng.
 - **Đồ họa 2D:** chỉ 3 dạng gọn `thoi_gian`, `chu_thich`, `bieu_tuong`. Tuyệt đối không dán thanh nút bấm web đỏ/xanh to giữa màn hình.
 
@@ -76,6 +77,7 @@ Mỗi phần tử `beats` có `text`, khung đầu/cuối và 3 trường **bắ
 |---|---|
 | `goc_toan_canh(bounds)` | Chính diện toàn bể và tường phía trên |
 | `goc_cheo(bounds, ben="phai"/"trai", gan=False)` | Thú leo, cào, tương tác với thành bể |
+| `goc_can_thu(vi_tri_thu, co_thu, azimuth, elevation, ty_le_ngang=0.40)` | Nhịp diễn xuất chính: thú chiếm **35–48%** bề ngang. `co_thu` tính cả chân đang xòe (rùa đực 0.19, rùa cái 0.186) |
 | `goc_can_mat_cat(bounds, x=0.0, z_le=0.0)` | Ăn, uống, đào nền, mặt cắt nước |
 | `goc_tu_tren(bounds, x=0.0)` | Soi lưng/mai, nền lót, mực nước |
 | `goc_nhin_thu(vi_tri_mat, nhin_ve, tu_frame, den_frame)` | POV từ mắt thú; chỉ dùng với `cut_to()`; mắt đặt ngay tại đầu thú |
@@ -92,7 +94,7 @@ Mỗi phần tử `beats` có `text`, khung đầu/cuối và 3 trường **bắ
 - Hard-code tọa độ quanh bể mà không lấy từ `TankBounds`.
 
 ## Bối cảnh chung: Phòng Nuôi Thú V2
-- `loi/boi_canh_phong.py` là phòng của **mọi tập mới**: bố cục tối giản. Kệ 2 tầng (mặt `1.60 × 0.70 m`, `TOP_Z = 0.75`) trên thảm, cây lớn bên trái, cửa sổ lệch phải (`CUA_TAM = 0.66`), tường sau ở `y = 2.10`. Kệ bể xếp chồng (`x = -2.15`) và bể cá (`x = 2.10`) nằm **ngoài góc toàn cảnh**, chỉ thấy khi máy quay sang bên.
+- `loi/boi_canh_phong.py` là phòng của **mọi tập mới**: bố cục tối giản. Kệ 2 tầng (mặt `1.60 × 0.70 m`, `TOP_Z = 0.75`) trên thảm, cây lớn bên trái, cửa sổ lệch phải (`CUA_TAM = 0.66`), tường sau ở `y = 2.10`. Kệ bể xếp chồng (`x = -1.55`) và bể cá (`x = 1.55`) nằm ngay **ngoài góc toàn cảnh**: máy ở `azimuth` +30..35 thì thấy kệ bên trái, -30..-35 thì thấy bể cá bên phải.
 - Vật càng xa thì màu và viền càng nhạt (`dat_suong_xa`). Giữ nền thoáng: không thêm đồ vào khoảng tường sau bể chính.
 - Bể mặc định **`1.20 × 0.52 × 0.48 m`**. Trên mặt kệ chỉ còn `0.20 m` mỗi bên bể: thú ra ngoài phải ở trong `|x| < 0.80`, `|y| < 0.35` (`kiem_tra.py` không bắt lỗi bò quá mép kệ).
 - `loi/boi_canh_phong_cu.py` là phòng cũ, **đóng băng** cho Test #1 và Test #2 (kèm `size=(0.90, 0.45, 0.42)`). Không dùng cho cảnh mới.
@@ -105,7 +107,7 @@ sun, bg = build_room(scene)                          # loi.boi_canh_phong
 tank, bounds = build_terrarium((0, 0), TOP_Z)        # loi.be_kinh (water_level, substrate_depth)
 climb = build_climb_over_rim_path(bounds, r, start_xy, exit_xy)   # loi.chuong_nuoi
 points, spans = fillet_path(before + climb.waypoints + after, climb.radius)  # loi.duong_cong
-add_prop(obj, at_frame, "drop_bounce" | "slide_in" | "pop_scale")   # vô hình tới at_frame - 1, tự ghi appear_frame
+add_prop(obj, at_frame, "drop_bounce" | "truot_khop" | "thay_the" | "ban_tay_dat" | "slide_in" | "pop_scale")   # vô hình tới at_frame - 1, tự ghi appear_frame
 animate_lighting(sun, bg, f0, f1, "day" | "dusk" | "night")
 cam = CameraRig(scene); cam.set(...); cam.move_to(frame, ...); cam.cut_to(frame, ...)
 scene["establishing_frames"] = [first, last]         # khung phải thấy trọn bể + thú
@@ -113,11 +115,16 @@ scene["establishing_frames"] = [first, last]         # khung phải thấy trọ
 save_blend(ROOT / "bo_nho_dem" / "tapXX.blend")            # ghi kèm tapXX.meta.json (kiem_tra và xuat_video đọc)
 ```
 - Gắn role cho `kiem_tra.py`: `obj["role"]` = `pet` (kèm `radius` nếu bò theo curve, và `head_verts` hoặc `head_obj` = tên object đầu cho rig nhiều mảnh như rùa), `tank`, `prop`, `camera`. Asset và core tự gắn; asset mới phải tự gắn.
+- **Vào đồ, chọn theo từng món:** `drop_bounce` = vật nặng (đá, lũa, đảo); `truot_khop` = thứ lắp khớp (khay, vách, nắp; `offset` = hướng trượt tới); `thay_the` = có sẵn sau khi cắt cảnh ▶▶; `ban_tay_dat` = tay hoạt hình đặt xuống. Thả thú: `CanhTay().dat(...)` trong `vat_the/canh_tay.py` trả về đường đi để gán cho thú.
+- **Không gõ tay `Z` cạnh đạo cụ:** khai mọi mặt đỡ và vật cản bằng `KhongGianBe` (`loi/khong_gian_be.py`): `dang_ky_mat`, `dang_ky_vat_can(..., day="y-")`, `dat_len_mat` (đứng yên), `bam_mat` (cả đoạn đi), `day_ra` / `ne_vat_can` (né vật cản), `tach_truc_y` (2 con bơi cắt nhau), rồi `luu(scene)`. Thứ tự: đẩy ra và giữ trong kính lặp cùng nhau, `bam_mat` cuối cùng.
+- **Biểu cảm:** `bieu_cam(thu, ten, f0, f1)` trong `loi/dien_xuat_thu.py`, 6 trạng thái: `binh_thuong`, `vui`, `hoang_lo` (mắt mở to, không bao giờ nhắm), `gian`, `met`, `ngu`. Phản ứng gắt dùng `giat_minh` (3–6 khung) và `nhay_bat`.
+- **Khai cho Gate:** `prop["solid"] = True` cho đạo cụ rắn; `pet["trang_thai"]` = JSON `[[đầu, cuối, "boi"|"dung"|"roi"], ...]`; `scene["cho_phep_chong"]` chỉ đúng đoạn 2 con nằm chồng; `scene["seamless_loop"] = True` và `scene["thu_chinh"]` khi phim nối vòng.
+- Nón đèn dùng `vat_lieu_non_den` (alpha tối đa 0.18). Nước chảy dùng `tia_nuoc`.
 - Bể được hạ từ trên xuống: đặt `tank["nghi_z"] = TOP_Z` để `kiem_tra.py` không coi khoảng không dưới bể là sàn.
 - Đồ họa phải bám vật khi máy bay: thêm `duong_di` (mỗi khung một cặp `[x, y]`) vào callout. Tập 1 tự tính từ quỹ đạo camera.
 - Nhiều thú: `pet["khung_can"] = [đầu, cuối, ...]` là các đoạn mà đầu con đó phải nằm trong khung an toàn (mặc định: cả phim), `pet["appear_frame"]` là khung nó vào phim.
-- Kho dùng lại trong `vat_the/`: `rua_nuoc` (`gioi_tinh="duc"/"cai"`, `ti_le`; diễn xuất + `giu_trong()` tự đẩy thú khỏi kính), `lavabo_rua`, `khuc_lua`, `vach_ngan_luoi` (kèm mai mực), `khay_cat_trung` (khay cát cắt mặt kính, hố và trứng), `chau_nhua_rua`, `bai_phoi_nang`, `den_suoi_uvb`, `vien_thuc_an` (kèm `gon_song`), `may_loc_nuoc`, `nap_luoi`, `chen_nuoc`, `ran_ngo`.
-- Mẫu tập hoàn chỉnh: `tap/tap01_rua/` (V2: 18 cảnh, 2 rùa, phòng V2). Chạy `canh_chinh.py`, rồi `dien_nhip_phim.py`. Mọi mốc lấy bằng `moc("cụm từ trong lời đọc")`, không gõ số khung tay.
+- Kho dùng lại trong `vat_the/`: `rua_nuoc` (`gioi_tinh="duc"/"cai"`, `ti_le`; diễn xuất + `giu_trong()` tự đẩy thú khỏi kính), `lavabo_rua`, `khuc_lua`, `vach_ngan_luoi` (kèm mai mực), `khay_cat_trung` (khay cát cắt mặt kính, hố và trứng), `chau_nhua_rua`, `bai_phoi_nang`, `den_suoi_uvb`, `vien_thuc_an` (kèm `gon_song`), `may_loc_nuoc` (vòi xả chữ U, `chay()` bật tia nước), `canh_tay`, `nap_luoi`, `chen_nuoc`, `ran_ngo`.
+- Mẫu tập hoàn chỉnh: `tap/tap01_rua/` (V3: 18 cảnh, 2 rùa, phòng V2). Chạy `canh_chinh.py`, rồi `dien_nhip_phim.py`. Mọi mốc lấy bằng `moc("cụm từ trong lời đọc")`, không gõ số khung tay.
 - Quay qua thành bể vào bãi cao: góc `elevation` dưới 15° hoặc trên 40°, nếu không thanh viền trước cắt ngang thú.
 - PiP: `init_scene(frames, pip=True)` đặt `scene["is_pip"]`, khung ngang `1216×720`, không cần bể và tem; vẫn phải có `pet` hoặc `prop`.
 - Mẫu chuẩn: `canh_test/test01_ran_vuot_be.py`, `vat_the/ran_ngo.py`.
@@ -127,6 +134,7 @@ save_blend(ROOT / "bo_nho_dem" / "tapXX.blend")            # ghi kèm tapXX.meta
 $B = "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
 & $B -b --factory-startup --python-exit-code 1 --python canh_test/test01_ran_vuot_be.py
 & $B -b bo_nho_dem/test01.blend --python-exit-code 1 --python cong_cu/kiem_tra.py
+python cong_cu/xuat_duyet_canh.py bo_nho_dem/tap01_rua.blend tap/tap01_rua/nhip_phim.json --out tap/tap01_rua/xuat/duyet_canh.jpg
 python cong_cu/xuat_video.py bo_nho_dem/test01.blend draft            # --out <tên> hoặc --out <đường dẫn>.mp4
 $E = "tap/test02_quy_trinh"
 python cong_cu/xuat_video.py bo_nho_dem/test02_canh_chinh.blend draft --out $E/xuat/canh_chinh_draft.mp4

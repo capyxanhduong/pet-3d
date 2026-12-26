@@ -14,9 +14,10 @@ import bmesh
 import numpy as np
 from mathutils import Euler, Matrix, Vector
 
+from loi.dien_xuat_thu import bieu_cam
 from loi.hinh_khoi import ellipsoid
 from loi.vat_lieu_toon import flat, lin, toon
-from vat_the.khoi_phu_tro import ghi_mang, goc_rong, nut, tu_bmesh
+from vat_the.khoi_phu_tro import ghi_mang, goc_rong, nut, ong, tu_bmesh
 
 A, B, H = 0.085, 0.068, 0.054          # shell half length / half width / height
 DUNG = 0.040                           # shell centre above the ground when standing
@@ -115,7 +116,8 @@ def _mai(root, mats):
 
 
 class RuaNuoc:
-    KENH = ("x", "y", "z", "huong", "nga", "nghieng", "co", "co_ngang", "co_doc", "mieng", "mi", "xin", "thu") + tuple(
+    KENH = ("x", "y", "z", "huong", "nga", "nghieng", "co", "co_ngang", "co_doc", "mieng", "mi", "xin", "thu",
+            "cuoi", "mo_to") + tuple(
         f"{c}_{k}" for c in CHANS for k in ("quet", "nhac"))
 
     def __init__(self, so_khung, gioi_tinh=None, ti_le=1.0, ten="rua_nuoc"):
@@ -148,12 +150,20 @@ class RuaNuoc:
         ellipsoid("mieng_rua", (0.019, 0.015, 0.0045), (0.010, 0, -0.0125), flat("#B8434F"), outline=False,
                   parent=self.dau)
         black, white, red = flat("#17131A"), flat("#FFFFFF"), toon("#E0533F", "rua_ma_do")
-        self.mi = []
+        self.mi, self.mat_thu = [], []
         for s in (1, -1):
             eye = Vector((0.0125, s * 0.0185, 0.0085))
-            ellipsoid("mat_rua", (0.0092, 0.0088, 0.0092), eye, black, outline=False, parent=self.dau)
-            ellipsoid("dom_mat", (0.0031,) * 3, eye + Vector((0.0035, s * 0.0068, 0.0038)), white, outline=False,
-                      parent=self.dau)
+            ball = ellipsoid("mat_rua", (0.0092, 0.0088, 0.0092), eye, black, outline=False, parent=self.dau)
+            glint = ellipsoid("dom_mat", (0.0031,) * 3, eye + Vector((0.0035, s * 0.0068, 0.0038)), white, outline=False,
+                              parent=self.dau)
+            # wide eye: a white ball around a small pupil. happy eye: a "^" stroke. Both sit at scale 0.
+            wide = ellipsoid("mat_trang_rua", (0.0112, 0.0095, 0.0118), eye + Vector((0, s * 0.0006, 0)), white,
+                             thickness=0.0018, parent=self.dau)
+            pupil = ellipsoid("con_nguoi", (0.0046, 0.0024, 0.0052), eye + Vector((0.0012, s * 0.0099, 0)), black,
+                              outline=False, parent=self.dau)
+            grin = ong("mat_cuoi", [(-0.0085, 0, -0.0030), (0, 0, 0.0052), (0.0085, 0, -0.0030)], 0.0021, black,
+                       loc=eye + Vector((0, s * 0.0092, 0)), parent=self.dau, sides=8, outline=False)
+            self.mat_thu.append((ball, glint, wide, pupil, grin))
             ellipsoid("ma_rua", (0.0115, 0.0045, 0.0042), (-0.012, s * 0.0212, 0.002), red, outline=False,
                       parent=self.dau)
             # eyelid: half a sphere hinged along the nose axis, tucked into the skull while open
@@ -233,6 +243,10 @@ class RuaNuoc:
         self.a["nga"][f0:f1 + 1], self.a["nga"][f1:] = base + _loc(pitch, 4) * fade, 0.0
 
     # ------------------------------------------------------------------ acting
+    def bieu_cam(self, ten, f0, f1=None, tu_the=True):
+        """One of the six shared faces (loi/dien_xuat_thu.py), from f0 to f1."""
+        bieu_cam(self, ten, f0, f1, tu_the=tu_the)
+
     def _dap_chan(self, f0, f1, nhip, manh):
         for name, phase in (("tt", 0), ("tp", 0.5), ("st", 0.5), ("sp", 0)):
             self.rung(f"{name}_quet", f0, f1, 34 * manh, nhip, phase)
@@ -398,35 +412,38 @@ class RuaNuoc:
             self.rung(f"{name}_quet", f0, f1, 16, 26, phase)
 
     def treo_de_lung(self, f0, f1, ban, lech=0.012):
-        """Climb onto `ban` from behind and settle on its shell, facing the same way."""
+        """Walk up behind `ban`, hop higher than its shell, then slide in over the middle and settle.
+
+        Returns (first, last) frame of the hop: nothing carries it there.
+        """
         yaw = ban.a["huong"][f1]
         c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
         x, y, z = ban.vi_tri(f1)
         top = z + (H * ban.dang[2] + 0.004) * ban.s + 0.031 * self.s
-        back = 0.150 * ban.s
-        mid = f0 + (f1 - f0) // 2
-        self.di(f0, mid, [(x - c * back, y - s * back, z - ban.dung + self.dung + 0.006)], huong_cuoi=yaw)
-        self.den("nga", mid - 4, mid + 6, 34)
-        self.den("x", mid, f1, x - c * lech)
-        self.den("y", mid, f1, y - s * lech)
-        self.den("z", mid, f1 - 4, top)
-        self.den("nga", f1 - 8, f1 + 4, 5)
-        self.quay(mid, f1, yaw)
+        back, mid = 0.292 * ban.s, f1 - 14
+        self.den("co", f0, f0 + 6, 0.6)
+        self.di(f0, mid, [(x - c * back, y - s * back, z - ban.dung + self.dung + 0.003)], huong_cuoi=yaw)
+        self.den("nga", mid, mid + 4, 20)
+        self.den("z", mid, mid + 6, top + 0.014)
+        self.den("x", mid + 4, mid + 11, x - c * lech)
+        self.den("y", mid + 4, mid + 11, y - s * lech)
+        self.den("z", mid + 8, mid + 13, top)
+        self.den("nga", mid + 7, mid + 13, 5)
         for name, phase in (("tt", 0), ("tp", 0.5), ("st", 0.5), ("sp", 0)):
-            self.rung(f"{name}_quet", f0, f1 + 2, 34, 9, phase)
-            self.rung(f"{name}_nhac", f0, f1 + 2, 20, 9, phase + 0.25)
+            self.rung(f"{name}_quet", f0, f1 + 2, 30, 9, phase)
         for name in CHANS:                                  # legs hang down around the other shell
             self.den(f"{name}_nhac", f1 - 4, f1 + 8, -24)
+        return mid + 1, mid + 11
 
-    def boi_dap_kinh(self, f0, f1, x0, x1, y_kinh, z, nhip=22):
+    def boi_dap_kinh(self, f0, f1, x0, x1, y_kinh, z, nhip=22, lui=0.055, goc=62):
         """Restless: dash along the front glass, knocking into it again and again."""
-        self.quay(f0, f0 + 8, -90 + (28 if x1 > x0 else -28))
+        self.quay(f0, f0 + 8, -goc if x1 > x0 else goc - 180)
         self.den("x", f0, f1, x1)
         self.den("z", f0, f0 + 10, z)
         self.den("y", f0, f0 + 10, y_kinh)
         self._dap_chan(f0, f1, 7, 1.2)
         for t in range(f0 + 10, f1 - 8, nhip):
-            self.den("y", t, t + 9, y_kinh + 0.055)
+            self.den("y", t, t + 9, y_kinh + lui)
             self.den("y", t + 10, t + 17, y_kinh)
             self.den("co", t + 15, t + 18, 0.6)
             self.den("co", t + 19, t + 21, 1.1)
@@ -537,6 +554,11 @@ class RuaNuoc:
         root = turn(g["nghieng"], g["nga"], g["huong"])
         return np.einsum("nij,nkj->nki", root, local) + np.stack([g["x"], g["y"], g["z"]], 1)[:, None]
 
+    def diem_bung(self, f0, f1):
+        """(belly, whole animal) points per frame, for KhongGianBe.bam_mat."""
+        p = self._diem_bao(f0, f1)
+        return p[:, 24:50], p
+
     def giu_trong(self, f0, f1, bounds, ho=0.007, lan=4):
         """Push the path away from the glass and the floor wherever any part would touch, smoothly."""
         rim = bounds.rim_top_z + 0.006
@@ -590,6 +612,11 @@ class RuaNuoc:
         lid = np.clip(k["mi"], 0, 1)
         for ob, s in self.mi:
             ghi_mang(ob, "rotation_euler", np.stack([s * rad(165 * (1 - lid)), zero, zero], 1))
+        happy, wide_k = np.clip(k["cuoi"], 0, 1), np.clip(k["mo_to"], 0, 1)
+        for ball, glint, wide, pupil, grin in self.mat_thu:
+            for ob, size in ((ball, (1 - happy) * (1 - wide_k)), (glint, 1 - happy), (wide, wide_k * (1 - happy)),
+                             (pupil, wide_k * (1 - happy)), (grin, happy)):
+                ghi_mang(ob, "scale", np.repeat(size[:, None], 3, 1))
         for name, (_, s, base, _) in CHANS.items():
             fold = np.clip(k["thu"], 0, 1)
             ghi_mang(self.chan[name], "rotation_euler",

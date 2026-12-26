@@ -37,7 +37,7 @@ def gon_song(x, y, z, frame, manh=1.0, vong=3, giot=7, trong=None, bung=None):
         ring.visible_shadow = False
         f = frame + i * 7
         for fr, size in ((first, 0.0), (f - 1, 0.0), (f, 0.02), (f + 34, max(0.03, limit))):
-            if fr >= first:
+            if fr != first or f > first:            # f <= first: the splash is already under way when the film starts
                 key(ring, "scale", fr, (size, size, 1.0 if size else 0.0))
         khoa_gia_tri(level.outputs[0], (f, 0.85), (f + 12, 0.7), (f + 34, 0.0))
     rng = random.Random(_dem[0])
@@ -56,5 +56,5 @@ def gon_song(x, y, z, frame, manh=1.0, vong=3, giot=7, trong=None, bung=None):
             key(drop, "location", frame + t, (x + math.cos(a) * (ra + reach * u), y + math.sin(a) * (ra + reach * u),
                                               z + 4 * top * u * (1 - u)))
         for fr, size in ((first, 0.0), (frame - 1, 0.0), (frame, 1.0), (frame + 14, 1.0), (frame + 17, 0.0)):
-            if fr >= first:
+            if fr != first or frame > first:
                 key(drop, "scale", fr, (size,) * 3)

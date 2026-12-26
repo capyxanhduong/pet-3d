@@ -4,7 +4,7 @@ import math
 import bmesh
 
 from loi.hinh_khoi import box, disc, ellipsoid
-from loi.vat_lieu_toon import flat, toon, toon_wood
+from loi.vat_lieu_toon import flat, tia_nuoc, toon, toon_wood
 from vat_the.khoi_phu_tro import goc_rong, khoa_gia_tri, ong, tron_xoay, tu_bmesh, vat_lieu_mo
 
 RX, RY, CAO = 0.200, 0.152, 0.155       # outer half axes, height
@@ -53,11 +53,9 @@ class Lavabo:
         ong("co_voi", [(0, ty, 0.01), (0, ty, 0.20), (0, ty - 0.035, 0.295), (0, 0.090, 0.300), (0, 0.045, 0.262)], 0.0135, steel, parent=root, sides=14)
         ong("tay_voi", [(0.0, ty, 0.055), (0.062, ty, 0.080)], 0.0085, steel, parent=root)
         self.day_voi = 0.255
-        mat, self.dong = vat_lieu_mo("tia_nuoc", "#BDE9F5", 0.75)
-        stream = tron_xoay("tia_nuoc", [(0.0105, 0.0), (0.0085, 1.0)], mat, (0, self.voi[1], SAN), root, 14, outline=False)
-        stream.scale = (1, 1, self.day_voi - SAN)
-        stream.visible_shadow = False
-        self.tia = stream
+        fall = self.day_voi - SAN
+        self.tia = goc_rong("goc_tia", (0, self.voi[1], SAN), root)         # scaled to change the strength
+        _, self.dong = tia_nuoc([(0, 0, fall), (0, 0, fall / 2), (0, 0, 0)], 0.0095, "tia_nuoc", parent=self.tia)
         # water: a unit oval sheet, scaled to the basin at its level
         mat2, self.do_trong = vat_lieu_mo("nuoc_lavabo", "#6FC3DA", 0.42)
         self.nuoc = tron_xoay("nuoc_lavabo", [(1.0, 0.0), (0.001, 0.0)], mat2, parent=root, outline=False)
@@ -94,7 +92,7 @@ class Lavabo:
         """Running water: (frame, strength), ...  1 = a normal jet, 2 = full blast."""
         khoa_gia_tri(self.dong.outputs[0], *((f, 0.80 * min(v, 1.0)) for f, v in keys))
         for f, v in keys:                       # strength above 1 = a thicker jet
-            self.tia.scale[0] = self.tia.scale[1] = max(v, 0.05)
+            self.tia.scale[0] = self.tia.scale[1] = max(v, 0.001)
             self.tia.keyframe_insert("scale", frame=f)
 
 

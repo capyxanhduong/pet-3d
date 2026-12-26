@@ -296,3 +296,42 @@ def contact_shadow(half_x, half_y, hex_color="#2E1A00", strength=0.62, fade=0.03
     ln.new(mix.outputs[0], out.inputs["Surface"])
     mat.surface_render_method = "BLENDED"
     return mat
+
+
+ALPHA_NON_DEN = 0.18        # above this a lamp cone washes out the ink lines of whatever sits in it
+
+
+def vat_lieu_non_den(hex_color, alpha=0.16, name="non_den", mo_theo_z=None):
+    """Lamp light (cone, warm pool). Returns (material, value node); alpha never goes above ALPHA_NON_DEN."""
+    from vat_the.khoi_phu_tro import vat_lieu_mo
+    return vat_lieu_mo(name, hex_color, min(alpha, ALPHA_NON_DEN), mo_theo_z)
+
+
+def tia_nuoc(diem, ban_kinh=0.007, ten="tia_nuoc", mau="#BDE9F5", alpha=0.75, parent=None, tu_frame=1, den_frame=None,
+             bot=6):
+    """A running stream along `diem` (top to bottom) with foam beads sliding down it.
+
+    Returns (stream object, value node of its opacity). Shared by taps and filter outlets.
+    """
+    import numpy as np
+
+    from loi.hinh_khoi import ellipsoid
+    from vat_the.khoi_phu_tro import ghi_mang, ong, vat_lieu_mo
+    mat, level = vat_lieu_mo(ten, mau, alpha)
+    stream = ong(ten, diem, ban_kinh, mat, parent=parent, sides=12, outline=False)
+    stream.visible_shadow = False
+    pts = np.array(diem, float)
+    length = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
+    last = bpy.context.scene.frame_end if den_frame is None else den_frame
+    first = bpy.context.scene.frame_start
+    for i in range(bot):
+        bead = ellipsoid(f"{ten}_bot", (ban_kinh * 0.75, ban_kinh * 0.75, ban_kinh * 1.3), pts[0], toon("#F4FDFF"),
+                         outline=False, parent=parent)
+        bead.visible_shadow = False
+        f = np.arange(first, bpy.context.scene.frame_end + 1)
+        s = ((f / 14 + i / bot) % 1) * length[-1]
+        side = ban_kinh * 0.55 * (1 if i % 2 else -1)
+        ghi_mang(bead, "location", np.stack([np.interp(s, length, pts[:, 0]) + side * 0.4,
+                                             np.interp(s, length, pts[:, 1]) - abs(side), np.interp(s, length, pts[:, 2])], 1), first)
+        ghi_mang(bead, "scale", np.repeat(((f >= tu_frame) & (f <= last)).astype(float)[:, None], 3, 1), first)
+    return stream, level

@@ -33,7 +33,7 @@ CUA_X, CUA_Z0, CUA_Z1 = 0.675, 1.05, 2.20       # window opening: half width, si
 CUA_TAM = 0.66                                  # window centre
 KE_X, KE_Y = -1.30, 1.15                        # where the rack is modelled; build_room() carries it to KE_CHO
 CA_X, CA_Y = 1.30, 1.15                         # same for the aquarium
-KE_CHO, CA_CHO = (-2.15, 0.70), (2.10, 0.95)
+KE_CHO, CA_CHO = (-1.55, 0.70), (1.55, 0.95)
 SUONG_XA = 0.34
 
 

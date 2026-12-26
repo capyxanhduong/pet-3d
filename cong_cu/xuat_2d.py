@@ -21,7 +21,7 @@ REMOTION = ROOT / "do_hoa_2d"
 FPS = 30
 SIZES = {"draft": (360, 640), "final": (1080, 1920)}
 CALLOUTS = ("thoi_gian", "chu_thich", "bieu_tuong")
-SYMBOLS = ("cham_than", "dau_x", "trai_tim", "song_mui", "mui_ten", "vong_tron")
+SYMBOLS = ("cham_than", "dau_x", "trai_tim", "song_mui", "mui_ten", "vong_tron", "dau_tich", "vong_dut_net", "tia_hanh_dong")
 ARROWS = {"▶▶": "toi", "◀◀": "lui"}      # may be typed in front of a time pill's text; drawn as an icon
 
 
@@ -72,7 +72,7 @@ def check_callout(item):
             fail(f"bieu_tuong: ky_hieu must be one of {SYMBOLS}, got {item.get('ky_hieu')}")
         if "x" not in item or "y" not in item:
             fail("bieu_tuong needs x and y: it has to sit next to the head or object it is about")
-        if item["ky_hieu"] != "vong_tron" and not 56 <= item.get("co", 72) <= 84:
+        if item["ky_hieu"] not in ("vong_tron", "vong_dut_net") and not 56 <= item.get("co", 72) <= 84:
             fail(f"bieu_tuong: co must be 56..84, got {item['co']}")
         return item
     if not item.get("text", "").strip():

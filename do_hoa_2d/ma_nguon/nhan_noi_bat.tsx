@@ -55,6 +55,9 @@ const COLOURS: Record<KyHieu, string> = {
   song_mui: '#FFFDF7',
   mui_ten: '#FFB84D',
   vong_tron: '#FFFDF7',
+  dau_tich: '#3FB45B',
+  vong_dut_net: '#FFC531',
+  tia_hanh_dong: '#FFFDF7',
 };
 
 const Symbol: React.FC<{kind: KyHieu; size: number; colour: string; angle: number}> = ({kind, size, colour, angle}) => {
@@ -105,6 +108,31 @@ const Symbol: React.FC<{kind: KyHieu; size: number; colour: string; angle: numbe
       {rotate: `${angle}deg`},
     );
   }
+  if (kind === 'dau_tich') {
+    // green button with a white tick: closes one loop of the story
+    const bounce = 1 + 0.18 * Math.exp(-frame / 5) * Math.sin(frame / 1.7);
+    return svg(
+      <>
+        <circle cx={50} cy={50} r={44} fill={colour} stroke={INK} strokeWidth={8} />
+        <path d="M29 52l15 15 28-32" fill="none" stroke="#FFFFFF" strokeWidth={13} strokeLinecap="round" strokeLinejoin="round" />
+      </>,
+      {scale: String(bounce)},
+    );
+  }
+  if (kind === 'vong_dut_net') {
+    const blink = frame % 14 < 9 ? 1 : 0.25;
+    return svg(<Stroke d="M50 6a44 44 0 1 1-.1 0z" color={colour} width={8} dash="24 22" />, {opacity: blink, rotate: `${frame}deg`});
+  }
+  if (kind === 'tia_hanh_dong') {
+    // three short comic strokes, popping
+    const push = frame % 8 < 4 ? 0 : 7;
+    return svg(
+      <g transform={`translate(${push} ${-push})`}>
+        <Stroke d="M14 46l20 8M36 16l10 24M72 10l-6 26" color={colour} width={9} />
+      </g>,
+      {rotate: `${angle}deg`},
+    );
+  }
   return svg(<Stroke d="M50 6a44 44 0 1 1-.1 0z" color={colour} width={6} dash="20 17" />, {rotate: `${frame * 1.5}deg`});
 };
 
@@ -114,7 +142,8 @@ export const CalloutPill: React.FC<Callout & {x: number; y: number}> = (props) =
   const [x, y] = path?.length ? path[Math.min(frame, path.length - 1)] : [props.x, props.y];
   const c = {...props, x, y};
   if (c.type === 'bieu_tuong') {
-    const size = c.co ?? (c.ky_hieu === 'vong_tron' || c.ky_hieu === 'trai_tim' ? 84 : 72);
+    const big = c.ky_hieu === 'vong_tron' || c.ky_hieu === 'vong_dut_net' || c.ky_hieu === 'trai_tim';
+    const size = c.co ?? (big ? 84 : 72);
     return (
       <Anchor x={c.x} y={c.y}>
         <Symbol kind={c.ky_hieu} size={size} colour={c.mau ?? COLOURS[c.ky_hieu]} angle={c.goc_do ?? 0} />

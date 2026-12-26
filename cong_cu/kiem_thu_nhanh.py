@@ -228,6 +228,58 @@ expect("pov_frames", True)
 del scene["pov_frames"]
 expect("same POV without pov_frames", False, "turtle head")
 
+# ---- surfaces, blockers and the gates 3, 6, 7, 8
+import json  # noqa: E402
+
+from loi.khong_gian_be import KhongGianBe  # noqa: E402
+from vat_the.rua_nuoc import RuaNuoc  # noqa: E402
+
+
+def grounded(height, frames=40, state="dung"):
+    """A turtle on the tank floor, `height` too high, with its state declared."""
+    scene = small_scene(False)
+    scene.frame_end = frames
+    root = turtle(-0.15, TOP_Z + 0.001 + height)
+    kg = KhongGianBe(bounds)
+    kg.dang_ky_mat("day", *bounds.inner_x, *bounds.inner_y, bounds.floor_z)
+    kg.luu(scene)
+    root["trang_thai"] = json.dumps([[1, frames, state]])
+    return scene, root
+
+
+kg = KhongGianBe(bounds)
+kg.dang_ky_mat("doc", -0.2, 0.2, -0.1, 0.1, lambda x, y: TOP_Z + 0.1 + 0.5 * x)
+kg.dang_ky_vat_can("go", -0.05, 0.05, -0.05, 0.05, TOP_Z, TOP_Z + 0.2)
+rua = RuaNuoc(40, "duc", 0.62)
+x, y, z, nga, _ = kg.dat_len_mat(rua, "doc", 0.05, 0.0, huong=0)
+assert abs(nga - 26.565) < 0.01 and abs((z - TOP_Z - 0.125) - (rua.dung + 0.002) * 1.25 ** 0.5) < 1e-6
+rua.dat_vi_tri(1, (0.05, 0.0, TOP_Z + 0.3), 0)
+assert len(kg.bam_mat(rua, "doc", 1, 40, vao=0, ra=0)) == 40
+belly = rua.diem_bung(5, 5)[0][0]
+gap = (belly[:, 2] - TOP_Z - 0.1 - 0.5 * belly[:, 0]).min()
+assert abs(gap - 0.002) < 1e-4, f"belly {gap * 1000:.1f} mm off the ramp"
+path = kg.ne_vat_can([(-0.2, 0.0, TOP_Z + 0.1), (0.2, 0.0, TOP_Z + 0.1)], 0.03, 1)
+assert not any(abs(px) < 0.0799 and abs(py) < 0.0799 for px, py, _ in path), path
+print("SMOKE khong_gian_be: OK")
+
+grounded(0.0)
+expect("standing on the floor", True)
+grounded(0.03)
+expect("hovering 30 mm", False, "GATE 6 GROUNDING: FAIL")
+grounded(0.0, state="roi")
+expect("falling for 40 frames", False, "GATE 6 GROUNDING: FAIL")
+scene, _ = grounded(0.0)
+box("rock_solid", (0.05, 0.05, 0.05), (-0.15, 0, TOP_Z + 0.03), toon("#9A8F86"))["solid"] = True
+expect("turtle inside a solid prop", False, "inside rock_solid")
+scene, root = grounded(0.0)
+scene["seamless_loop"] = True
+root.keyframe_insert("location", frame=1)
+root.location.x += 0.05
+root.keyframe_insert("location", frame=40)
+expect("loop does not match", False, "GATE 7 LOOP-MATCH: FAIL")
+grounded(0.0, frames=620)
+expect("dead-front camera for 620 frames", False, "GATE 8 CAMERA-VARIETY: FAIL")
+
 with ThreadPoolExecutor(2) as pool:     # at most 2 Blender workers
     results = list(pool.map(run_case, CASES))
 for passed, line in results:

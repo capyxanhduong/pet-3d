@@ -35,7 +35,7 @@ Viền mực `#290700`. Khung bể và khung sắt của kệ `#2A272E`.
 
 ### Luật đạo diễn (cứng)
 - **Mute-Test (tắt tiếng vẫn hiểu):** mỗi beat 3–4 giây trong `nhip_phim.json` phải có diễn xuất nhân quả của thú (`hanh_dong_thu`) và một thay đổi thị giác cụ thể (`bien_co`), kèm `goc_may`. Cấm để thú nằm im quá **2 giây** (60 khung) rồi dùng phụ đề hay nhãn chữ kể hộ hình.
-- **Camera linh hoạt:** chọn theo nội dung tập — One-Take lia mượt (kiểu Hamster / Hải ly) hoặc cắt có chủ đích sang cận mặt cắt / trên xuống / POV (kiểu Rắn / Thỏ). Hook đẩy vào `0.6–0.8 s`. Không teleport nhân vật trước ống kính. Luôn ưu tiên 5 preset.
+- **Camera linh hoạt:** chọn theo nội dung tập — One-Take lia mượt (kiểu Hamster / Hải ly) hoặc cắt có chủ đích sang cận mặt cắt / trên xuống / POV (kiểu Rắn / Thỏ). Hook đẩy vào `0.6–0.8 s`. Không teleport nhân vật trước ống kính. Luôn ưu tiên 6 preset.
 - **PiP 3D là tùy chọn:** ưu tiên lia/cắt thẳng vào mặt cắt 3D trong bể chính (nền đất, mực nước, hang trú). Chỉ bật PiP khi cần giải thích thứ **ngoài bể** không quay trực tiếp được (môi trường tự nhiên, mặt cắt giải phẫu, sơ đồ cơ chế). **Cấm** dùng PiP quay lặp lại cảnh đang diễn ra trong bể bên dưới. Nền PiP: sơ đồ / giải phẫu dùng nền studio sáng phẳng, môi trường tự nhiên dựng đúng cảnh của nó; không dùng mặt tủ trong phòng.
 - **Đồ họa 2D:** chỉ 3 dạng gọn `thoi_gian`, `chu_thich`, `bieu_tuong`. Tuyệt đối không dán thanh nút bấm web đỏ/xanh to giữa màn hình.
 
@@ -43,6 +43,7 @@ Viền mực `#290700`. Khung bể và khung sắt của kệ `#2A272E`.
 |---|---|
 | `goc_toan_canh(bounds)` | Chính diện toàn bể và tường phía trên |
 | `goc_cheo(bounds, ben="phai"/"trai", gan=False)` | Thú leo, cào, tương tác với thành bể |
+| `goc_can_thu(vi_tri_thu, co_thu, azimuth, elevation, ty_le_ngang=0.40)` | Nhịp diễn xuất chính: thú chiếm **35–48%** bề ngang |
 | `goc_can_mat_cat(bounds, x=0.0, z_le=0.0)` | Ăn, uống, đào nền, mặt cắt nước |
 | `goc_tu_tren(bounds, x=0.0)` | Soi lưng/mai, nền lót, mực nước |
 | `goc_nhin_thu(vi_tri_mat, nhin_ve, tu_frame, den_frame)` | POV từ mắt thú; chỉ dùng với `cut_to()`; mắt đặt ngay tại đầu thú |
@@ -60,7 +61,7 @@ Font **Be Vietnam Pro 800**, đóng gói sẵn trong dự án (không tải mạ
 | `thoi_gian` | Pill trắng `#FFFDF7`, viền `#18181B` `3.5 px`, chữ `36 px` | `x=540`, `y=260` | `huong`: `toi` (▶▶) / `lui` (◀◀); gõ `▶▶` đầu `text` cũng được; `dem: true` = nền tối trong suốt |
 | `chu_thich`, `kieu: "the"` | Thẻ trắng, bo `14 px`, viền `4 px`, chữ `38 px` | `x=540`, `y=340` (có PiP: `830`) | `dem` |
 | `chu_thich`, `kieu: "chu_noi"` | Chữ đậm `44 px` có viền, không nền | như trên | `dem` (chữ trắng viền đen), `mau` |
-| `bieu_tuong` | SVG nét đậm viền tối, `56–84 px`, có chuyển động | **bắt buộc** `x`, `y` | `ky_hieu`: `cham_than`, `dau_x`, `trai_tim`, `song_mui`, `mui_ten` (`goc_do`), `vong_tron` (`co` lớn tùy ý); `mau` |
+| `bieu_tuong` | SVG nét đậm viền tối, `56–84 px`, có chuyển động | **bắt buộc** `x`, `y` | `ky_hieu`: `cham_than`, `dau_x`, `trai_tim`, `song_mui`, `mui_ten` (`goc_do`), `vong_tron` (`co` lớn tùy ý), `dau_tich` (nút xanh ✔, chốt câu "Vậy là có..."), `vong_dut_net` (vòng đứt nét nhấp nháy khoanh chi tiết), `tia_hanh_dong` (3 vệt truyện tranh khi cào/gặm/giật mình, `goc_do`); `mau` |
 
 Mặc định đồ họa đứng yên trên màn hình. Muốn bám vật khi máy bay, thêm `duong_di`: danh sách `[x, y]`, đúng một điểm cho mỗi khung hiển thị.
 - Video nền và PiP dùng `OffthreadVideo`; `xuat_2d.py` render với `--concurrency=2`.
@@ -76,10 +77,13 @@ Mặc định đồ họa đứng yên trên màn hình. Muốn bám vật khi m
 - Kết: kéo lùi khoe bể hoàn chỉnh, loop về `0:00`.
 
 ## 6. Cổng kiểm (`cong_cu/kiem_tra.py`)
-1. **Safe-zone:** đầu + cổ thú trong vùng an toàn mọi khung; cả bể, đạo cụ, thú trong `establishing_frames`. Cảnh cận (kể cả PiP) thì không khai `establishing_frames`.
-2. **No-Teleport:** không vật gắn role nào nhảy quá `0.30 m` một khung hoặc bật/tắt hiển thị, trừ `cut_frames`. Khung trong `pov_frames` được miễn Safe-zone cho đầu thú. Đạo cụ có `appear_frame` chỉ được kiểm từ khung đó.
-3. **No-Clipping:** không điểm nào trên đỉnh và cạnh (mỗi 8 mm) của thú hoặc đạo cụ nằm trong thành/viền bể hoặc chìm dưới sàn (theo `TankBounds`).
-4. **Curve Pinch:** đường bò không gập gắt hơn `2.5 × radius`.
-5. **Hygiene:** `BLENDER_EEVEE`, `Standard`, `look None`, không DOF, 30 fps, tem `@DuongZoo`, mọi mesh có material và viền đúng slot mực.
+1. **SAFE-ZONE:** đầu + cổ thú trong vùng an toàn mọi khung (ngang `0.08–0.92`, dọc `0.30–0.80`); trong `establishing_frames` cả bể, đạo cụ, thú phải lọt khung (ngang `0.02–0.98`). Cảnh cận thì không khai `establishing_frames`. Khung trong `pov_frames` được miễn.
+2. **NO-TELEPORT:** không vật gắn role nào nhảy quá `0.30 m` một khung hoặc bật/tắt hiển thị, trừ `cut_frames`.
+3. **NO-CLIPPING:** thú và đạo cụ không xuyên thành/viền bể hay sàn; thú không xuyên thú (trừ `cho_phep_chong`); thú không xuyên đạo cụ `solid`. Đang đứng trên đạo cụ nào thì chân, đuôi, móng được chạm đạo cụ đó, thân thì không. Gân chống trượt đánh dấu `go_nham` được cọ bụng.
+4. **CURVE-PINCH:** đường bò không gập gắt hơn `2.5 × radius`.
+5. **HYGIENE:** `BLENDER_EEVEE`, `Standard`, `look None`, không DOF, 30 fps, tem `@DuongZoo`, mọi mesh có material và viền đúng slot mực.
+6. **GROUNDING:** `boi` = tâm thú từ đáy tới mặt nước + 3 cm; `dung` = cách mặt đỡ đã khai tối đa 10 mm; `roi` = tối đa 12 khung liền. Thú không khai `trang_thai` thì không được kiểm.
+7. **LOOP-MATCH:** có `seamless_loop` thì thú chính và máy quay ở khung cuối lệch khung đầu tối đa 8 mm.
+8. **CAMERA-VARIETY:** phim từ 600 khung không được để máy chính diện (`|azimuth| < 5°`) quá 540 khung liền.
 
-Giới hạn: chỉ kiểm thú và đạo cụ với bể và sàn; chưa kiểm thú xuyên đạo cụ, chậu cây hoặc tự xuyên thân.
+Giới hạn: Gate không thấy vật che mặt thú, bố cục xấu, thú tự xuyên thân hay xuyên đạo cụ chưa gắn `solid`. Vì vậy bắt buộc theo thứ tự: `kiem_tra.py` 8/8 PASS → `xuat_duyet_canh.py` duyệt mắt → `xuat_video.py draft` → chờ người dùng duyệt → `final`.

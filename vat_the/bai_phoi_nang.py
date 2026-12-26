@@ -53,6 +53,9 @@ class BaiPhoiNang:
             ridge.rotation_euler = (0, -self.s * slope, 0)
         # nosing over the joint between ramp and deck (hides the ink line caught in the corner)
         ellipsoid("go_mep", (0.013, half * 0.985, 0.0055), (self.x_mep - x0, 0, top - 0.0015), toon("#B9A68B"), parent=root, outline=False)
+        for part in root.children:                          # tread: bellies and soles are meant to rub over it
+            if part.name.startswith(("go_bam", "go_mep")):
+                part["go_nham"] = True
         # stones that carry the deck
         for sx, sy, r in ((-0.045, -0.055, 0.048), (0.055, -0.050, 0.050), (-0.035, 0.052, 0.050), (0.058, 0.052, 0.048)):
             ellipsoid("chan_bai", (r, r * 0.95, (top - thick) / 2), (self.s * sx, sy, (top - thick) / 2 + 0.005),
