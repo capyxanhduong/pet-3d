@@ -1,13 +1,13 @@
 """Cel-shaded materials. Colors are given as sRGB hex and shown as-is under the Standard view transform."""
 import bpy
 
-# Lighting (luminance of a white Diffuse BSDF, scaled by LIGHT_SCALE) -> flat tint.
+# Lighting (luminance of a white Diffuse BSDF, scaled by LIGHT_SCALE) -> flat tint. Two clean steps.
 LIGHT_SCALE = 0.6
 STEPS = (
-    (0.00, (0.55, 0.47, 0.52)),   # shadow: slightly warm-violet
-    (0.34, (0.80, 0.75, 0.74)),   # mid
-    (0.50, (1.00, 1.00, 1.00)),   # light
+    (0.00, (0.82, 0.81, 0.85)),   # shade: 18 % down and slightly cool, so whites and pastels never turn brown
+    (0.42, (1.00, 1.00, 1.00)),   # light: exactly the hex colour
 )
+RIA_BONG = 0.035                  # half width of the soft edge between two steps
 
 
 def lin(hex_color, alpha=1.0):
@@ -91,12 +91,13 @@ def toon_from_color(mat, color_socket, theo_phong=True):
     scale.operation = "MULTIPLY"
     scale.inputs[1].default_value = LIGHT_SCALE
     ramp = n.new("ShaderNodeValToRGB")
-    ramp.color_ramp.interpolation = "CONSTANT"
+    ramp.color_ramp.interpolation = "LINEAR"
     el = ramp.color_ramp.elements
-    el[0].position, el[0].color = STEPS[0][0], (*STEPS[0][1], 1)
-    el[1].position, el[1].color = STEPS[1][0], (*STEPS[1][1], 1)
-    for pos, col in STEPS[2:]:
-        el.new(pos).color = (*col, 1)
+    el[0].position, el[0].color = 0.0, (*STEPS[0][1], 1)
+    el[1].position, el[1].color = 1.0, (*STEPS[-1][1], 1)
+    for (_, before), (pos, col) in zip(STEPS, STEPS[1:]):
+        el.new(pos - RIA_BONG).color = (*before, 1)
+        el.new(pos + RIA_BONG).color = (*col, 1)
     mul = n.new("ShaderNodeVectorMath")
     mul.operation = "MULTIPLY"
     emit = n.new("ShaderNodeEmission")
@@ -194,35 +195,135 @@ def glass(name="toon_glass", base_alpha=0.05, streak_alpha=0.18):
     return mat
 
 
-def toon_wood(base_hex, grain_hex, scale=12.0, strength=0.09, name=None):
-    """Toon material with faint wood grain running along the object's X axis."""
-    name = name or f"wood_{base_hex}_{grain_hex}_{scale}"
+def _toan(n, ln, op, *args, clamp=False):
+    """Small maths helper for the material builders: numbers or sockets in, socket out."""
+    node = n.new("ShaderNodeMath")
+    node.operation, node.use_clamp = op, clamp
+    for i, v in enumerate(args):
+        if isinstance(v, (int, float)):
+            node.inputs[i].default_value = v
+        else:
+            ln.new(v, node.inputs[i])
+    return node.outputs[0]
+
+
+def _pha(n, ln, fac, a, b):
+    """Mix two colours (hex or socket)."""
+    mix = n.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    for i, v in ((6, a), (7, b)):
+        if isinstance(v, str):
+            mix.inputs[i].default_value = lin(v)
+        else:
+            ln.new(v, mix.inputs[i])
+    ln.new(fac, mix.inputs[0])
+    return mix.outputs[2]
+
+
+def _o_gach(n, ln, vec, rong, cao, ron, lech):
+    """Brick layout in metres. Returns (joint mask, a random 0..1 per brick)."""
+    brick = n.new("ShaderNodeTexBrick")
+    brick.offset, brick.squash = lech, 1.0
+    for name, v in (("Color1", (0, 0, 0, 1)), ("Color2", (1, 1, 1, 1)), ("Mortar", (0, 0, 0, 1)), ("Scale", 1.0), ("Mortar Size", ron), ("Mortar Smooth", 0.0),
+                    ("Bias", 0.0), ("Brick Width", rong), ("Row Height", cao)):
+        brick.inputs[name].default_value = v
+    ln.new(vec, brick.inputs["Vector"])
+    grey = n.new("ShaderNodeRGBToBW")
+    ln.new(brick.outputs["Color"], grey.inputs[0])
+    return brick.outputs["Fac"], grey.outputs[0]
+
+
+def toon_wood(base_hex="#E4C69E", grain_hex="#C9A274", scale=12.0, strength=0.5, name=None, van=None):
+    """Wood with soft wavy grain along the object's X axis.
+
+    scale: grain lines per metre across the board. strength: how strongly grain_hex shows.
+    van = (length, width) in metres adds floor boards: thin joints, every board cut from its own piece of grain.
+    """
+    name = name or f"wood_{base_hex}_{grain_hex}_{scale}_{strength}_{van}"
     if name in bpy.data.materials:
         return bpy.data.materials[name]
     mat = new_material(name)
     n, ln = mat.node_tree.nodes, mat.node_tree.links
-    coord = n.new("ShaderNodeTexCoord")
-    stretch = n.new("ShaderNodeVectorMath")
-    stretch.operation = "MULTIPLY"
-    stretch.inputs[1].default_value = (0.12, 1.0, 1.0)
-    noise = n.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = scale
-    band = n.new("ShaderNodeMath")
-    band.operation = "GREATER_THAN"
-    band.inputs[1].default_value = 0.55
-    amount = n.new("ShaderNodeMath")
-    amount.operation = "MULTIPLY"
-    amount.inputs[1].default_value = strength
-    mix = n.new("ShaderNodeMix")
-    mix.data_type = "RGBA"
-    mix.inputs[6].default_value = lin(base_hex)
-    mix.inputs[7].default_value = lin(grain_hex)
-    ln.new(coord.outputs["Object"], stretch.inputs[0])
-    ln.new(stretch.outputs[0], noise.inputs["Vector"])
-    ln.new(noise.outputs["Fac"], band.inputs[0])
-    ln.new(band.outputs[0], amount.inputs[0])
-    ln.new(amount.outputs[0], mix.inputs[0])
-    return toon_from_color(mat, mix.outputs[2])
+    coord = n.new("ShaderNodeTexCoord").outputs["Object"]
+    joint = piece = None
+    if van:
+        joint, piece = _o_gach(n, ln, coord, van[0], van[1], 0.0016, 0.37)
+    sep, vec = n.new("ShaderNodeSeparateXYZ"), n.new("ShaderNodeCombineXYZ")
+    ln.new(coord, sep.inputs[0])
+    shift = _toan(n, ln, "MULTIPLY", piece, 7.3) if van else 0.0
+    ln.new(_toan(n, ln, "ADD", _toan(n, ln, "MULTIPLY", sep.outputs[0], 0.22), shift), vec.inputs[0])
+    ln.new(_toan(n, ln, "ADD", sep.outputs[1], shift), vec.inputs[1])
+    ln.new(sep.outputs[2], vec.inputs[2])
+    # a little noise bends the bands before the wave texture adds its own distortion
+    noise, bend = n.new("ShaderNodeTexNoise"), n.new("ShaderNodeVectorMath")
+    noise.inputs["Scale"].default_value, noise.inputs["Detail"].default_value = 4.0, 0.0
+    ln.new(vec.outputs[0], noise.inputs["Vector"])
+    bend.operation = "MULTIPLY_ADD"
+    bend.inputs[1].default_value = (0.0, 0.16, 0.0)
+    ln.new(noise.outputs["Color"], bend.inputs[0])
+    ln.new(vec.outputs[0], bend.inputs[2])
+    wave = n.new("ShaderNodeTexWave")
+    wave.wave_type, wave.bands_direction, wave.wave_profile = "BANDS", "Y", "SIN"
+    for key, v in (("Scale", scale * 0.314), ("Distortion", 3.5), ("Detail", 1.0), ("Detail Scale", 0.8), ("Detail Roughness", 0.3)):
+        wave.inputs[key].default_value = v
+    ln.new(bend.outputs[0], wave.inputs["Vector"])
+    band = n.new("ShaderNodeMapRange")
+    band.interpolation_type = "SMOOTHSTEP"
+    band.inputs["From Min"].default_value, band.inputs["From Max"].default_value = 0.86, 0.97
+    ln.new(wave.outputs["Fac"], band.inputs["Value"])
+    colour = _pha(n, ln, _toan(n, ln, "MULTIPLY", band.outputs[0], strength), base_hex, grain_hex)
+    if van:
+        colour = _pha(n, ln, _toan(n, ln, "MULTIPLY", piece, 0.22), colour, grain_hex)
+        colour = _pha(n, ln, _toan(n, ln, "MULTIPLY", joint, 0.85), colour, _toi(grain_hex, 0.72))
+    return toon_from_color(mat, colour)
+
+
+def _toi(hex_color, k):
+    h = hex_color.lstrip("#")
+    return "#" + "".join(f"{round(int(h[i:i + 2], 16) * k):02X}" for i in (0, 2, 4))
+
+
+def toon_gach(base_hex="#EFEAE0", ron_hex="#CFC7BA", co_gach=0.45, name=None):
+    """Large square floor tiles (object X / Y, metres) with a thin joint and barely different tones."""
+    name = name or f"gach_{base_hex}_{ron_hex}_{co_gach}"
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    mat = new_material(name)
+    n, ln = mat.node_tree.nodes, mat.node_tree.links
+    joint, tone = _o_gach(n, ln, n.new("ShaderNodeTexCoord").outputs["Object"], co_gach, co_gach, 0.0028, 0.0)
+    colour = _pha(n, ln, _toan(n, ln, "MULTIPLY", tone, 0.30), base_hex, _toi(base_hex, 0.955))
+    return toon_from_color(mat, _pha(n, ln, joint, colour, ron_hex))
+
+
+def toon_luoi_chuong(mau_luoi="#F2F4F2", alpha=0.65, o_luoi=0.04, name=None, mat_phang="XZ", soi=0.0032):
+    """See-through wire mesh for a flat panel: squares of o_luoi metres in the object plane mat_phang ("XZ", "YZ", "XY").
+
+    Put it on a single face and mark the object with skip_outline().
+    """
+    name = name or f"luoi_{mau_luoi}_{alpha}_{o_luoi}_{mat_phang}"
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    mat = new_material(name)
+    n, ln = mat.node_tree.nodes, mat.node_tree.links
+    sep, uv = n.new("ShaderNodeSeparateXYZ"), n.new("ShaderNodeCombineXYZ")
+    ln.new(n.new("ShaderNodeTexCoord").outputs["Object"], sep.inputs[0])
+    for i, axis in enumerate(mat_phang):
+        ln.new(sep.outputs["XYZ".index(axis)], uv.inputs[i])
+    wire, _ = _o_gach(n, ln, uv.outputs[0], o_luoi, o_luoi, soi / 2, 0.0)
+    sac_phong()
+    room, tint = n.new("ShaderNodeGroup"), n.new("ShaderNodeVectorMath")
+    room.node_tree = bpy.data.node_groups["sac_phong"]
+    tint.operation = "MULTIPLY"
+    tint.inputs[1].default_value = lin(mau_luoi)[:3]
+    ln.new(room.outputs[0], tint.inputs[0])
+    clear, emit, mix, out = (n.new(k) for k in ("ShaderNodeBsdfTransparent", "ShaderNodeEmission", "ShaderNodeMixShader", "ShaderNodeOutputMaterial"))
+    ln.new(tint.outputs[0], emit.inputs["Color"])
+    ln.new(_toan(n, ln, "MULTIPLY", wire, alpha), mix.inputs[0])
+    ln.new(clear.outputs[0], mix.inputs[1])
+    ln.new(emit.outputs[0], mix.inputs[2])
+    ln.new(mix.outputs[0], out.inputs["Surface"])
+    mat.surface_render_method = "BLENDED"
+    return mat
 
 
 def toon_water(hex_color="#4FA3B5", alpha=0.55, name="toon_water"):
@@ -251,7 +352,7 @@ def toon_water(hex_color="#4FA3B5", alpha=0.55, name="toon_water"):
     return mat
 
 
-def contact_shadow(half_x, half_y, hex_color="#2E1A00", strength=0.62, fade=0.03, core=0.45, name="bong_tiep_xuc"):
+def contact_shadow(half_x, half_y, hex_color="#4A4550", strength=0.30, fade=0.03, core=0.45, name="bong_tiep_xuc"):
     """Soft unlit shadow for a flat quad centred on its object origin.
 
     Alpha is 0 at the quad edge, peaks `fade` metres inward (under the base of whatever stands on it)

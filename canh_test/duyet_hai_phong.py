@@ -18,6 +18,7 @@ from loi import boi_canh_hai_phong as nha  # noqa: E402
 from loi.boi_canh_hai_phong import animate_lighting, build_hai_phong  # noqa: E402
 from loi.canh_co_ban import init_scene, save_blend  # noqa: E402
 from loi.may_quay import CameraRig  # noqa: E402
+from loi.vien_muc import co_net, net_toi_thieu  # noqa: E402
 
 OUT = ROOT / "bo_nho_dem" / "duyet_hai_phong"
 W, H = 360, 640
@@ -62,12 +63,12 @@ def kiem_vat_lieu(scene):
     for o in scene.objects:
         if o.type == "MESH":
             assert len(o.data.materials) and all(o.data.materials), f"{o.name}: no material"
-            assert ("Outline" in o.modifiers) != bool(o.get("skip_outline")), f"{o.name}: outline state unclear"
+            assert co_net(o), f"{o.name}: outline state unclear"
 
 
 def main():
     scene = init_scene(120)
-    sun, bg, phong = build_hai_phong(scene)
+    sun, bg, phong = build_hai_phong(scene, "gach" if "gach" in sys.argv else "go")
     do_khoang_ho(phong)
     kiem_vat_lieu(scene)
     phong.cua.mo(40, 0)
@@ -88,7 +89,8 @@ def main():
 
     shutil.rmtree(OUT, ignore_errors=True)
     r = scene.render
-    r.resolution_x, r.resolution_y, scene.eevee.taa_render_samples = W, H, 16
+    r.resolution_x, r.resolution_y, scene.eevee.taa_render_samples = W, H, 24
+    net_toi_thieu(scene)
     r.image_settings.media_type, r.image_settings.file_format = "IMAGE", "PNG"
     for name in GOC:
         scene.frame_set(seen[name])

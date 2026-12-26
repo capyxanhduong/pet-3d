@@ -9,7 +9,8 @@ Add  -- 1-2000  to look at a part only. Exit code is non-zero if any gate fails.
  3 NO-CLIPPING  no pet or prop surface (vertices + points every 8 mm along edges) inside a tank wall /
                 rim, or under the floor it is over
  4 CURVE-PINCH  no pet path bends tighter than 2.5 x its radius
- 5 HYGIENE      EEVEE, Standard, no DOF, 30 fps, @DuongZoo label, every mesh has material + outline slot
+ 5 HYGIENE      EEVEE, Standard, no DOF, 30 fps, @DuongZoo label, every mesh has a material and exactly one kind of
+                lines: Grease Pencil Line Art for the whole scene, or a Solidify outline on the ink slot
  6 GROUNDING    pets with pet["trang_thai"] (JSON [[first, last, "boi"|"dung"|"roi"], ...]): swimming stays
                 between floor and water + 3 cm, standing is <= 10 mm from a registered surface
                 (loi/khong_gian_be.py), falling lasts at most 12 frames
@@ -43,6 +44,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from loi.duong_cong import min_bend_radius  # noqa: E402
 from loi.chuong_nuoi import tank_hits  # noqa: E402
 from loi.be_kinh import LABEL_TEXT  # noqa: E402
+from loi.vien_muc import TEN_MUC, TEN_NET, co_line_art  # noqa: E402
 
 SAFE_U, SAFE_V = (0.08, 0.92), (0.30, 0.80)
 SAFE_U_CA_BE = (0.02, 0.98)      # establishing frames: the tank itself may fill the width
@@ -93,6 +95,7 @@ for label, ok in (("engine is BLENDER_EEVEE", scene.render.engine == "BLENDER_EE
 for tank in () if is_pip else tanks:
     if not any(c.type == "FONT" and c.data.body == LABEL_TEXT for c in tank.children_recursive):
         errors[5].append((0, f"{tank.name}: no {LABEL_TEXT} label"))
+line_art = co_line_art(scene)
 for ob in scene.objects:
     if ob.type != "MESH":
         continue
@@ -103,6 +106,19 @@ for ob in scene.objects:
         slot = ob.modifiers["Outline"].material_offset
         if slot != len(mats) - 1 or mats[slot].name != "ink_outline":
             errors[5].append((0, f"{ob.name}: outline does not use the ink slot"))
+        if line_art:
+            errors[5].append((0, f"{ob.name}: has a Solidify outline in a Line Art scene (double lines)"))
+    elif not line_art and not ob.get("skip_outline"):
+        errors[5].append((0, f"{ob.name}: no lines (add_outline or skip_outline)"))
+if line_art:
+    for mod in scene.objects[TEN_NET].modifiers:        # nothing here looks at the strokes, and they are slow to draw
+        mod.show_viewport = False
+if line_art:                                            # the other line system: one Grease Pencil object for the whole scene
+    ink = bpy.data.materials.get(TEN_MUC)
+    if ink is None or not ink.is_grease_pencil or max(ink.grease_pencil.color[:3]) <= 0.001:
+        errors[5].append((0, "Line Art ink is missing or pure black"))
+    if scene.objects[TEN_NET].hide_render:
+        errors[5].append((0, f"{TEN_NET} is hidden from render"))
 
 # an empty scene must not pass
 for name, found in (("pet", pets or (is_pip and props)), ("tank", is_pip or tanks), ("camera", cam)):

@@ -6,7 +6,8 @@ Calm layout: the main tank carries the picture, everything else steps back.
      front view, for shots that turn to them
   3. plain striped wall at WALL_Y, window right of centre (CUA_TAM), clock on the free wall
   4. the garden outside; animate_lighting() turns its sky together with the room
-Colours and ink lines fade with depth (dat_suong_xa), which keeps the background quiet.
+Lines are Grease Pencil Line Art (loi/vien_muc.py). Colours and lines fade with depth (dat_suong_xa),
+which keeps the background quiet. The sun falls in from the window side, a shadowless light fills the front.
 Everything of one colour is merged into one mesh where possible, to keep the depsgraph small.
 """
 import math
@@ -19,12 +20,17 @@ from mathutils import Euler, Matrix, Vector
 from .canh_co_ban import key
 from .hinh_khoi import box, disc, ellipsoid
 from .vat_lieu_toon import dat_suong_xa, flat, glass, lin, new_material, sac_phong, toon, toon_wood
-from .vien_muc import add_outline, skip_outline
+from .vien_muc import TEN_MUC, add_outline, bat_line_art, mau_net, net_giao, skip_outline, vat_canh
 
-WALL, WOOD, FLOOR = "#E8D8B8", "#7D5032", "#C37542"
+WALL, WOOD, FLOOR = "#EFE2C6", "#8A5A38", "#C37542"
+SAN_GO = ("#DDA877", "#BE8353")                 # floor boards: base, grain
 STEEL = "#2A272E"
-SUN_COLOR, SUN_STRENGTH = "#FFF6E8", 2.4
-WORLD_COLOR, WORLD_STRENGTH = "#E6EDF2", 0.65
+SUN_COLOR, SUN_STRENGTH = "#FFF9EE", 2.7
+HUONG_NANG = (0.34, -0.50, -0.80)               # from the window (back left) down into the room
+GOC_NANG = 10.0                                 # degrees: soft edge of the cast shadows
+DEN_TRUOC = 1.9                                 # shadowless front light, keeps the faces towards the viewer clean
+NANG = (0.34, 0.42, 0.0)                        # sunlight patch on the floor: day, dusk, night
+WORLD_COLOR, WORLD_STRENGTH = "#EEF2F5", 0.62
 
 TOP_Z = 0.75                                    # bench top: animals and tanks stand here
 BAN_RONG, BAN_SAU = 1.60, 0.70                  # bench top size
@@ -68,6 +74,7 @@ def _hop(name, items, mat, bevel=0.004, outline=True, thickness=0.005, loc=(0, 0
     for size, centre, *rot in items:
         turn = Euler(rot[0]).to_matrix().to_4x4() if rot else Matrix.Identity(4)
         bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation(Vector(centre)) @ turn @ Matrix.Diagonal((*size, 1)))
+    bevel = vat_canh(bevel)
     if bevel:
         bmesh.ops.bevel(bm, geom=bm.edges[:], offset=bevel, segments=2, profile=0.5, affect="EDGES")
     return _xong(name, bm, mat, outline, thickness, False, loc, shadow)
@@ -97,6 +104,46 @@ def _mat_phang(name, faces, mat, y=0.0):
     obj.location = (0, y, 0)
     obj.visible_shadow = False
     return skip_outline(obj)
+
+
+def _tuong_lo(name, x0, x1, z0, z1, lo, y, mat):
+    """Wall in one piece (no seams for Line Art) facing the viewer, with an opening lo = (x0, x1, z0, z1)."""
+    xs, zs = (x0, lo[0], lo[1], x1), (z0, lo[2], lo[3], z1)
+    verts = [(x, 0, z) for z in zs for x in xs]
+    faces = [(4 * j + i, 4 * j + i + 1, 4 * j + i + 5, 4 * j + i + 4) for j in range(3) for i in range(3) if (i, j) != (1, 1)]
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    me.materials.append(mat)
+    obj = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(obj)
+    obj.location.y = y
+    obj.visible_shadow = False
+    return net_giao(obj)
+
+
+def _vet_nang(goc, chieu, san=0.0055, cat=None, ten="vet_nang"):
+    """Sunlight through a window on the floor. goc = window panes [(x0, x1, z0, z1), ...] at y; chieu = the sun's way.
+
+    cat = (x0, x1, y0, y1): clip to this part of the floor. animate_lighting() fades it out at night.
+    """
+    y, panes = goc
+    drop = lambda x, z: (x + chieu[0] * (z - san) / -chieu[2], y + chieu[1] * (z - san) / -chieu[2])
+    faces = []
+    for x0, x1, z0, z1 in panes:
+        pts = [drop(x0, z0), drop(x1, z0), drop(x1, z1), drop(x0, z1)]
+        for axis, bound, keep in () if cat is None else ((0, cat[0], 1), (0, cat[1], -1), (1, cat[2], 1), (1, cat[3], -1)):
+            out = []
+            for p, q in zip(pts, pts[1:] + pts[:1]):            # Sutherland-Hodgman
+                a, b = keep * (p[axis] - bound), keep * (q[axis] - bound)
+                if a >= 0:
+                    out.append(p)
+                if a * b < 0:
+                    t = a / (a - b)
+                    out.append(tuple(u + (v - u) * t for u, v in zip(p, q)))
+            pts = out
+        if len(pts) > 2:
+            faces.append([(px, py, san) for px, py in pts])
+    return _mat_phang(ten, faces, bpy.data.materials.get("vet_nang") or _mo("vet_nang", "#FFF6D8", NANG[0]))
 
 
 def _oval(cx, cz, rx, rz, n=28):
@@ -140,11 +187,12 @@ def _tham(x, y, rx, ry, mau="#D9A183", vien="#F0D9BF"):
     for name, k, tone, z in (("vien_tham", 1.0, vien, 0.004), ("tham", 0.90, mau, 0.008)):
         rug = disc(name, 1.0, 0.006, (x, y, z), toon(tone), axis="Z", segments=72, outline=False)
         rug.scale = (rx * k, ry * k, 1)
+        net_giao(rug)
 
 
 def _ke_chinh():
     steel = toon(STEEL)
-    box("mat_ban", (BAN_RONG, BAN_SAU, 0.048), (0, 0, TOP_Z - 0.024), toon_wood("#8E5C3A", "#3E1E0E", scale=14.0, strength=0.10),
+    box("mat_ban", (BAN_RONG, BAN_SAU, 0.048), (0, 0, TOP_Z - 0.024), toon_wood("#B47C50", "#8E5A36", scale=16.0),
         bevel=0.012)
     lx, ly, t = BAN_RONG / 2 - 0.06, BAN_SAU / 2 - 0.06, 0.046
     top = TOP_Z - 0.048
@@ -153,7 +201,7 @@ def _ke_chinh():
         bars += [((2 * lx, t * 0.8, t * 0.8), (0, sy * ly, z)) for sy in (-1, 1)]
         bars += [((t * 0.8, 2 * ly, t * 0.8), (sx * lx, 0, z)) for sx in (-1, 1)]
     _hop("khung_ban", bars, steel, 0.004, thickness=0.006)
-    box("ke_duoi", (2 * lx - 0.01, 2 * ly + 0.02, 0.024), (0, 0, 0.208), toon_wood("#A8754A", "#5C3418", scale=12.0, strength=0.09), 0.005)
+    box("ke_duoi", (2 * lx - 0.01, 2 * ly + 0.02, 0.024), (0, 0, 0.208), toon_wood("#C48E60", "#A06E44", scale=16.0), 0.005)
 
     z = 0.220       # shelf surface
     # canister filter with its hoses
@@ -344,10 +392,7 @@ def _tuong(cx=0.0, hoa=True):
     """cx: centre of the window opening. hoa=False leaves the wallpaper with stripes only."""
     wall = toon(WALL)
     half, x0, z0, z1 = 7.0, CUA_X, CUA_Z0, CUA_Z1
-    # the wall never shades the garden: the sun of the set comes from the viewer's side
-    _hop("tuong", [((half - x0, 0.06, 6.0), (cx - (half + x0) / 2, WALL_Y + 0.03, 2.0)), ((half - x0, 0.06, 6.0), (cx + (half + x0) / 2, WALL_Y + 0.03, 2.0)),
-                   ((2 * x0, 0.06, z0 + 1.0), (cx, WALL_Y + 0.03, (z0 - 1.0) / 2)), ((2 * x0, 0.06, 5.0 - z1), (cx, WALL_Y + 0.03, (5.0 + z1) / 2))],
-         wall, 0, outline=False, shadow=False)
+    _tuong_lo("tuong", cx - half, cx + half, -0.03, 5.0, (cx - x0, cx + x0, z0, z1), WALL_Y, wall)
     keep = x0 + 0.13        # clear of the window frame
     clear = lambda x, z, r: abs(x - cx) > keep + r or z < z0 - 0.12 - r or z > z1 + 0.12 + r
 
@@ -374,8 +419,9 @@ def _tuong(cx=0.0, hoa=True):
     _hop("phao_chan_tuong", [((13.0, 0.022, 0.130), (0, WALL_Y - 0.011, 0.065)), ((13.0, 0.032, 0.018), (0, WALL_Y - 0.016, 0.136))], toon("#8E5C3A"), 0.004)
 
 
-def _cua_so():
-    wood, light = toon("#8E5C3A"), toon("#B07A4C")
+def _cua_so(khung="#8E5C3A", canh="#B07A4C", rem="#C9D8B6", buoc="#E0A458", be=("#B98A5C", "#8E5C3A")):
+    """khung / canh: frame and casements; rem / buoc: curtains and ties; be: sill wood (base, grain)."""
+    wood, light = toon(khung), toon(canh)
     x0, z0, z1, y = CUA_X, CUA_Z0, CUA_Z1, WALL_Y
     mid, tall, t = (z0 + z1) / 2, z1 - z0, 0.075
     _hop("khung_cua_so", [((t, 0.090, tall + 2 * t), (s * (x0 + t / 2 - 0.01), y - 0.012, mid)) for s in (-1, 1)]
@@ -390,7 +436,7 @@ def _cua_so():
         items += [((leaf - b, 0.020, 0.020), (cx, y + 0.022, z0 + tall * 0.60)), ((0.020, 0.020, tall - b), (cx, y + 0.022, mid))]
     _hop("canh_cua_so", items, light, 0.003, thickness=0.004)
     _khoi_tron("tay_nam_cua", [((0.008, 0.012, 0.026), (s * 0.030, y - 0.006, z0 + tall * 0.42)) for s in (-1, 1)], toon("#E8C77A"), thickness=0.003)
-    box("be_cua_so", (2 * x0 + 0.30, 0.190, 0.040), (0, y - 0.075, z0 - 0.018), toon_wood("#A8754A", "#5C3418", scale=12.0, strength=0.09), 0.008)
+    box("be_cua_so", (2 * x0 + 0.30, 0.190, 0.040), (0, y - 0.075, z0 - 0.018), toon_wood(*be, scale=16.0), 0.008)
     # small pots on the sill
     for i, (px, tone, leafs) in enumerate(((-0.46, "#D98A5F", "#6FA35A"), (0.45, "#7FB0CC", "#8DBB66"))):
         py, pz = y - 0.085, z0 + 0.002
@@ -415,8 +461,8 @@ def _cua_so():
             for i in range(n):
                 quad = (r0[i], r1[i], r1[i + 1], r0[i + 1])
                 bm.faces.new(quad if s > 0 else quad[::-1])
-    _xong("rem_cua", bm, toon("#C9D8B6"), True, 0.004, True, shadow=False)
-    _hop("day_buoc_rem", [((0.150, 0.050, 0.026), (s * 0.808, y - 0.105, rail - 0.78)) for s in (-1, 1)], toon("#E0A458"), 0.006, thickness=0.004, shadow=False)
+    _xong("rem_cua", bm, toon(rem), True, 0.004, True, shadow=False)
+    _hop("day_buoc_rem", [((0.150, 0.050, 0.026), (s * 0.808, y - 0.105, rail - 0.78)) for s in (-1, 1)], toon(buoc), 0.006, thickness=0.004, shadow=False)
 
 
 def _dong_ho(x, z):
@@ -430,19 +476,12 @@ def _dong_ho(x, z):
 
 
 def _san():
-    rng = random.Random(3)
-    tones = {FLOOR: [], _mix(FLOOR, "#8E4E2A", 0.22): [], _mix(FLOOR, "#E49A5E", 0.3): []}
-    width, length = 0.17, 1.2
-    for i in range(-38, 39):
-        y = WALL_Y + rng.random() * 0.9
-        while y > -5.2:
-            y1, y0 = min(y, WALL_Y), y - length
-            if y1 - y0 > 0.02:
-                tones[rng.choice(list(tones))].append(((width - 0.006, y1 - y0 - 0.006, 0.04), (i * width, (y0 + y1) / 2, -0.02)))
-            y -= length
-    box("floor_base", (13.2, WALL_Y + 5.5, 0.05), (0, (WALL_Y - 5.5) / 2, -0.045), toon("#7A4526"), bevel=0, outline=False)
-    for i, (tone, planks) in enumerate(tones.items()):
-        _hop(f"san_go_{i}", planks, toon(tone), 0, outline=False)
+    """Warm boards with wavy grain, running towards the back wall."""
+    long, wide = WALL_Y + 5.4, 13.2
+    floor = box("floor_base", (long, wide, 0.05), (0, WALL_Y + 0.01 - long / 2, -0.025), toon_wood(*SAN_GO, scale=17.0, strength=0.60, van=(1.30, 0.17)), bevel=0, outline=False)
+    floor.rotation_euler.z = math.pi / 2                # grain and boards follow the object's X axis
+    floor.visible_shadow = False
+    net_giao(floor)
 
 
 # ------------------------------------------------------------------------------------- layer 4: garden
@@ -488,6 +527,7 @@ def _nut(mat_name, kind):
 def animate_lighting(sun, bg, f0, f1, mood="day"):
     """Blend room, sky and garden from whatever they are at f0 to `mood` at f1."""
     sun_col, sun_e, sky_col, sky_e, tint, sky, cloud, clouds, stars, halo = MOODS[mood]
+    k = {"day": 0, "dusk": 1, "night": 2}[mood]
     goals = [(sun.data, "color", lin(sun_col)[:3]), (sun.data, "energy", sun_e),
              (bg.inputs["Color"], "default_value", lin(sky_col)), (bg.inputs["Strength"], "default_value", sky_e),
              (sac_phong(), "default_value", (*tint, 1.0)),
@@ -498,6 +538,14 @@ def animate_lighting(sun, bg, f0, f1, mood="day"):
              (_nut("mat_trang", "ShaderNodeValue").outputs[0], "default_value", stars),
              (_nut("quang_trang", "ShaderNodeValue").outputs[0], "default_value", stars * 0.22),
              (_nut("quang_be_ca", "ShaderNodeValue").outputs[0], "default_value", halo)]
+    if "vet_nang" in bpy.data.materials:
+        goals.append((_nut("vet_nang", "ShaderNodeValue").outputs[0], "default_value", NANG[k]))
+    if TEN_MUC in bpy.data.materials:                   # Line Art ink softens with the room
+        goals.append((bpy.data.materials[TEN_MUC].grease_pencil, "color", mau_net(tint)))
+    fill = bpy.data.objects.get("den_truoc")
+    if fill:
+        goals.append((fill.data, "energy", DEN_TRUOC * sun_e / SUN_STRENGTH))
+        goals.append((fill.data, "color", lin(sun_col)[:3]))
     for owner, path, value in goals:
         owner.keyframe_insert(path, frame=f0)
         setattr(owner, path, value)
@@ -505,12 +553,18 @@ def animate_lighting(sun, bg, f0, f1, mood="day"):
 
 
 def _lights(scene):
-    data = bpy.data.lights.new("sun", "SUN")
-    data.energy, data.color, data.angle, data.use_shadow = SUN_STRENGTH, lin(SUN_COLOR)[:3], math.radians(4), True
-    sun = bpy.data.objects.new("sun", data)
-    scene.collection.objects.link(sun)
-    sun.rotation_mode = "QUATERNION"        # 45 degrees up, from the front left
-    sun.rotation_quaternion = Vector((-0.45, -0.55, 0.707)).to_track_quat("Z", "Y")
+    def den(name, energy, way, angle, shadow):
+        data = bpy.data.lights.new(name, "SUN")
+        data.energy, data.color, data.angle, data.use_shadow = energy, lin(SUN_COLOR)[:3], math.radians(angle), shadow
+        ob = bpy.data.objects.new(name, data)
+        scene.collection.objects.link(ob)
+        ob.rotation_mode = "QUATERNION"
+        ob.rotation_quaternion = (-Vector(way)).to_track_quat("Z", "Y")
+        return ob
+
+    sun = den("sun", SUN_STRENGTH, HUONG_NANG, GOC_NANG, True)
+    # almost level: lights the faces that look at the viewer and leaves the shadows on the floor alone
+    den("den_truoc", DEN_TRUOC, (0.30, 0.95, -0.06), 5.0, False)
     world = bpy.data.worlds.new("room_world")
     scene.world = world
     world.use_nodes = True
@@ -538,6 +592,7 @@ def build_room(scene):
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
     dat_suong_xa(SUONG_XA)
+    bat_line_art(scene, 3.0)                            # first: everything built from here on is inked by Line Art
 
     def be_ca():
         _be_ca((scene.frame_start, scene.frame_end))
@@ -552,4 +607,9 @@ def build_room(scene):
     _dat_nhom(scene, _ke_be_xep_chong, (KE_X, KE_Y), KE_CHO, 90)
     _dat_nhom(scene, be_ca, (CA_X, CA_Y), CA_CHO, -90)
     _ke_chinh()
+    panes = [(CUA_TAM + a, CUA_TAM + b, CUA_Z0 + 0.03, CUA_Z1 - 0.03) for a, b in ((-0.62, -0.04), (0.04, 0.62))]
+    _vet_nang((WALL_Y, panes), HUONG_NANG)
+    for ob in scene.objects:                            # the window is open to the sky: no bar shadows across the set
+        if ob.name.startswith(("khung_cua_so", "canh_cua_so", "be_cua_so", "chau_cua_so", "la_cua_so")):
+            ob.visible_shadow = False
     return _lights(scene)

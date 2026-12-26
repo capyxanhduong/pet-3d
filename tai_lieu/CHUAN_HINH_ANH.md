@@ -2,24 +2,44 @@
 
 Thông số do chủ kênh cung cấp. Mục ghi **(code)** đã được hiện thực trong `loi/`; mục khác là quy chuẩn chờ dựng.
 
-## 1. Shader (code)
-- `BLENDER_EEVEE`, view transform `Standard`, `use_dof=False`.
-- Toon 2–3 bước: `Diffuse (Roughness 1.0, không specular) → Shader to RGB → ColorRamp (constant)`.
-- Viền Inverted Hull (`Solidify`, lật normal), màu mực ấm trong dải `#290700`–`#2E1A00` (đang dùng `#290700`), dày `0.004–0.008 m`.
-- **Tắt outline** cho kính, nước, bóng, hoa văn tường.
-- Đáy bể có bóng tiếp xúc mềm `bong_day_be` (`#2E1A00`, rộng hơn đáy `0.025 m` mỗi cạnh). Khung kính không đổ bóng.
-- Kính: trong suốt, vệt chéo trắng `alpha 0.18`. Nước: `toon_water()` (`#4FA3B5`, alpha 0.55). Gỗ: `toon_wood()` vân 8–10%.
+## 1. Nét và shader (code: `loi/vien_muc.py`, `loi/vat_lieu_toon.py`)
+- `BLENDER_EEVEE`, view transform `Standard`, `look None`, `use_dof=False`.
+- **Nét:** Grease Pencil Line Art, mực đen ấm `#1C1917`, dày đều **2–3 px** trên khung 1080×1920 ở mọi khoảng cách. `bat_line_art(scene, do_day=2.5, goc_nep=130)` vẽ viền ngoài, cạnh gấp, đường giao nhau và ranh giới màu. Hai phòng gọi sẵn với `3.0`. Bản nháp nhỏ được giữ tối thiểu 1,3 px. Nét nhạt dần về phía tường sau và dịu theo phòng khi về đêm.
+- `skip_outline(obj)`: không có nét riêng. Kính, nước, nhựa trong, bóng, hình dán phẳng bị loại hẳn khỏi Line Art; khối đục (cát, mắt) vẫn che nét phía sau. `net_giao(obj)`: tường, sàn, thảm.
+- Viền Solidify (`add_outline`) chỉ còn cho cảnh không bật Line Art (Test #1, Test #2). Một cảnh không dùng lẫn hai kiểu.
+- **Toon 2 bước:** tối `(0.82, 0.81, 0.85)` hơi mát, sáng giữ đúng 100% mã màu; rìa mềm nhẹ. Không thêm bậc tối.
+- **Nắng:** `sun` rọi chéo từ phía cửa sổ sau bên trái, bóng mềm 10°, tối khoảng 18%. `den_truoc` không đổ bóng, giữ mặt hướng về máy quay luôn sáng. Thú và đồ đạc có bóng; tường, cửa, khung cửa sổ, kính thì không. `vet_nang` là vệt nắng trên sàn, tắt về đêm.
+- Kính: trong suốt, vệt chéo trắng `alpha 0.18`. Nước: `toon_water()` (`#4FA3B5`, alpha 0.55).
+
+| Vật liệu | Dùng cho |
+|---|---|
+| `toon_wood(base, grain, scale, strength, van=(dài, rộng))` | Gỗ vân sóng dọc trục X của vật; `van` thêm mạch ván sàn. Mặc định `#E4C69E` / `#C9A274` |
+| `toon_gach(base, ron, co_gach=0.45)` | Sàn gạch vuông kem sáng, ron mảnh |
+| `toon_luoi_chuong(mau, alpha, o_luoi, mat_phang="XZ")` | Lưới chuồng nhìn xuyên, đặt trên một mặt phẳng rồi `skip_outline` |
 
 ## 2. Bảng màu theo bối cảnh
 | Bối cảnh | Tường / nền | Gỗ / phụ | Sàn / đất |
 |---|---|---|---|
-| **Phòng ấm (chuẩn chính thức)** | `#E8D8B8` | `#7D5032` | `#C37542` |
+| Phòng ấm cũ (Test #1, #2) | `#E8D8B8` | `#7D5032` | `#C37542` |
 | Phòng sáng | `#CBE2E1` | `#D1B5AC` | `#D8E2DC` |
 | Ngoại cảnh | `#A6D6DA` | `#718943` | `#345565` |
 
-> Phòng ấm là bảng đang dùng trong `loi/boi_canh_phong.py`, đã được duyệt ở Test #1: **không đổi**. Phòng sáng và ngoại cảnh chưa dựng.
+> Phòng ấm cũ nằm trong `loi/boi_canh_phong_cu.py`, đóng băng.
 
-Viền mực `#290700`. Khung bể và khung sắt của kệ `#2A272E`.
+**Phòng Sáng Pastel** (`loi/boi_canh_hai_phong.py`)
+
+| Chỗ | Màu |
+|---|---|
+| Sàn | gỗ mật ong `#E4C69E` / `#C89E6F`, hoặc gạch `#EFEAE0` (`kieu_san="gach"`) |
+| Tường phòng khách | xanh bạc hà `#C7DCCB`, mảng nhấn cam đất `#D4956E` sau sofa |
+| Tường phòng ngủ | xanh dương khói `#B5CBE0` |
+| Ốp chân tường, khung cửa | trắng `#F5F3EE` |
+| Cửa, tay nắm | xanh cổ vịt `#226F7D`, vàng `#E8C77A` |
+| Gối | `#E2BE5B`, `#F5F1E6`, `#6C9A6E` |
+| Nẹp mặt cắt, nền ngoài nhà | xám ghi `#9B9994`, kem sáng `#EDE9E0` |
+| Khung chắn | carton `#C99E67`, ô nhựa trong ở `z = 0.08..0.48 m` ngang mắt mèo |
+
+Mực `#1C1917` (cấm `#000000`). Khung bể và khung sắt của kệ `#2A272E`.
 
 **Phòng Nuôi Thú V2** (`loi/boi_canh_phong.py`), bố cục tối giản: kệ 2 tầng trên thảm `#D9A183`; cây lớn bên trái; tường sọc trơn `y = 2.10` có đồng hồ; cửa sổ 2 cánh lệch phải nhìn ra vườn. Kệ bể và bể cá ở hai bên, ngoài góc toàn cảnh. Nền nhạt dần theo chiều sâu (`SUONG_XA = 0.34`). Bể chính `1.20 × 0.52 × 0.48 m`.
 
@@ -81,7 +101,7 @@ Mặc định đồ họa đứng yên trên màn hình. Muốn bám vật khi m
 2. **NO-TELEPORT:** không vật gắn role nào nhảy quá `0.30 m` một khung hoặc bật/tắt hiển thị, trừ `cut_frames`.
 3. **NO-CLIPPING:** thú và đạo cụ không xuyên thành/viền bể hay sàn; thú không xuyên thú (trừ `cho_phep_chong`); thú không xuyên đạo cụ `solid`. Đang đứng trên đạo cụ nào thì chân, đuôi, móng được chạm đạo cụ đó, thân thì không. Gân chống trượt đánh dấu `go_nham` được cọ bụng.
 4. **CURVE-PINCH:** đường bò không gập gắt hơn `2.5 × radius`.
-5. **HYGIENE:** `BLENDER_EEVEE`, `Standard`, `look None`, không DOF, 30 fps, tem `@DuongZoo`, mọi mesh có material và viền đúng slot mực.
+5. **HYGIENE:** `BLENDER_EEVEE`, `Standard`, `look None`, không DOF, 30 fps, tem `@DuongZoo`, mọi mesh có material và đúng một kiểu nét (Line Art cho cả cảnh, hoặc Solidify đúng slot mực).
 6. **GROUNDING:** `boi` = tâm thú từ đáy tới mặt nước + 3 cm; `dung` = cách mặt đỡ đã khai tối đa 10 mm; `roi` = tối đa 12 khung liền. Thú không khai `trang_thai` thì không được kiểm.
 7. **LOOP-MATCH:** có `seamless_loop` thì thú chính và máy quay ở khung cuối lệch khung đầu tối đa 8 mm.
 8. **CAMERA-VARIETY:** phim từ 600 khung không được để máy chính diện (`|azimuth| < 5°`) quá 540 khung liền.

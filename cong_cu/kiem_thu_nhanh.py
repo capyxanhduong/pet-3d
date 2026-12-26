@@ -18,11 +18,43 @@ from loi.may_quay import (CameraRig, goc_can_mat_cat, goc_cheo, goc_nhin_thu, go
                           goc_tu_tren)
 from loi.chuong_nuoi import ENTERS, add_prop  # noqa: E402
 from loi.hinh_khoi import box, ellipsoid  # noqa: E402
-from loi.vien_muc import add_outline  # noqa: E402
+from loi.vien_muc import TEN_MUC, TEN_NET, add_outline, bat_line_art, co_line_art, co_net  # noqa: E402
 from loi.boi_canh_phong import MOODS, TOP_Z, animate_lighting, build_room  # noqa: E402
 from loi.canh_co_ban import init_scene, save_blend  # noqa: E402
 from loi.be_kinh import build_terrarium  # noqa: E402
-from loi.vat_lieu_toon import toon, toon_wood  # noqa: E402
+from loi.vat_lieu_toon import STEPS, glass, toon, toon_gach, toon_luoi_chuong, toon_wood  # noqa: E402
+
+# two-material mesh without Line Art: hull uses the appended ink slot, a second call is a no-op
+scene = init_scene(10)
+two = box("two_mat", (0.1, 0.1, 0.1), (0.6, 0, TOP_Z + 0.05), toon_wood("#804B29", "#5C2F19"), outline=False)
+del two["skip_outline"]
+two.data.materials.append(toon("#C88344"))
+for i, p in enumerate(two.data.polygons):
+    p.material_index = i % 2
+add_outline(two)
+assert add_outline(two) is None and co_net(two)
+ev = two.evaluated_get(bpy.context.evaluated_depsgraph_get())
+assert sorted({p.material_index for p in ev.data.polygons}) == [0, 1, 2]
+assert two.data.materials[2].name == "ink_outline"
+
+# switching Line Art on takes the hulls off, keeps glass out, and really draws strokes
+pane = box("kinh_thu", (0.1, 0.01, 0.1), (0, 0, TOP_Z), glass(), outline=False)
+sand = box("cat_thu", (0.1, 0.1, 0.1), (0.2, 0, TOP_Z), toon("#FFFFFF"), outline=False)
+cam = CameraRig(scene)
+cam.set(1, (0.6, 0, TOP_Z + 0.05), 30, 20, 1.0)
+net = bat_line_art(scene)
+assert co_line_art(scene) and net.name == TEN_NET and "Outline" not in two.modifiers and len(two.data.materials) == 2 and co_net(two)
+assert pane.lineart.usage == "EXCLUDE" and sand.lineart.usage == "OCCLUSION_ONLY" and two.lineart.usage == "INHERIT"
+later = box("sau_do", (0.1, 0.1, 0.1), (0.4, 0, TOP_Z + 0.05), toon("#C88344"))
+assert "Outline" not in later.modifiers and co_net(later) and len(later.data.materials) == 1
+scene.frame_set(1)
+drawn = net.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.layers["net"].frames[0].drawing
+assert len(drawn.strokes) > 3, "Line Art drew nothing"
+assert max(bpy.data.materials[TEN_MUC].grease_pencil.color[:3]) > 0.005
+assert len(STEPS) == 2 and min(STEPS[0][1]) >= 0.8
+for mat in (toon_wood(van=(1.1, 0.14)), toon_gach(), toon_luoi_chuong()):
+    assert any(n.bl_idname == "ShaderNodeTexBrick" for n in mat.node_tree.nodes), mat.name
+print("SMOKE net ve + vat lieu: OK")
 
 scene = init_scene(120)
 sun, bg = build_room(scene)
@@ -32,18 +64,6 @@ assert sorted(o.name for o in scene.objects if o.name.startswith("wall_flowers")
 _, bounds = build_terrarium((0, 0), TOP_Z, water_level=0.12, substrate_depth=0.05)
 assert {"water", "substrate"} <= set(o.name for o in scene.objects)
 assert abs(bounds.floor_z - (TOP_Z + 0.05)) < 1e-6
-
-# two-material mesh: hull uses the appended ink slot, a second call is a no-op
-two = box("two_mat", (0.1, 0.1, 0.1), (0.6, 0, TOP_Z + 0.05), toon_wood("#804B29", "#5C2F19"), outline=False)
-del two["skip_outline"]
-two.data.materials.append(toon("#C88344"))
-for i, p in enumerate(two.data.polygons):
-    p.material_index = i % 2
-add_outline(two)
-assert add_outline(two) is None
-ev = two.evaluated_get(bpy.context.evaluated_depsgraph_get())
-assert sorted({p.material_index for p in ev.data.polygons}) == [0, 1, 2]
-assert two.data.materials[2].name == "ink_outline"
 
 for i, enter in enumerate(ENTERS):
     prop = box("p_" + enter, (0.05,) * 3, (-0.2 + 0.2 * i, 0, TOP_Z + 0.1), toon("#D98A5F"))
@@ -71,7 +91,7 @@ for name in ("mat_ban", "ke_duoi", "khung_ke", "be_oc_sen", "be_tac_ke", "tac_ke
 for o in scene.objects:
     if o.type == "MESH":
         assert len(o.data.materials) and all(o.data.materials), f"{o.name}: no material"
-        assert ("Outline" in o.modifiers) != bool(o.get("skip_outline")), f"{o.name}: outline state unclear"
+        assert co_net(o), f"{o.name}: outline state unclear"
 assert len(scene.objects) < 170, f"room has {len(scene.objects)} objects"
 top = scene.objects["mat_ban"]
 size = [max(v.co[i] for v in top.data.vertices) - min(v.co[i] for v in top.data.vertices) for i in range(3)]
@@ -261,6 +281,31 @@ assert abs(gap - 0.002) < 1e-4, f"belly {gap * 1000:.1f} mm off the ramp"
 path = kg.ne_vat_can([(-0.2, 0.0, TOP_Z + 0.1), (0.2, 0.0, TOP_Z + 0.1)], 0.03, 1)
 assert not any(abs(px) < 0.0799 and abs(py) < 0.0799 for px, py, _ in path), path
 print("SMOKE khong_gian_be: OK")
+
+# bristling fur: snaps up, settles, arches, raises the tail, and the crest grows out of the skin
+import numpy as np  # noqa: E402
+
+from loi.dien_xuat_thu import KENH_LONG, cong_song_lung, dung_duoi, luoi_gai_long, tao_gai_long, xu_long  # noqa: E402
+
+
+class ThuGia:
+    a = {k: np.zeros(80) for k in KENH_LONG}
+
+
+xu_long(ThuGia, 10, 40)
+fur = ThuGia.a["xu_long"]
+assert fur[9] == 0 and 1.0 < fur[10:15].max() < 1.2 and abs(fur[30] - 1) < 1e-9 and fur[60] == 0
+spine = np.stack([np.linspace(0.1, -0.1, 9), np.zeros(9), np.full(9, 0.2)], 1)
+arched = cong_song_lung(spine, 1.0)
+assert abs(arched[4, 2] - 0.25) < 1e-9 and np.allclose(arched[[0, -1]], spine[[0, -1]])
+tail = dung_duoi(spine, 1.0)
+assert tail[-1, 2] > 0.39 and abs(np.linalg.norm(np.diff(tail, axis=0), axis=1).sum() - 0.2) < 1e-9
+low, high = (luoi_gai_long(spine, (0, 0, 1), k)[0][:, 2].max() for k in (0.0, 1.0))
+assert low < 0.2 and 0.215 < high < 0.225
+crest = tao_gai_long("gai_thu", spine, (0, 0, 1), toon("#C88344"))
+assert "xu" in crest.data.shape_keys.key_blocks and co_net(crest)
+bpy.data.objects.remove(crest, do_unlink=True)
+print("SMOKE xu_long: OK")
 
 grounded(0.0)
 expect("standing on the floor", True)

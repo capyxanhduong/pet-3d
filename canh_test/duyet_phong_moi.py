@@ -19,6 +19,7 @@ from loi.canh_co_ban import init_scene, save_blend  # noqa: E402
 from loi.hinh_khoi import ellipsoid  # noqa: E402
 from loi.may_quay import CameraRig, goc_cheo, goc_toan_canh  # noqa: E402
 from loi.vat_lieu_toon import toon  # noqa: E402
+from loi.vien_muc import net_toi_thieu  # noqa: E402
 
 OUT = ROOT / "bo_nho_dem" / "duyet_phong"
 
@@ -48,7 +49,8 @@ def main():
 
     shutil.rmtree(OUT, ignore_errors=True)
     r = scene.render
-    r.resolution_x, r.resolution_y, scene.eevee.taa_render_samples = 540, 960, 8
+    r.resolution_x, r.resolution_y, scene.eevee.taa_render_samples = 540, 960, 16
+    net_toi_thieu(scene)
     r.image_settings.media_type, r.image_settings.file_format = "IMAGE", "PNG"
     for frame, _ in shots:
         scene.frame_set(frame)

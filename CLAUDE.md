@@ -84,7 +84,9 @@ Mỗi phần tử `beats` có `text`, khung đầu/cuối và 3 trường **bắ
 
 ## API Blender 5.3
 - Sửa keyframe qua `bpy_extras.anim_utils.action_get_channelbag_for_slot(anim.action, anim.action_slot)`. **Không** dùng `action.fcurves`.
-- Viền: inverted-hull `Solidify`, `use_backface_culling = True`, `use_backface_culling_shadow = True`.
+- **Nét:** hai phòng tự gọi `bat_line_art(scene)` (Grease Pencil Line Art, `#1C1917`, 2–3 px). Đồ dựng sau đó tự có nét, cứ gọi `add_outline` / `skip_outline` như cũ. Vật ẩn bằng `scale = 0` phải render qua `cong_cu/xuat_hinh.py` (có `VatAn` tự chia đoạn), nếu không mỗi khung chậm hơn hàng chục lần.
+- Viền Solidify chỉ cho cảnh không bật Line Art (Test #1, #2): `use_backface_culling = True`, `use_backface_culling_shadow = True`.
+- Bevel từ `0.012` trở xuống tự thành cạnh sắc khi có Line Art, để nét bắt đúng cạnh.
 
 ## Cấm tuyệt đối
 - Sửa file trong `loi/` khi làm tập mới (chỉ khi người dùng yêu cầu nâng cấp engine).
@@ -95,6 +97,7 @@ Mỗi phần tử `beats` có `text`, khung đầu/cuối và 3 trường **bắ
 
 ## Bối cảnh chung: Phòng Nuôi Thú V2
 - `loi/boi_canh_phong.py` là phòng của **mọi tập dùng bể**: bố cục tối giản. Kệ 2 tầng (mặt `1.60 × 0.70 m`, `TOP_Z = 0.75`) trên thảm, cây lớn bên trái, cửa sổ lệch phải (`CUA_TAM = 0.66`), tường sau ở `y = 2.10`. Kệ bể xếp chồng (`x = -1.55`) và bể cá (`x = 1.55`) nằm ngay **ngoài góc toàn cảnh**: máy ở `azimuth` +30..35 thì thấy kệ bên trái, -30..-35 thì thấy bể cá bên phải.
+- Shader 2 bước sáng sạch, nắng chéo từ cửa sổ, bóng mềm trên sàn; vật liệu `toon_wood` / `toon_gach` / `toon_luoi_chuong`: xem `tai_lieu/CHUAN_HINH_ANH.md`.
 - Vật càng xa thì màu và viền càng nhạt (`dat_suong_xa`). Giữ nền thoáng: không thêm đồ vào khoảng tường sau bể chính.
 - Bể mặc định **`1.20 × 0.52 × 0.48 m`**. Trên mặt kệ chỉ còn `0.20 m` mỗi bên bể: thú ra ngoài phải ở trong `|x| < 0.80`, `|y| < 0.35` (`kiem_tra.py` không bắt lỗi bò quá mép kệ).
 - `loi/boi_canh_phong_cu.py` là phòng cũ, **đóng băng** cho Test #1 và Test #2 (kèm `size=(0.90, 0.45, 0.42)`). Không dùng cho cảnh mới.
@@ -103,11 +106,12 @@ Mỗi phần tử `beats` có `text`, khung đầu/cuối và 3 trường **bắ
 ## Bối cảnh trong nhà: Nhà 2 Phòng Mặt Cắt (thú không ở bể)
 - `loi/boi_canh_hai_phong.py`, đồ đạc ở `vat_the/noi_that_hai_phong.py`. Nhà búp bê bóc tường trước: `x -2.40..2.40`, `y -0.90..1.20`, sàn `z = 0`, tường `2.45 m`. Trái = phòng khách (mèo cũ), phải = phòng ngủ (mèo mới), vách và cửa ở `x = 0`.
 ```python
-sun, bg, phong = build_hai_phong(scene)              # phong.bounds dùng như TankBounds; tem và role "tank" có sẵn
+sun, bg, phong = build_hai_phong(scene)              # kieu_san="gach" nếu muốn sàn gạch; phong.bounds dùng như TankBounds; tem và role "tank" có sẵn
 phong.cua.mo(40, 0); phong.cua.mo(60, 85)            # khóa góc cũ trước rồi mới mở; tối đa 88 độ
 phong.lap(phong.khung_chan, 90)                      # khung chắn và khay_cat[2] vắng mặt tới khi lắp; phong.thao(...) để tháo
 phong.luu(scene)                                     # gọi sau cùng: ghi mặt đỡ, vật cản (cửa đổi theo khung)
 ```
+- Khung chắn: tấm carton kín khuôn cửa, có ô nhựa trong `0.44 × 0.40 m` ngang mắt mèo; hai con nhìn nhau qua ô này.
 - Khe đã đo: sau sofa `0.28 m`, dưới cửa `0.025 m`, gầm giường `0.28 m`. Mặt đỡ: `san_khach`, `san_ngu`, `mat_sofa`, `mat_giuong`, `day_hop`, `cat_khay_1..3`.
 - Cửa mở 85° che hộp carton khi nhìn chính diện: quay hộp lúc cửa đóng hoặc đặt máy trong phòng ngủ. Máy đặt trong phòng khách phải giữ `x < -0.05`, nếu không vách ngăn che khung.
 - Toàn cảnh cả nhà trong khung 9:16 cần khoảng cách `11.4 m`, nhà chỉ cao khoảng 1/3 khung: dùng ngắn, còn lại quay từng phòng. `goc_toan_canh(bounds)` cho nhà này lùi quá xa.
@@ -130,6 +134,7 @@ save_blend(ROOT / "bo_nho_dem" / "tapXX.blend")            # ghi kèm tapXX.meta
 - **Vào đồ, chọn theo từng món:** `drop_bounce` = vật nặng (đá, lũa, đảo); `truot_khop` = thứ lắp khớp (khay, vách, nắp; `offset` = hướng trượt tới); `thay_the` = có sẵn sau khi cắt cảnh ▶▶; `ban_tay_dat` = tay hoạt hình đặt xuống. Thả thú: `CanhTay().dat(...)` trong `vat_the/canh_tay.py` trả về đường đi để gán cho thú.
 - **Không gõ tay `Z` cạnh đạo cụ:** khai mọi mặt đỡ và vật cản bằng `KhongGianBe` (`loi/khong_gian_be.py`): `dang_ky_mat`, `dang_ky_vat_can(..., day="y-")`, `dat_len_mat` (đứng yên), `bam_mat` (cả đoạn đi), `day_ra` / `ne_vat_can` (né vật cản), `tach_truc_y` (2 con bơi cắt nhau), rồi `luu(scene)`. Thứ tự: đẩy ra và giữ trong kính lặp cùng nhau, `bam_mat` cuối cùng.
 - **Biểu cảm:** `bieu_cam(thu, ten, f0, f1)` trong `loi/dien_xuat_thu.py`, 6 trạng thái: `binh_thuong`, `vui`, `hoang_lo` (mắt mở to, không bao giờ nhắm), `gian`, `met`, `ngu`. Phản ứng gắt dùng `giat_minh` (3–6 khung) và `nhay_bat`.
+- **Xù lông** (thú có lông): `xu_long(thu, f0, f1)` điều khiển 3 kênh `xu_long`, `cong_lung`, `dung_duoi`; hình dùng `cong_song_lung`, `dung_duoi`, và `tao_gai_long(...)` (gai răng cưa dọc sống lưng, đuôi; shape key `xu`).
 - **Khai cho Gate:** `prop["solid"] = True` cho đạo cụ rắn; `pet["trang_thai"]` = JSON `[[đầu, cuối, "boi"|"dung"|"roi"], ...]`; `scene["cho_phep_chong"]` chỉ đúng đoạn 2 con nằm chồng; `scene["seamless_loop"] = True` và `scene["thu_chinh"]` khi phim nối vòng.
 - Nón đèn dùng `vat_lieu_non_den` (alpha tối đa 0.18). Nước chảy dùng `tia_nuoc`.
 - Bể được hạ từ trên xuống: đặt `tank["nghi_z"] = TOP_Z` để `kiem_tra.py` không coi khoảng không dưới bể là sàn.

@@ -5,7 +5,7 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
-from .vien_muc import add_outline, skip_outline
+from .vien_muc import add_outline, skip_outline, vat_canh
 
 
 def _finish(name, bm, mat, loc, outline, thickness, parent, smooth):
@@ -33,7 +33,7 @@ def box(name, size, loc, mat, bevel=0.006, outline=True, thickness=None, parent=
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
     bmesh.ops.scale(bm, vec=size, verts=bm.verts)
-    b = min(bevel, min(size) * 0.3)
+    b = min(vat_canh(bevel), min(size) * 0.3)
     if b > 0:
         bmesh.ops.bevel(bm, geom=bm.edges[:], offset=b, segments=2, profile=0.5, affect="EDGES")
     return _finish(name, bm, mat, loc, outline, thickness, parent, False)
