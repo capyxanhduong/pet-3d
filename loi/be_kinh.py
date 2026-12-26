@@ -8,7 +8,7 @@ from .hinh_khoi import box, polygon
 from .vien_muc import skip_outline
 from .vat_lieu_toon import contact_shadow, flat, glass, toon, toon_water
 
-SIZE = (0.90, 0.45, 0.42)
+SIZE = (1.20, 0.52, 0.48)     # width, depth, height; scenes made before V2 pass size=(0.90, 0.45, 0.42)
 FRAME = "#2A272E"
 BAR = 0.02
 LABEL_TEXT = "@DuongZoo"   # config: override through build_terrarium(label=...)
@@ -37,12 +37,13 @@ class TankBounds:
         return self.rim_top_z
 
 
-def build_terrarium(center, base_z, label=LABEL_TEXT, water_level=0.0, substrate_depth=0.0):
+def build_terrarium(center, base_z, label=LABEL_TEXT, water_level=0.0, substrate_depth=0.0,
+                    size=SIZE):
     """Returns (root, TankBounds). Animate the root to move the tank. Origin = bottom centre.
 
     water_level is measured from base_z; 0 means dry.
     """
-    w, d, h = SIZE
+    w, d, h = size
     root = bpy.data.objects.new("terrarium", None)
     bpy.context.collection.objects.link(root)
     root.location = (center[0], center[1], base_z)
@@ -62,7 +63,7 @@ def build_terrarium(center, base_z, label=LABEL_TEXT, water_level=0.0, substrate
 
     # soft contact shadow so the tank sits on the cabinet; 2.5 cm wider than the base on every side
     sx, sy = w / 2 + 0.025, d / 2 + 0.025
-    polygon("bong_day_be", [(-sx, -sy, 0), (sx, -sy, 0), (sx, sy, 0), (-sx, sy, 0)], contact_shadow(sx, sy),
+    polygon("bong_day_be", [(-sx, -sy, 0), (sx, -sy, 0), (sx, sy, 0), (-sx, sy, 0)], contact_shadow(sx, sy, name=f"bong_tiep_xuc_{w:.2f}x{d:.2f}"),
             loc=(0, 0, 0.001), parent=root)
 
     g = glass()
@@ -112,7 +113,7 @@ def build_terrarium(center, base_z, label=LABEL_TEXT, water_level=0.0, substrate
     for part in root.children:
         part.visible_shadow = False   # no tank shadow falling across the wall
     bounds = TankBounds((center[0] - iw / 2, center[0] + iw / 2), (center[1] - idp / 2, center[1] + idp / 2),
-                        base_z + substrate_depth, base_z + h, BAR, base_z, (center[0], center[1]), SIZE,
+                        base_z + substrate_depth, base_z + h, BAR, base_z, (center[0], center[1]), tuple(size),
                         water_level, substrate_depth)
     root["role"] = "tank"
     ix, iy, floor_z, rim, wall_t, base = astuple(bounds)[:6]

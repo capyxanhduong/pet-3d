@@ -19,7 +19,15 @@ Thông số do chủ kênh cung cấp. Mục ghi **(code)** đã được hiện
 
 > Phòng ấm là bảng đang dùng trong `loi/boi_canh_phong.py`, đã được duyệt ở Test #1: **không đổi**. Phòng sáng và ngoại cảnh chưa dựng.
 
-Viền mực `#290700`. Khung bể `#2A272E`.
+Viền mực `#290700`. Khung bể và khung sắt của kệ `#2A272E`.
+
+**Phòng Nuôi Thú V2** (`loi/boi_canh_phong.py`), 4 lớp từ gần ra xa: kệ 2 tầng có đồ nghề; kệ bể xếp chồng (`x = -1.30`) và bể cá (`x = 1.30`); tường sau `y = 1.35` với cửa sổ 2 cánh; vườn ngoài cửa sổ. Bể chính `1.20 × 0.52 × 0.48 m`.
+
+| Buổi | Trời | Phòng |
+|---|---|---|
+| `day` | `#A6D6DA`, mây trắng | màu gốc |
+| `dusk` | `#E89B72` | ngả ấm |
+| `night` | `#1F2A44`, trăng, sao | tối xanh; bể cá giữ nguyên màu và hắt sáng |
 
 ## 3. Camera (code: `loi/may_quay.py`)
 - Theo luật camera linh hoạt bên dưới. `move_to` / `move_smooth` để lia mượt, `cut_to` để cắt có chủ đích.

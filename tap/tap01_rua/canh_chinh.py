@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bpy  # noqa: E402
 
 from loi.be_kinh import build_terrarium  # noqa: E402
-from loi.boi_canh_phong import TOP_Z, animate_lighting, build_room  # noqa: E402
+from loi.boi_canh_phong_cu import TOP_Z, animate_lighting, build_room  # noqa: E402
 from loi.canh_co_ban import init_scene, key, save_blend  # noqa: E402
 from loi.chuong_nuoi import add_prop  # noqa: E402
 from loi.hinh_khoi import ellipsoid, polygon  # noqa: E402
@@ -536,7 +536,8 @@ def chieu_man_hinh(pose, points):
 def build():
     scene = init_scene(TONG)
     sun, bg = build_room(scene)
-    tank, b = build_terrarium((0.0, 0.0), TOP_Z, water_level=NUOC, substrate_depth=NEN)
+    tank, b = build_terrarium((0.0, 0.0), TOP_Z, water_level=NUOC, substrate_depth=NEN,
+                              size=(0.90, 0.45, 0.42))
     water = next(o for o in tank.children if o.name.startswith("water"))
     bank, lamp, tub = dung_vat(scene, b, tank, water)
     dung_anh_sang(sun, bg)

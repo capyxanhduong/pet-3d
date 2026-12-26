@@ -13,7 +13,7 @@ from vat_the.chen_nuoc import build_water_bowl  # noqa: E402
 from loi.may_quay import CameraRig  # noqa: E402
 from loi.duong_cong import arc_length_at, fillet_path  # noqa: E402
 from loi.chuong_nuoi import add_prop  # noqa: E402
-from loi.boi_canh_phong import TOP_Z, build_room  # noqa: E402
+from loi.boi_canh_phong_cu import TOP_Z, build_room  # noqa: E402
 from loi.canh_co_ban import init_scene, save_blend  # noqa: E402
 from loi.be_kinh import build_terrarium  # noqa: E402
 
@@ -24,7 +24,7 @@ DROP = 140      # lands at f158, on "đáy bể"
 def build():
     scene = init_scene(FRAMES)
     build_room(scene)
-    _, b = build_terrarium((0.0, 0.0), TOP_Z)
+    _, b = build_terrarium((0.0, 0.0), TOP_Z, size=(0.90, 0.45, 0.42))
     right, back, g = b.inner_x[1], b.inner_y[1], b.floor_z + RADIUS
 
     # resting U along the back and front glass, ending in front of the place for the bowl

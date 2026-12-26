@@ -12,7 +12,7 @@ from vat_the.ran_ngo import RADIUS, build_snake  # noqa: E402
 from vat_the.chen_nuoc import build_water_bowl  # noqa: E402
 from loi.may_quay import CameraRig  # noqa: E402
 from loi.duong_cong import arc_length_at, fillet_path  # noqa: E402
-from loi.boi_canh_phong import TOP_Z, build_room  # noqa: E402
+from loi.boi_canh_phong_cu import TOP_Z, build_room  # noqa: E402
 from loi.canh_co_ban import init_scene, save_blend  # noqa: E402
 
 FRAMES = 75

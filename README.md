@@ -4,9 +4,9 @@ Blender 5.3.1, 9:16, 30 fps. Luật làm việc: [CLAUDE.md](CLAUDE.md). Thông 
 
 | Thư mục | Nội dung |
 |---|---|
-| `loi/` | `canh_co_ban`, `may_quay`, `duong_cong`, `chuong_nuoi`, `boi_canh_phong`, `be_kinh`, `vat_lieu_toon`, `vien_muc`, `hinh_khoi` |
+| `loi/` | `canh_co_ban`, `may_quay`, `duong_cong`, `chuong_nuoi`, `boi_canh_phong` (Phòng Nuôi Thú V2), `boi_canh_phong_cu` (đóng băng), `be_kinh`, `vat_lieu_toon`, `vien_muc`, `hinh_khoi` |
 | `vat_the/` | `ran_ngo`, `rua_nuoc`, `chen_nuoc`, `chau_nhua_rua`, `bai_phoi_nang`, `den_suoi_uvb`, `vien_thuc_an`, `may_loc_nuoc`, `nap_luoi` |
-| `canh_test/` | `test01_ran_vuot_be` (240 khung) |
+| `canh_test/` | `test01_ran_vuot_be` (240 khung), `duyet_phong_moi` (4 ảnh duyệt phòng) |
 | `tap/` | mỗi tập một thư mục; `tap01_rua` là Tập 1; `test02_quy_trinh` là mẫu thử |
 | `do_hoa_2d/` | phụ đề, callout, khung PiP, overlay tua lại |
 | `am_thanh/` | `hieu_ung/` tự sinh, `nhac_nen/` tùy chọn |

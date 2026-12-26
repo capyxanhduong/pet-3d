@@ -15,7 +15,7 @@ from vat_the.ran_ngo import RADIUS, build_snake  # noqa: E402
 from loi.may_quay import CameraRig  # noqa: E402
 from loi.duong_cong import arc_length_at, fillet_path  # noqa: E402
 from loi.chuong_nuoi import build_climb_over_rim_path  # noqa: E402
-from loi.boi_canh_phong import TOP_Z, animate_lighting, build_room  # noqa: E402
+from loi.boi_canh_phong_cu import TOP_Z, animate_lighting, build_room  # noqa: E402
 from loi.canh_co_ban import init_scene, save_blend  # noqa: E402
 from loi.be_kinh import build_terrarium  # noqa: E402
 
@@ -56,7 +56,7 @@ def animate_snake(snake, spans, base):
 def build():
     scene = init_scene(FRAMES, FPS)
     sun, bg = build_room(scene)
-    _, bounds = build_terrarium((0.0, 0.0), TOP_Z)
+    _, bounds = build_terrarium((0.0, 0.0), TOP_Z, size=(0.90, 0.45, 0.42))
 
     points, spans, base = snake_path(bounds)
     snake = build_snake(points)

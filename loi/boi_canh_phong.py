@@ -1,208 +1,499 @@
-"""Reusable warm-room set: flowered wall, frames, clock, wooden cabinet, plank floor, plant, lights."""
+"""Phong Nuoi Thu Duong Zoo (V2): the room shared by every episode.
+
+Four depth layers, front to back:
+  1. two-tier keeper's bench with the gear on its open shelf (top surface at TOP_Z)
+  2. rack of stacked tanks on the left, planted aquarium with swimming fish on the right
+  3. back wall at WALL_Y with a double window, sill, curtains and a clock
+  4. the garden outside; animate_lighting() turns its sky together with the room
+Everything of one colour is merged into one mesh where possible, to keep the depsgraph small.
+"""
 import math
 import random
 
+import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Euler, Matrix, Vector
 
-from .hinh_khoi import box, disc, ellipsoid, polygon
-from .vien_muc import skip_outline
-from .vat_lieu_toon import lin, toon, toon_wood
+from .canh_co_ban import key
+from .hinh_khoi import box, disc, ellipsoid
+from .vat_lieu_toon import flat, glass, lin, new_material, sac_phong, toon, toon_wood
+from .vien_muc import add_outline, skip_outline
 
-WALL = "#E8D8B8"
-WOOD = "#7D5032"
-FLOOR = "#C37542"
-KNOB = "#E8C77A"
+WALL, WOOD, FLOOR = "#E8D8B8", "#7D5032", "#C37542"
+STEEL = "#2A272E"
 SUN_COLOR, SUN_STRENGTH = "#FFF6E8", 2.4
 WORLD_COLOR, WORLD_STRENGTH = "#E6EDF2", 0.65
 
-WALL_Y = 0.42
-CAB_X, CAB_W, CAB_D = 0.0, 2.50, 0.76
-TOP_Z = 0.75   # cabinet top surface
+TOP_Z = 0.75                                    # bench top: animals and tanks stand here
+BAN_RONG, BAN_SAU = 1.60, 0.70                  # bench top size
+WALL_Y = 1.35
+CUA_X, CUA_Z0, CUA_Z1 = 0.675, 1.05, 2.20       # window opening: half width, sill, head
+KE_X, KE_Y = -1.30, 0.65                        # rack, left
+CA_X, CA_Y = 1.30, 0.65                         # aquarium, right
 
 
+# ------------------------------------------------------------------------------------- merged meshes
 def _mix(a, b, t):
     pa = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
     pb = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
     return "#" + "".join(f"{round(x + (y - x) * t):02X}" for x, y in zip(pa, pb))
 
 
-def _mesh_from_faces(name, faces, mat, y):
-    """One unoutlined object holding many flat decals."""
+def _xong(name, bm, mat, outline, thickness, smooth, loc=(0, 0, 0), shadow=True):
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = smooth
+    me.materials.append(mat)
+    obj = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(obj)
+    obj.location = loc
+    obj.visible_shadow = shadow
+    if outline:
+        add_outline(obj, thickness)
+    else:
+        skip_outline(obj)
+    return obj
+
+
+def _hop(name, items, mat, bevel=0.004, outline=True, thickness=0.005, loc=(0, 0, 0), shadow=True):
+    """Many boxes, one mesh. items = [(size, centre) or (size, centre, euler), ...]"""
+    bm = bmesh.new()
+    for size, centre, *rot in items:
+        turn = Euler(rot[0]).to_matrix().to_4x4() if rot else Matrix.Identity(4)
+        bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation(Vector(centre)) @ turn @ Matrix.Diagonal((*size, 1)))
+    if bevel:
+        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=bevel, segments=2, profile=0.5, affect="EDGES")
+    return _xong(name, bm, mat, outline, thickness, False, loc, shadow)
+
+
+def _khoi_tron(name, items, mat, outline=True, thickness=0.004, loc=(0, 0, 0), shadow=True, u=16, v=10):
+    """Many ellipsoids, one mesh. items = [(radii, centre) or (radii, centre, euler), ...]"""
+    bm = bmesh.new()
+    for radii, centre, *rot in items:
+        turn = Euler(rot[0]).to_matrix().to_4x4() if rot else Matrix.Identity(4)
+        bmesh.ops.create_uvsphere(bm, u_segments=u, v_segments=v, radius=1.0,
+                                  matrix=Matrix.Translation(Vector(centre)) @ turn @ Matrix.Diagonal((*radii, 1)))
+    return _xong(name, bm, mat, outline, thickness, True, loc, shadow)
+
+
+def _mat_phang(name, faces, mat, y=0.0):
+    """Flat unoutlined decals in one mesh."""
     verts, polys = [], []
     for pts in faces:
-        polys.append(range(len(verts), len(verts) + len(pts)))
+        polys.append(list(range(len(verts), len(verts) + len(pts))))
         verts.extend(pts)
     me = bpy.data.meshes.new(name)
-    me.from_pydata(verts, [], [list(p) for p in polys])
+    me.from_pydata(verts, [], polys)
     me.materials.append(mat)
     obj = bpy.data.objects.new(name, me)
     bpy.context.collection.objects.link(obj)
     obj.location = (0, y, 0)
+    obj.visible_shadow = False
     return skip_outline(obj)
 
 
-def _wall():
-    box("wall", (9.0, 0.05, 6.0), (0, WALL_Y + 0.025, 2.0), toon(WALL), bevel=0, outline=False)
-    petal = toon(_mix(WALL, "#B5586A", 0.15), "flower_petal")
-    heart = toon(_mix(WALL, "#8A6A2A", 0.15), "flower_heart")
-    rng = random.Random(7)
-    step = 0.21
-    petals, hearts = [], []
-    for row in range(-1, 18):
-        for col in range(-12, 13):
+def _oval(cx, cz, rx, rz, n=28):
+    return [(cx + rx * math.cos(i / n * math.tau), 0, cz + rz * math.sin(i / n * math.tau)) for i in range(n)]
+
+
+def _mo(name, hex_color, alpha, tron=None):
+    """See-through flat colour with an animatable strength. tron = (rx, rz): fade out to an ellipse."""
+    mat = new_material(name)
+    n, ln = mat.node_tree.nodes, mat.node_tree.links
+    level = n.new("ShaderNodeValue")
+    level.outputs[0].default_value = alpha
+    fac = level.outputs[0]
+    if tron:
+        coord, scale = n.new("ShaderNodeTexCoord"), n.new("ShaderNodeVectorMath")
+        scale.operation = "MULTIPLY"
+        scale.inputs[1].default_value = (1 / tron[0], 0, 1 / tron[1])
+        size, fall, mul = n.new("ShaderNodeVectorMath"), n.new("ShaderNodeMapRange"), n.new("ShaderNodeMath")
+        size.operation, mul.operation, fall.interpolation_type = "LENGTH", "MULTIPLY", "SMOOTHSTEP"
+        fall.inputs["To Min"].default_value, fall.inputs["To Max"].default_value = 1.0, 0.0
+        ln.new(coord.outputs["Object"], scale.inputs[0])
+        ln.new(scale.outputs[0], size.inputs[0])
+        ln.new(size.outputs["Value"], fall.inputs["Value"])
+        ln.new(fall.outputs[0], mul.inputs[0])
+        ln.new(fac, mul.inputs[1])
+        fac = mul.outputs[0]
+    clear, emit = n.new("ShaderNodeBsdfTransparent"), n.new("ShaderNodeEmission")
+    emit.inputs["Color"].default_value = lin(hex_color)
+    mix, out = n.new("ShaderNodeMixShader"), n.new("ShaderNodeOutputMaterial")
+    ln.new(fac, mix.inputs[0])
+    ln.new(clear.outputs[0], mix.inputs[1])
+    ln.new(emit.outputs[0], mix.inputs[2])
+    ln.new(mix.outputs[0], out.inputs["Surface"])
+    mat.surface_render_method = "BLENDED"
+    return mat
+
+
+# ------------------------------------------------------------------------------------- layer 1: bench
+def _ke_chinh():
+    steel = toon(STEEL)
+    box("mat_ban", (BAN_RONG, BAN_SAU, 0.048), (0, 0, TOP_Z - 0.024), toon_wood("#8E5C3A", "#3E1E0E", scale=14.0, strength=0.10),
+        bevel=0.012)
+    lx, ly, t = BAN_RONG / 2 - 0.06, BAN_SAU / 2 - 0.06, 0.046
+    top = TOP_Z - 0.048
+    bars = [((t, t, top), (sx * lx, sy * ly, top / 2)) for sx in (-1, 1) for sy in (-1, 1)]
+    for z in (top - t / 2, 0.175):
+        bars += [((2 * lx, t * 0.8, t * 0.8), (0, sy * ly, z)) for sy in (-1, 1)]
+        bars += [((t * 0.8, 2 * ly, t * 0.8), (sx * lx, 0, z)) for sx in (-1, 1)]
+    _hop("khung_ban", bars, steel, 0.004, thickness=0.006)
+    box("ke_duoi", (2 * lx - 0.01, 2 * ly + 0.02, 0.024), (0, 0, 0.208), toon_wood("#A8754A", "#5C3418", scale=12.0, strength=0.09), 0.005)
+
+    z = 0.220       # shelf surface
+    # canister filter with its hoses
+    disc("loc_thung", 0.092, 0.215, (-0.50, -0.06, z + 0.108), toon("#5E6B78"), axis="Z", thickness=0.005)
+    disc("nap_loc_thung", 0.098, 0.050, (-0.50, -0.06, z + 0.238), toon("#33383F"), axis="Z", radius_top=0.080, thickness=0.005)
+    _hop("chi_tiet_loc", [((0.020, 0.020, 0.075), (-0.535, -0.06, z + 0.295)), ((0.020, 0.020, 0.075), (-0.465, -0.06, z + 0.295)),
+                          ((0.110, 0.012, 0.040), (-0.50, -0.153, z + 0.110))], toon("#6FB7D6"), 0.004, thickness=0.004)
+    # food jars
+    for x, body, lid in ((-0.205, "#F1DFB4", "#E07A3E"), (-0.035, "#E5EAD0", "#5FA05A")):
+        disc("hu_thuc_an", 0.066, 0.135, (x, -0.08, z + 0.068), toon(body), axis="Z", thickness=0.0045)
+        disc("nap_hu", 0.071, 0.036, (x, -0.08, z + 0.152), toon(lid), axis="Z", thickness=0.0045)
+        box("nhan_hu", (0.074, 0.006, 0.054), (x, -0.146, z + 0.066), toon("#FFFDF7"), 0.002, thickness=0.003)
+    # dechlorinator bottle
+    disc("chai_khu_clo", 0.040, 0.130, (0.135, -0.07, z + 0.065), toon("#7CC4DB"), axis="Z", thickness=0.0045)
+    disc("co_chai", 0.040, 0.030, (0.135, -0.07, z + 0.145), toon("#7CC4DB"), axis="Z", radius_top=0.018, thickness=0.004)
+    disc("nap_chai", 0.019, 0.030, (0.135, -0.07, z + 0.174), toon("#FFFDF7"), axis="Z", thickness=0.004)
+    # hand net leaning on the back rail, and a folded towel
+    lean = (0, math.radians(24), 0)
+    _hop("can_vot", [((0.014, 0.014, 0.250), (0.420, 0.02, z + 0.118), lean)], toon("#3F8F6B"), 0.003, thickness=0.004)
+    bpy.ops.mesh.primitive_torus_add(major_segments=28, minor_segments=8, major_radius=0.070, minor_radius=0.007,
+                                     location=(0.496, 0.02, z + 0.292), rotation=(math.pi / 2, 0, 0))
+    hoop = bpy.context.object
+    hoop.name = "vanh_vot"
+    hoop.data.materials.append(toon("#3F8F6B"))
+    add_outline(hoop, 0.004)
+    net = _mat_phang("luoi_vot", [_oval(0, 0, 0.068, 0.068)], _mo("luoi_vot", "#DFF3EA", 0.55), 0.02)
+    net.location = (0.496, 0.022, z + 0.292)
+    _hop("khan_lau", [((0.150, 0.150, 0.022), (0.600, -0.10, z + 0.012)), ((0.142, 0.142, 0.022), (0.600, -0.10, z + 0.035))],
+         toon("#E9A78F"), 0.008, thickness=0.004)
+
+
+# ------------------------------------------------------------------------------------- layer 2: both sides
+def _khung_be(name, x, y, z, size, bar=0.012):
+    """Small background tank: frame + panes, two objects."""
+    w, d, h = size
+    items = []
+    for zz in (bar / 2, h - bar / 2):
+        items += [((w, bar, bar), (0, s * (d - bar) / 2, zz)) for s in (-1, 1)]
+        items += [((bar, d - 2 * bar, bar), (s * (w - bar) / 2, 0, zz)) for s in (-1, 1)]
+    items += [((bar, bar, h - 2 * bar), (sx * (w - bar) / 2, sy * (d - bar) / 2, h / 2)) for sx in (-1, 1) for sy in (-1, 1)]
+    _hop(name, items, toon(STEEL), 0.002, thickness=0.0035, loc=(x, y, z))
+    a, b = (w - bar) / 2, (d - bar) / 2
+    me = bpy.data.meshes.new(name + "_kinh")
+    v = [(-a, -b, bar), (a, -b, bar), (a, b, bar), (-a, b, bar), (-a, -b, h - bar), (a, -b, h - bar), (a, b, h - bar), (-a, b, h - bar)]
+    me.from_pydata(v, [], [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+    me.materials.append(glass())
+    pane = bpy.data.objects.new(name + "_kinh", me)
+    bpy.context.collection.objects.link(pane)
+    pane.location = (x, y, z)
+    pane.visible_shadow = False
+    skip_outline(pane)
+
+
+def _ke_be_xep_chong():
+    x0, y0, w, d, tall = KE_X, KE_Y, 0.92, 0.42, 1.36
+    shelves = (0.30, 0.83, 1.33)
+    lx, ly = w / 2 - 0.018, d / 2 - 0.018
+    _hop("khung_ke", [((0.036, 0.036, tall), (sx * lx, sy * ly, tall / 2)) for sx in (-1, 1) for sy in (-1, 1)]
+         + [((w, 0.026, 0.034), (0, sy * ly, z - 0.022)) for z in shelves for sy in (-1, 1)], toon("#3A3C44"), 0.003,
+         thickness=0.005, loc=(x0, y0, 0))
+    _hop("tam_ke", [((w - 0.02, d - 0.02, 0.018), (0, 0, z - 0.009)) for z in shelves], toon("#B98A5C"), 0.003, thickness=0.004,
+         loc=(x0, y0, 0))
+
+    # spare tanks: a big one with a small one stacked on it, another on the middle shelf
+    _khung_be("be_trong_lon", x0 + 0.02, y0, shelves[2], (0.78, 0.36, 0.34))
+    _khung_be("be_trong_nho", x0 + 0.10, y0, shelves[2] + 0.342, (0.46, 0.27, 0.23))
+    _khung_be("be_trong_giua", x0 - 0.24, y0, shelves[1], (0.36, 0.30, 0.28))
+
+    # mini tank with moss and a snail (middle shelf, inner side: visible from the front)
+    sx, sz = x0 + 0.215, shelves[1]
+    _khung_be("be_oc_sen", sx, y0, sz, (0.44, 0.34, 0.33))
+    _hop("dat_be_nho", [((0.41, 0.31, 0.045), (sx, y0, sz + 0.036)), ((0.76, 0.33, 0.050), (x0 + 0.03, y0, shelves[0] + 0.039))],
+         toon("#8A5F3C"), 0.004, outline=False)
+    _khoi_tron("reu", [((0.085, 0.070, 0.034), (sx + 0.100, y0 - 0.06, sz + 0.066)), ((0.060, 0.055, 0.028), (sx - 0.125, y0 + 0.08, sz + 0.062)),
+                       ((0.10, 0.075, 0.032), (x0 + 0.14, y0 - 0.05, shelves[0] + 0.070)), ((0.07, 0.06, 0.03), (x0 + 0.33, y0 - 0.06, shelves[0] + 0.068))],
+               toon("#7FA650"), thickness=0.0035)
+    _khoi_tron("da_be_nho", [((0.052, 0.045, 0.036), (sx + 0.055, y0 + 0.075, sz + 0.080)), ((0.055, 0.05, 0.036), (x0 + 0.20, y0 + 0.07, shelves[0] + 0.082))],
+               toon("#A9A49B"), thickness=0.0035)
+    ellipsoid("vo_oc", (0.042, 0.026, 0.040), (sx - 0.100, y0 - 0.075, sz + 0.107), toon("#D98A4E"), thickness=0.0035)
+    _mat_phang("xoan_oc", [_oval(sx - 0.100, sz + 0.109, 0.022, 0.021)], toon("#B96A35"), y0 - 0.102)
+    _khoi_tron("than_oc", [((0.062, 0.018, 0.014), (sx - 0.082, y0 - 0.075, sz + 0.072)), ((0.017, 0.015, 0.022), (sx - 0.028, y0 - 0.075, sz + 0.090)),
+                           ((0.004, 0.004, 0.018), (sx - 0.023, y0 - 0.083, sz + 0.120)), ((0.004, 0.004, 0.018), (sx - 0.023, y0 - 0.067, sz + 0.120))],
+               toon("#EBCB95"), thickness=0.003)
+
+    # wide mini tank with a branch and a little gecko (bottom shelf)
+    gz = shelves[0]
+    _khung_be("be_tac_ke", x0 + 0.03, y0, gz, (0.80, 0.36, 0.36))
+    _khoi_tron("khuc_go", [((0.200, 0.026, 0.026), (x0 - 0.10, y0 - 0.02, gz + 0.150), (0, math.radians(-17), 0)),
+                           ((0.075, 0.016, 0.016), (x0 - 0.01, y0 - 0.02, gz + 0.225), (0, math.radians(-62), 0))], toon("#9A6A42"), thickness=0.004)
+    tilt = (0, math.radians(-17), 0)
+    up = lambda s, h: (x0 - 0.10 + s * 0.956 - h * 0.292, y0 - 0.02, gz + 0.150 + s * 0.292 + h * 0.956)
+    _khoi_tron("tac_ke", [((0.062, 0.021, 0.018), up(0.02, 0.040), tilt), ((0.030, 0.024, 0.018), up(0.100, 0.046), tilt),
+                          ((0.060, 0.008, 0.008), up(-0.090, 0.034), tilt)]
+               + [((0.008, 0.026, 0.008), (px, y0 - 0.02 + s * 0.022, pz), (s * 0.7, 0, 0)) for px, _, pz in (up(0.055, 0.030), up(-0.020, 0.030)) for s in (-1, 1)],
+               toon("#E7C04F"), thickness=0.0035)
+    ex, _, ez = up(0.112, 0.056)
+    _khoi_tron("mat_tac_ke", [((0.006, 0.005, 0.007), (ex, y0 - 0.02 + s * 0.021, ez)) for s in (-1, 1)], flat("#17131A"), outline=False)
+
+
+def _ca(name, colour, belly):
+    """One little fish, nose along +X."""
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=10, radius=1.0, matrix=Matrix.Diagonal((0.036, 0.013, 0.021, 1)))
+    for pts in ([(-0.028, 0), (-0.062, 0.024), (-0.054, 0.0), (-0.062, -0.024)], [(0.010, 0.018), (-0.016, 0.036), (-0.022, 0.014)]):
+        front, back = ([bm.verts.new((x, s * 0.0022, z)) for x, z in pts] for s in (-1, 1))
+        bm.faces.new(front)
+        bm.faces.new(back[::-1])
+        for i in range(len(pts)):
+            k = (i + 1) % len(pts)
+            bm.faces.new((front[k], front[i], back[i], back[k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    fish = _xong(name, bm, toon(colour, theo_phong=False), True, 0.003, True)
+    for s in (-1, 1):
+        eye = ellipsoid("mat_ca", (0.0048, 0.0026, 0.0048), (0.020, s * 0.0105, 0.005), flat("#17131A"), outline=False, parent=fish)
+        eye.visible_shadow = False
+    band = ellipsoid("van_ca", (0.0075, 0.0136, 0.0205), (0.002, 0, 0), toon(belly, theo_phong=False), outline=False, parent=fish)
+    band.visible_shadow = False
+    return fish
+
+
+def boi_ca(fish, centre, radius, height, period, phase, frames):
+    """Slow oval lap around `centre`, keyed every 8 frames; the heading follows the path."""
+    first, last = frames
+    steps = [first] if last <= first else [*range(first, last, 8), last]
+    for f in steps:
+        a = math.tau * (f / period + phase)
+        s = 1 if period > 0 else -1
+        x, y = centre[0] + radius[0] * math.cos(a), centre[1] + radius[1] * math.sin(a)
+        key(fish, "location", f, (x, y, centre[2] + height * math.sin(a * 2 + phase * 9)))
+        # unwrapped heading: never spins back at the end of a lap
+        turn = math.atan2(radius[1] * math.cos(a), -radius[0] * math.sin(a))
+        lap = a + s * math.pi / 2
+        key(fish, "rotation_euler", f, (0, 0, lap + (turn + (0 if s > 0 else math.pi) - lap + math.pi) % math.tau - math.pi))
+
+
+def _be_ca(frames):
+    x0, y0 = CA_X, CA_Y
+    w, d, h, base = 0.94, 0.40, 0.52, 0.64
+    # low stand: wooden body with a door gap, steel feet
+    box("ke_be_ca", (w + 0.06, d + 0.06, base - 0.10), (x0, y0, 0.10 + (base - 0.10) / 2), toon(WOOD), 0.010)
+    box("mat_ke_be_ca", (w + 0.10, d + 0.09, 0.030), (x0, y0, base - 0.012), toon("#8E5C3A"), 0.008)
+    front = y0 - (d + 0.06) / 2
+    _hop("canh_ke_be_ca", [((w / 2 - 0.02, 0.014, base - 0.17), (x0 + s * (w / 4 + 0.002), front - 0.007, 0.35)) for s in (-1, 1)], toon("#91603D"),
+         0.005, thickness=0.004)
+    _khoi_tron("num_ke_be_ca", [((0.014, 0.012, 0.014), (x0 + s * 0.045, front - 0.022, 0.40)) for s in (-1, 1)], toon("#E8C77A"), thickness=0.0035)
+    _hop("chan_ke_be_ca", [((0.05, 0.05, 0.10), (x0 + sx * w / 2.2, y0 + sy * d / 2.4, 0.05)) for sx in (-1, 1) for sy in (-1, 1)], toon(STEEL), 0.003)
+
+    z = base + 0.004
+    lit = lambda c: toon(c, theo_phong=False)        # everything under the LED keeps its colour at night
+    _khung_be("be_ca", x0, y0, z, (w, d, h), 0.014)
+    surface = z + h - 0.055
+    _hop("cat_be_ca", [((w - 0.034, d - 0.034, 0.048), (x0, y0, z + 0.038))], lit("#E3C78E"), 0.004, outline=False)
+    _khoi_tron("soi_be_ca", [((r, r * 0.9, r * 0.7), (x0 + x, y0 + y, z + 0.062 + r * 0.4)) for x, y, r in
+                             ((-0.34, -0.10, 0.034), (-0.27, -0.13, 0.022), (0.10, -0.12, 0.030), (0.16, -0.08, 0.042), (0.36, -0.10, 0.026))],
+               lit("#8E9AA3"), thickness=0.0035)
+    rng = random.Random(5)
+    for tone, spots in (("#4F9A58", ((-0.37, 0.06, 0.30), (-0.12, 0.10, 0.36), (0.37, 0.07, 0.33))), ("#86BE5C", ((-0.27, 0.09, 0.20), (0.02, 0.08, 0.23), (0.27, 0.09, 0.26)))):
+        blades = []
+        for px, py, tall in spots:
+            for i in range(6):
+                a, lean = i / 6 * math.tau + rng.uniform(-0.3, 0.3), rng.uniform(0.10, 0.34)
+                size = tall * rng.uniform(0.70, 1.0) / 2
+                blades.append(((0.013, 0.005, size), (x0 + px + math.cos(a) * (0.012 + size * math.sin(lean)), y0 + py + math.sin(a) * 0.5 * (0.012 + size * math.sin(lean)),
+                                                      z + 0.055 + size * math.cos(lean)), (0, lean * math.cos(a), a * 0.2)))
+        _khoi_tron("cay_thuy_sinh", blades, lit(tone), thickness=0.003, u=8, v=8)
+    _mat_phang("phong_be_ca", [[(x0 - w / 2 + 0.018, 0, z + 0.014), (x0 + w / 2 - 0.018, 0, z + 0.014), (x0 + w / 2 - 0.018, 0, surface),
+                                (x0 - w / 2 + 0.018, 0, surface)]], flat("#8AD0E4"), y0 + d / 2 - 0.018)
+    water = _hop("nuoc_be_ca", [((w - 0.032, d - 0.032, surface - z - 0.016), (x0, y0, (surface + z + 0.016) / 2))], _mo("nuoc_be_ca", "#58B9DA", 0.14), 0,
+                 outline=False, shadow=False)
+    water.data.materials[0].use_backface_culling = True
+    _hop("den_led", [((w * 0.86, 0.085, 0.020), (x0, y0, z + h + 0.022)), ((0.02, 0.05, 0.014), (x0 - w * 0.38, y0, z + h + 0.007)),
+                     ((0.02, 0.05, 0.014), (x0 + w * 0.38, y0, z + h + 0.007))], toon("#3A3C44"), 0.004, thickness=0.004)
+    _hop("day_led", [((w * 0.80, 0.060, 0.004), (x0, y0, z + h + 0.010))], flat("#F2FCFF"), 0, outline=False, shadow=False)
+    # soft halo on the wall side: invisible by day, animate_lighting() raises it at night
+    halo = _mat_phang("quang_be_ca", [[(-1.0, 0, -0.85), (1.0, 0, -0.85), (1.0, 0, 0.85), (-1.0, 0, 0.85)]], _mo("quang_be_ca", "#7FD4F2", 0.0, (0.98, 0.82)))
+    halo.location = (x0, y0 + d / 2 + 0.06, z + h * 0.55)
+
+    mid = z + h * 0.52
+    for i, (colour, band, dx, rx, ry, dz, period, phase) in enumerate((("#F28A2E", "#FFF1DC", -0.16, 0.19, 0.07, 0.07, 250, 0.10), ("#F6C445", "#F9E6A8", 0.12, 0.24, 0.06, -0.05, -310, 0.45),
+                                                                       ("#EF6F3A", "#FFD9A8", 0.18, 0.16, 0.08, 0.10, 220, 0.75), ("#F6C445", "#F28A2E", -0.10, 0.25, 0.07, -0.10, -280, 0.95))):
+        boi_ca(_ca(f"ca_{i}", colour, band), (x0 + dx, y0 - 0.02, mid + dz), (rx, ry), 0.018, period, phase, frames)
+
+
+# ------------------------------------------------------------------------------------- layer 3: wall, window, floor
+def _tuong():
+    wall = toon(WALL)
+    half, x0, z0, z1 = 4.5, CUA_X, CUA_Z0, CUA_Z1
+    # the wall never shades the garden: the sun of the set comes from the viewer's side
+    _hop("tuong", [((half - x0, 0.06, 6.0), (-(half + x0) / 2, WALL_Y + 0.03, 2.0)), ((half - x0, 0.06, 6.0), ((half + x0) / 2, WALL_Y + 0.03, 2.0)),
+                   ((2 * x0, 0.06, z0 + 1.0), (0, WALL_Y + 0.03, (z0 - 1.0) / 2)), ((2 * x0, 0.06, 5.0 - z1), (0, WALL_Y + 0.03, (5.0 + z1) / 2))],
+         wall, 0, outline=False, shadow=False)
+    keep = x0 + 0.13        # clear of the window frame
+    clear = lambda x, z, r: abs(x) > keep + r or z < z0 - 0.12 - r or z > z1 + 0.12 + r
+
+    stripes = []
+    for i in range(-10, 10):
+        x = i * 0.42 + 0.21
+        spans = [(0.1, 4.0)] if abs(x) > keep + 0.035 else [(0.1, z0 - 0.10), (z1 + 0.10, 4.0)]
+        stripes += [[(x - 0.035, 0, a), (x + 0.035, 0, a), (x + 0.035, 0, b), (x - 0.035, 0, b)] for a, b in spans]
+    _mat_phang("wall_stripes", stripes, toon(_mix(WALL, "#B08A50", 0.09), "wall_stripe"), WALL_Y - 0.0005)
+    rng, petals, hearts, step = random.Random(7), [], [], 0.21
+    for row in range(1, 17):
+        for col in range(-13, 14):
             x = col * step + (row % 2) * step / 2 + rng.uniform(-0.012, 0.012)
-            z = row * step + rng.uniform(-0.012, 0.012)
-            spin = rng.uniform(0, math.tau)
-            pts = []
-            for i in range(30):
-                a = spin + i / 30 * math.tau
-                radius = 0.036 * (0.62 + 0.38 * abs(math.cos(2.5 * (a - spin))))
-                pts.append((x + radius * math.cos(a), 0, z + radius * math.sin(a)))
-            petals.append(pts)
-            hearts.append([(x + 0.009 * math.cos(i / 10 * math.tau), 0, z + 0.009 * math.sin(i / 10 * math.tau))
-                           for i in range(10)])
-    stripe = toon(_mix(WALL, "#B08A50", 0.09), "wall_stripe")
-    stripes = [[(x - 0.035, 0, 0), (x + 0.035, 0, 0), (x + 0.035, 0, 3.8), (x - 0.035, 0, 3.8)]
-               for x in (i * 0.42 + 0.105 for i in range(-10, 10))]
-    _mesh_from_faces("wall_stripes", stripes, stripe, WALL_Y - 0.0005)
-    box("baseboard", (9.0, 0.018, 0.11), (0, WALL_Y - 0.009, 0.055), toon(_mix(WALL, WOOD, 0.45)), bevel=0.004)
-    _mesh_from_faces("wall_flowers_petal", petals, petal, WALL_Y - 0.001)
-    _mesh_from_faces("wall_flowers_heart", hearts, heart, WALL_Y - 0.002)
+            z, spin = row * step + rng.uniform(-0.012, 0.012), rng.uniform(0, math.tau)
+            if not clear(x, z, 0.036):
+                continue
+            petals.append([(x + r * math.cos(a), 0, z + r * math.sin(a)) for a, r in
+                           ((spin + i / 30 * math.tau, 0.036 * (0.62 + 0.38 * abs(math.cos(2.5 * i / 30 * math.tau)))) for i in range(30))])
+            hearts.append(_oval(x, z, 0.009, 0.009, 10))
+    _mat_phang("wall_flowers_petal", petals, toon(_mix(WALL, "#B5586A", 0.15), "flower_petal"), WALL_Y - 0.001)
+    _mat_phang("wall_flowers_heart", hearts, toon(_mix(WALL, "#8A6A2A", 0.15), "flower_heart"), WALL_Y - 0.002)
+    _hop("phao_chan_tuong", [((9.0, 0.022, 0.130), (0, WALL_Y - 0.011, 0.065)), ((9.0, 0.032, 0.018), (0, WALL_Y - 0.016, 0.136))], toon("#8E5C3A"), 0.004)
 
 
-def _oval(cx, cz, rx, rz, segments=20):
-    return [(cx + rx * math.cos(i / segments * math.tau), 0, cz + rz * math.sin(i / segments * math.tau))
-            for i in range(segments)]
+def _cua_so():
+    wood, light = toon("#8E5C3A"), toon("#B07A4C")
+    x0, z0, z1, y = CUA_X, CUA_Z0, CUA_Z1, WALL_Y
+    mid, tall, t = (z0 + z1) / 2, z1 - z0, 0.075
+    _hop("khung_cua_so", [((t, 0.090, tall + 2 * t), (s * (x0 + t / 2 - 0.01), y - 0.012, mid)) for s in (-1, 1)]
+         + [((2 * x0 + 2 * t, 0.090, t), (0, y - 0.012, z1 + t / 2 - 0.01))], wood, 0.007, thickness=0.006)
+    # two casements, each with a cross bar
+    leaf, b = x0 - 0.012, 0.038
+    items = []
+    for s in (-1, 1):
+        cx = s * x0 / 2
+        items += [((b, 0.034, tall - 0.01), (cx + e * (leaf / 2 - b / 2), y + 0.020, mid)) for e in (-1, 1)]
+        items += [((leaf, 0.034, b), (cx, y + 0.020, zz)) for zz in (z0 + b / 2 + 0.004, z1 - b / 2 - 0.004)]
+        items += [((leaf - b, 0.020, 0.020), (cx, y + 0.022, z0 + tall * 0.60)), ((0.020, 0.020, tall - b), (cx, y + 0.022, mid))]
+    _hop("canh_cua_so", items, light, 0.003, thickness=0.004)
+    _khoi_tron("tay_nam_cua", [((0.008, 0.012, 0.026), (s * 0.030, y - 0.006, z0 + tall * 0.42)) for s in (-1, 1)], toon("#E8C77A"), thickness=0.003)
+    box("be_cua_so", (2 * x0 + 0.30, 0.190, 0.040), (0, y - 0.075, z0 - 0.018), toon_wood("#A8754A", "#5C3418", scale=12.0, strength=0.09), 0.008)
+    # small pots on the sill
+    for i, (px, tone, leafs) in enumerate(((-0.46, "#D98A5F", "#6FA35A"), (0.45, "#7FB0CC", "#8DBB66"))):
+        py, pz = y - 0.085, z0 + 0.002
+        disc("chau_cua_so", 0.040, 0.075, (px, py, pz + 0.038), toon(tone), axis="Z", radius_top=0.052, thickness=0.004)
+        rng, blades = random.Random(20 + i), []
+        for k in range(9):
+            a, lean, size = k / 9 * math.tau, rng.uniform(0.15, 0.75), rng.uniform(0.045, 0.075)
+            v = Vector((math.cos(a) * math.sin(lean), math.sin(a) * math.sin(lean), math.cos(lean)))
+            blades.append(((0.017, 0.007, size), Vector((px, py, pz + 0.078)) + v * size * 0.85, v.to_track_quat("Z", "Y").to_euler()))
+        _khoi_tron("la_cua_so", blades, toon(leafs), thickness=0.003, u=10, v=8)
+    # curtains: two gathered panels on a rail
+    rail = z1 + 0.150
+    disc_rail = _hop("thanh_rem", [((2 * x0 + 0.62, 0.020, 0.020), (0, y - 0.105, rail))], wood, 0.005, thickness=0.004)
+    disc_rail.visible_shadow = False
+    bm, n = bmesh.new(), 26
+    for s in (-1, 1):
+        rows = []
+        for z, inner, amp in ((rail - 0.006, 0.60, 0.018), (rail - 0.62, 0.66, 0.020), (rail - 0.78, 0.735, 0.012), (rail - 0.95, 0.70, 0.020), (z0 - 0.20, 0.665, 0.024)):
+            outer = x0 + 0.265 - (0.06 if amp == 0.012 else 0)
+            rows.append([bm.verts.new((s * (inner + (outer - inner) * i / n), y - 0.105 + amp * math.sin(i / n * math.tau * 4), z)) for i in range(n + 1)])
+        for r0, r1 in zip(rows, rows[1:]):
+            for i in range(n):
+                quad = (r0[i], r1[i], r1[i + 1], r0[i + 1])
+                bm.faces.new(quad if s > 0 else quad[::-1])
+    _xong("rem_cua", bm, toon("#C9D8B6"), True, 0.004, True, shadow=False)
+    _hop("day_buoc_rem", [((0.150, 0.050, 0.026), (s * 0.808, y - 0.105, rail - 0.78)) for s in (-1, 1)], toon("#E0A458"), 0.006, thickness=0.004, shadow=False)
 
 
-def _layers(x, y, z, layers):
-    """Flat toon shapes stacked back to front, each a hair in front of the one before."""
-    for depth, (colour, shapes) in enumerate(layers):
-        for pts in shapes:
-            polygon("art_layer", pts, toon(colour), (x, y - depth * 0.0006, z))
-
-
-def _landscape(hw, hh):
-    """Sun, cloud, two hills and a tree."""
-    return [
-        ("#F6D36B", [_oval(0.052, 0.082, 0.026, 0.026)]),
-        ("#FBF8EF", [_oval(-0.055, 0.070, 0.028, 0.015), _oval(-0.028, 0.078, 0.022, 0.020),
-                     _oval(-0.006, 0.068, 0.024, 0.013)]),
-        ("#A9C79A", [[(-hw, 0, -hh), (hw, 0, -hh), (hw, 0, 0.012), (0.045, 0, 0.034), (-0.02, 0, -0.03),
-                      (-hw, 0, -0.01)]]),
-        ("#7FA86C", [[(-hw, 0, -hh), (hw, 0, -hh), (hw, 0, -0.065), (0.02, 0, -0.045), (-0.055, 0, -0.012),
-                      (-hw, 0, -0.055)]]),
-        ("#8A5A38", [[(0.050, 0, -0.085), (0.062, 0, -0.085), (0.062, 0, -0.035), (0.050, 0, -0.035)]]),
-        ("#558A52", [_oval(0.056, -0.020, 0.028, 0.034)]),
-    ]
-
-
-def _lotus_pond(hw, hh):
-    """Sun, water, lily pads and one lotus."""
-    def petal(angle, length, width):
-        a = math.radians(angle)
-        ux, uz, base = math.sin(a), math.cos(a), -0.050
-        return [(0.012, 0, base), (0.012 + ux * length * 0.5 + uz * width, 0, base + uz * length * 0.5 - ux * width),
-                (0.012 + ux * length, 0, base + uz * length),
-                (0.012 + ux * length * 0.5 - uz * width, 0, base + uz * length * 0.5 + ux * width)]
-
-    return [
-        ("#F6E2A0", [_oval(-0.048, 0.078, 0.030, 0.030)]),
-        ("#8FC6C4", [[(-hw, 0, -hh), (hw, 0, -hh), (hw, 0, -0.022), (-hw, 0, -0.022)]]),
-        ("#6FA35A", [_oval(-0.052, -0.085, 0.040, 0.016), _oval(0.058, -0.108, 0.034, 0.014),
-                     _oval(0.018, -0.056, 0.046, 0.017)]),
-        ("#E58FA3", [petal(-58, 0.058, 0.014), petal(58, 0.058, 0.014)]),
-        ("#F2AEBE", [petal(-28, 0.070, 0.016), petal(28, 0.070, 0.016)]),
-        ("#FBD3DC", [petal(0, 0.078, 0.017)]),
-    ]
-
-
-def _picture(x, z, w, h, sky, art):
-    y = WALL_Y - 0.018
-    box("frame", (w, 0.03, h), (x, y, z), toon("#9A6740"))
-    box("mat", (w - 0.06, 0.008, h - 0.06), (x, y - 0.017, z), toon("#FBF3E2"), bevel=0, outline=False)
-    iw, ih = w - 0.12, h - 0.12
-    box("art_sky", (iw, 0.006, ih), (x, y - 0.022, z), toon(sky), bevel=0, outline=False)
-    _layers(x, y - 0.0265, z, art(iw / 2, ih / 2))
-
-
-def _clock(x, z):
-    y = WALL_Y - 0.022
+def _dong_ho(x, z):
+    y, ink = WALL_Y - 0.022, toon("#2A272E")
     disc("clock_rim", 0.125, 0.038, (x, y, z), toon("#8A5A38"))
     disc("clock_face", 0.102, 0.008, (x, y - 0.022, z), toon("#FFF8E8"), outline=False)
-    ink = toon("#2A272E")
-    for i in range(12):
-        a = i / 12 * math.tau
-        disc("tick", 0.006, 0.004, (x + 0.082 * math.sin(a), y - 0.028, z + 0.082 * math.cos(a)), ink,
-             segments=10, outline=False)
-    for length, width, ang in ((0.055, 0.012, -60), (0.078, 0.008, 60)):
-        a = math.radians(ang)
-        hand = box("hand", (width, 0.004, length), (x + math.sin(a) * length / 2, y - 0.032,
-                                                   z + math.cos(a) * length / 2), ink, bevel=0, outline=False)
-        hand.rotation_euler = (0, a, 0)
-    disc("pin", 0.01, 0.006, (x, y - 0.036, z), ink, segments=16, outline=False)
+    ticks = [_oval(x + 0.082 * math.sin(a), z + 0.082 * math.cos(a), 0.006, 0.006, 10) for a in (i / 12 * math.tau for i in range(12))]
+    _mat_phang("clock_ticks", [*ticks, _oval(x, z, 0.010, 0.010, 14)], ink, y - 0.029)
+    _hop("clock_hands", [((width, 0.003, length), (x + math.sin(a) * length / 2, y - 0.031, z + math.cos(a) * length / 2), (0, a, 0))
+                         for length, width, a in ((0.055, 0.012, math.radians(-60)), (0.078, 0.008, math.radians(60)))], ink, 0, outline=False)
 
 
-def _cabinet():
-    wood, dark = toon(WOOD), toon("#6B4229")
-    front = -CAB_D / 2
-    box("cab_top", (CAB_W + 0.06, CAB_D + 0.04, 0.045), (CAB_X, 0, TOP_Z - 0.0225), toon_wood("#8E5C3A", "#3E1E0E", scale=14.0, strength=0.10),
-        bevel=0.01)
-    box("cab_body", (CAB_W, CAB_D, 0.62), (CAB_X, 0, 0.395), wood, bevel=0.01)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            box("cab_leg", (0.07, 0.07, 0.09),
-                (CAB_X + sx * (CAB_W / 2 - 0.08), sy * (CAB_D / 2 - 0.07), 0.045), dark)
-    for i in range(3):
-        z = 0.19 + i * 0.205
-        box("drawer", (CAB_W - 0.1, 0.022, 0.18), (CAB_X, front - 0.011, z), wood, bevel=0.008)
-        for sx in (-0.40, 0.40):
-            ellipsoid("knob", (0.03, 0.024, 0.03), (CAB_X + sx, front - 0.038, z), toon(KNOB))
-
-
-def _floor():
+def _san():
     rng = random.Random(3)
-    tones = [FLOOR, _mix(FLOOR, "#8E4E2A", 0.22), _mix(FLOOR, "#E49A5E", 0.3)]
-    box("floor_base", (9.0, 6.0, 0.05), (0, -2.5, -0.045), toon("#7A4526"), bevel=0, outline=False)
+    tones = {FLOOR: [], _mix(FLOOR, "#8E4E2A", 0.22): [], _mix(FLOOR, "#E49A5E", 0.3): []}
     width, length = 0.17, 1.2
-    for i in range(-22, 23):
-        y = 0.4 - rng.random()
+    for i in range(-26, 27):
+        y = WALL_Y + rng.random() * 0.9
         while y > -5.2:
-            box("plank", (width - 0.006, length - 0.006, 0.04), (i * width, y - length / 2, -0.02),
-                toon(rng.choice(tones)), bevel=0, outline=False)
+            y1, y0 = min(y, WALL_Y), y - length
+            if y1 - y0 > 0.02:
+                tones[rng.choice(list(tones))].append(((width - 0.006, y1 - y0 - 0.006, 0.04), (i * width, (y0 + y1) / 2, -0.02)))
             y -= length
+    box("floor_base", (9.4, 6.9, 0.05), (0, WALL_Y - 3.45, -0.045), toon("#7A4526"), bevel=0, outline=False)
+    for i, (tone, planks) in enumerate(tones.items()):
+        _hop(f"san_go_{i}", planks, toon(tone), 0, outline=False)
 
 
-def plant(x, y, z=TOP_Z):
-    disc("pot", 0.06, 0.11, (x, y, z + 0.055), toon("#D98A5F"), axis="Z", radius_top=0.08)
-    disc("pot_lip", 0.088, 0.028, (x, y, z + 0.118), toon("#E59A6E"), axis="Z")
-    disc("soil", 0.072, 0.008, (x, y, z + 0.134), toon("#4A3226"), axis="Z", outline=False)
-    greens = [toon("#6FA35A"), toon("#8DBB66"), toon("#558A52")]
-    rng = random.Random(11)
-    for i in range(11):
-        a = i / 11 * math.tau + rng.uniform(-0.2, 0.2)
-        lean = rng.uniform(0.3, 0.95)
-        length = rng.uniform(0.07, 0.11)
-        d = Vector((math.cos(a) * math.sin(lean), math.sin(a) * math.sin(lean), math.cos(lean)))
-        leaf = ellipsoid("leaf", (0.028, 0.009, length), Vector((x, y, z + 0.14)) + d * length * 0.9,
-                         greens[i % 3], thickness=0.004)
-        leaf.rotation_mode = "QUATERNION"
-        leaf.rotation_quaternion = d.to_track_quat("Z", "Y")
+# ------------------------------------------------------------------------------------- layer 4: garden
+def _san_vuon():
+    sky = _mat_phang("bau_troi_ngoai", [[(-5, 0, -1), (5, 0, -1), (5, 0, 5), (-5, 0, 5)]], flat("#A6D6DA", "bau_troi_ngoai"), 3.60)
+    sky.visible_shadow = False
+    stars = random.Random(9)
+    _mat_phang("sao_dem", [_oval(stars.uniform(-1.7, 1.7), stars.uniform(1.55, 2.5), r, r, 8) for r in (stars.uniform(0.009, 0.019) for _ in range(60))],
+               _mo("sao_dem", "#FFF6CF", 0.0), 3.57)
+    _mat_phang("quang_trang", [_oval(0.36, 2.05, 0.19, 0.19, 40)], _mo("quang_trang", "#F6E6A6", 0.0), 3.565)
+    _mat_phang("mat_trang", [_oval(0.36, 2.05, 0.115, 0.115, 40)], _mo("mat_trang", "#FBEFB9", 0.0), 3.56)
+    clouds = []
+    for cx, cz, s in ((-0.12, 2.17, 0.62), (0.80, 1.98, 0.62), (-1.9, 2.05, 0.9), (1.95, 2.4, 1.1), (-3.0, 2.3, 1.0), (3.1, 2.0, 0.9)):
+        clouds += [_oval(cx + dx * s, cz + dz * s, rx * s, rz * s) for dx, dz, rx, rz in ((-0.17, 0, 0.14, 0.075), (0.0, 0.045, 0.15, 0.11), (0.17, 0.005, 0.15, 0.08))]
+    _mat_phang("may_troi", clouds, _mo("may_troi", "#FFFFFF", 1.0), 3.50)
+
+    # layered trees (far = paler), hedge, picket fence, lawn
+    _khoi_tron("tan_cay_xa", [((0.62, 0.25, 0.46), (-1.05, 3.20, 1.42)), ((0.50, 0.25, 0.36), (-0.10, 3.25, 1.22)), ((0.66, 0.25, 0.50), (1.02, 3.22, 1.38)),
+                              ((0.70, 0.25, 0.55), (-2.4, 3.2, 1.5)), ((0.70, 0.25, 0.50), (2.4, 3.2, 1.45))], toon("#A9CB8C"), thickness=0.008, shadow=False, u=24, v=14)
+    _hop("than_cay_gan", [((0.075, 0.075, 1.1), (x, 2.72, 0.95)) for x in (-0.66, 1.62, -2.3)], toon("#8A5A38"), 0.01, thickness=0.007, shadow=False)
+    _khoi_tron("tan_cay_gan", [((0.33, 0.22, 0.30), (-0.66, 2.70, 1.72)), ((0.23, 0.20, 0.21), (-0.90, 2.66, 1.56)), ((0.22, 0.20, 0.21), (-0.42, 2.64, 1.58)),
+                               ((0.38, 0.22, 0.34), (1.62, 2.70, 1.70)), ((0.40, 0.22, 0.36), (-2.3, 2.70, 1.72))], toon("#6FA35A"), thickness=0.008, shadow=False, u=24, v=14)
+    _khoi_tron("bui_cay", [((0.27, 0.18, 0.21), (x, 2.42, 1.02 + 0.03 * math.sin(x * 9))) for x in (-2.7, -2.1, -1.5, -0.98, 0.42, 0.86, 1.32, 1.9, 2.5)], toon("#558A52"),
+               thickness=0.007, shadow=False, u=20, v=12)
+    pickets = [((0.085, 0.022, 0.46), (i * 0.125, 2.12, 0.98)) for i in range(-26, 27)]
+    _hop("hang_rao", pickets + [((6.7, 0.020, 0.045), (0, 2.14, z)) for z in (0.88, 1.10)], toon("#F1E4C8"), 0.008, thickness=0.006, shadow=False)
+    _hop("bai_co", [((10, 2.2, 0.10), (0, 2.55, 0.76))], toon("#9CC56F"), 0, outline=False, shadow=False)
+
+
+# ------------------------------------------------------------------------------------- light
+# sun colour, sun energy, world colour, world strength, room tint, sky, cloud colour, clouds, moon + stars, aquarium halo
+MOODS = {
+    "day": (SUN_COLOR, SUN_STRENGTH, WORLD_COLOR, WORLD_STRENGTH, (1.0, 1.0, 1.0), "#A6D6DA", "#FFFFFF", 1.0, 0.0, 0.0),
+    "dusk": ("#FFD2A0", 2.25, "#E0C0A6", 0.56, (1.0, 0.80, 0.64), "#E89B72", "#FBD3B4", 0.9, 0.0, 0.10),
+    "night": ("#A9BCE8", 1.9, "#8C97C0", 0.60, (0.26, 0.31, 0.56), "#1F2A44", "#39476B", 0.55, 1.0, 0.42),
+}
+
+
+def _nut(mat_name, kind):
+    return next(n for n in bpy.data.materials[mat_name].node_tree.nodes if n.bl_idname == kind)
+
+
+def animate_lighting(sun, bg, f0, f1, mood="day"):
+    """Blend room, sky and garden from whatever they are at f0 to `mood` at f1."""
+    sun_col, sun_e, sky_col, sky_e, tint, sky, cloud, clouds, stars, halo = MOODS[mood]
+    goals = [(sun.data, "color", lin(sun_col)[:3]), (sun.data, "energy", sun_e),
+             (bg.inputs["Color"], "default_value", lin(sky_col)), (bg.inputs["Strength"], "default_value", sky_e),
+             (sac_phong(), "default_value", (*tint, 1.0)),
+             (_nut("bau_troi_ngoai", "ShaderNodeEmission").inputs["Color"], "default_value", lin(sky)),
+             (_nut("may_troi", "ShaderNodeEmission").inputs["Color"], "default_value", lin(cloud)),
+             (_nut("may_troi", "ShaderNodeValue").outputs[0], "default_value", clouds),
+             (_nut("sao_dem", "ShaderNodeValue").outputs[0], "default_value", stars),
+             (_nut("mat_trang", "ShaderNodeValue").outputs[0], "default_value", stars),
+             (_nut("quang_trang", "ShaderNodeValue").outputs[0], "default_value", stars * 0.22),
+             (_nut("quang_be_ca", "ShaderNodeValue").outputs[0], "default_value", halo)]
+    for owner, path, value in goals:
+        owner.keyframe_insert(path, frame=f0)
+        setattr(owner, path, value)
+        owner.keyframe_insert(path, frame=f1)
 
 
 def _lights(scene):
     data = bpy.data.lights.new("sun", "SUN")
-    data.energy = SUN_STRENGTH
-    data.color = lin(SUN_COLOR)[:3]
-    data.angle = math.radians(4)
-    data.use_shadow = True
+    data.energy, data.color, data.angle, data.use_shadow = SUN_STRENGTH, lin(SUN_COLOR)[:3], math.radians(4), True
     sun = bpy.data.objects.new("sun", data)
     scene.collection.objects.link(sun)
-    # 45 degrees elevation, from the front-left
-    sun.rotation_mode = "QUATERNION"
+    sun.rotation_mode = "QUATERNION"        # 45 degrees up, from the front left
     sun.rotation_quaternion = Vector((-0.45, -0.55, 0.707)).to_track_quat("Z", "Y")
-
     world = bpy.data.worlds.new("room_world")
     scene.world = world
     world.use_nodes = True
@@ -216,33 +507,12 @@ def build_room(scene):
     """Build the whole set. Returns (sun_object, world_background_node)."""
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
-    _wall()
-    _floor()
-    _cabinet()
-    for x, sky, art in ((-0.23, "#BFD9E6", _landscape), (0.23, "#F3CFAE", _lotus_pond)):
-        _picture(x, 1.50, 0.34, 0.40, sky, art)   # same size, same height, centred behind the tank
-    _clock(0.0, 1.88)
-    plant(0.76, 0.14)
+    _san_vuon()
+    _tuong()
+    _cua_so()
+    _dong_ho(-0.99, 2.16)
+    _san()
+    _ke_be_xep_chong()
+    _be_ca((scene.frame_start, scene.frame_end))
+    _ke_chinh()
     return _lights(scene)
-
-
-# sun colour, sun energy, world colour, world strength
-MOODS = {
-    "day": (SUN_COLOR, SUN_STRENGTH, WORLD_COLOR, WORLD_STRENGTH),
-    "dusk": ("#FFD2A0", 2.25, "#E0C0A6", 0.56),
-    "night": ("#A9BCE8", 1.5, "#5A648C", 0.55),
-}
-
-
-def animate_lighting(sun, bg, f0, f1, mood="day"):
-    """Blend from whatever the lights are at f0 to `mood` at f1."""
-    sun_col, sun_energy, sky, strength = MOODS[mood]
-    for frame, values in ((f0, None), (f1, (lin(sun_col)[:3], sun_energy, lin(sky), strength))):
-        if values:
-            sun.data.color, sun.data.energy = values[0], values[1]
-            bg.inputs["Color"].default_value = values[2]
-            bg.inputs["Strength"].default_value = values[3]
-        sun.data.keyframe_insert("color", frame=frame)
-        sun.data.keyframe_insert("energy", frame=frame)
-        bg.inputs["Color"].keyframe_insert("default_value", frame=frame)
-        bg.inputs["Strength"].keyframe_insert("default_value", frame=frame)

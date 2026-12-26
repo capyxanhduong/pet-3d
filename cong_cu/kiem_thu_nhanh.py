@@ -62,6 +62,40 @@ scene.frame_set(60)
 assert (cam.cam.location - before).length > 0.5, "cut_to did not cut"
 print("SMOKE core: OK")
 
+# ---- the V2 room: complete, light on the depsgraph, default tank size, three moods
+scene = init_scene(120)
+sun, bg = build_room(scene)
+for name in ("mat_ban", "ke_duoi", "khung_ke", "be_oc_sen", "be_tac_ke", "tac_ke", "be_ca", "ca_0", "khung_cua_so", "hang_rao",
+             "bau_troi_ngoai", "mat_trang", "sao_dem", "rem_cua"):
+    assert name in scene.objects, f"room is missing {name}"
+for o in scene.objects:
+    if o.type == "MESH":
+        assert len(o.data.materials) and all(o.data.materials), f"{o.name}: no material"
+        assert ("Outline" in o.modifiers) != bool(o.get("skip_outline")), f"{o.name}: outline state unclear"
+assert len(scene.objects) < 170, f"room has {len(scene.objects)} objects"
+top = scene.objects["mat_ban"]
+size = [max(v.co[i] for v in top.data.vertices) - min(v.co[i] for v in top.data.vertices) for i in range(3)]
+assert abs(top.location.z + size[2] / 2 - TOP_Z) < 1e-4 and abs(size[0] - 1.60) < 1e-3 and abs(size[1] - 0.70) < 1e-3, size
+_, b = build_terrarium((0, 0), TOP_Z)
+assert b.outer_size == (1.20, 0.52, 0.48), b.outer_size
+assert b.outer_size[0] < size[0] and b.outer_size[1] < size[1]
+_, small = build_terrarium((0, 0), TOP_Z, size=(0.90, 0.45, 0.42))
+assert small.outer_size == (0.90, 0.45, 0.42) and abs(small.rim_top_z - TOP_Z - 0.42) < 1e-6
+sky = next(n for n in bpy.data.materials["bau_troi_ngoai"].node_tree.nodes if n.bl_idname == "ShaderNodeEmission").inputs["Color"]
+seen = []
+for i, mood in enumerate(("dusk", "night", "day")):
+    animate_lighting(sun, bg, 10 + 30 * i, 30 + 30 * i, mood)
+for frame in (5, 30, 60, 90):
+    scene.frame_set(frame)
+    seen.append(tuple(round(v, 3) for v in sky.default_value[:3]))
+assert len(set(seen)) == 3 and seen[0] == seen[3], seen
+fish = scene.objects["ca_0"]
+scene.frame_set(1)
+start = fish.location.copy()
+scene.frame_set(60)
+assert (fish.location - start).length > 0.05, "fish do not swim"
+print(f"SMOKE phong V2: OK ({len(scene.objects)} objects with two tanks, day / dusk / night)")
+
 # ---- contact shadow under the tank
 scene = init_scene(60)
 tank, b = build_terrarium((0, 0), TOP_Z)
@@ -149,13 +183,13 @@ def turtle(x, z):
 
 
 def small_scene(pip):
+    global rig, bounds
     scene = init_scene(40, pip=pip)
     build_room(scene)
     if not pip:
-        build_terrarium((0, 0), TOP_Z)
-    global rig
+        bounds = build_terrarium((0, 0), TOP_Z)[1]
     rig = CameraRig(scene)
-    rig.set(1, (0, 0, 0.90), 0, 16, 3.0 if not pip else 1.4)
+    rig.set(1, *(((0, 0, 0.90), 0, 16, 1.4) if pip else goc_toan_canh(bounds)))
     scene["establishing_frames"] = [1, 40]
     return scene
 
@@ -171,7 +205,7 @@ for f, size in ((1, 0.0), (14, 0.0), (15, 1.0), (40, 1.0)):
     assert abs(prop.scale.x - size) < 1e-5, f"appear scale at f{f}: {prop.scale.x}"
 expect("appear_frame+head_obj", True)
 prop.animation_data_clear()     # park it inside the glass wall: must be caught from frame 15 on
-prop.scale, prop.location = (1, 1, 1), (0.44, 0, TOP_Z + 0.027)
+prop.scale, prop.location = (1, 1, 1), (bounds.inner_x[1] + bounds.wall_t / 2, 0, TOP_Z + 0.027)
 expect("box through the glass", False, "rock: ")
 prop.location.x = 0.25
 root["head_obj"] = "no_such_object"
@@ -187,7 +221,7 @@ expect("same scene, not a pip", False, "nothing tagged 'tank'")
 scene = small_scene(False)
 del scene["establishing_frames"]
 turtle(-0.15, TOP_Z)
-wide = ((0, 0, 0.90), 0, 16, 3.0)
+wide = goc_toan_canh(bounds)
 rig.cut_to(10, *goc_nhin_thu((-0.04, 0.0, TOP_Z + 0.09), (-0.04, 0.35, TOP_Z + 0.09), 10, 20))
 rig.cut_to(21, *wide)
 expect("pov_frames", True)

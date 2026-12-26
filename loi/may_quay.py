@@ -108,7 +108,8 @@ def goc_can_mat_cat(bounds, x=0.0, z_le=0.0):
     x: offset from the tank centre along the glass; z_le: extra height of the aim point.
     """
     target = Vector((bounds.center[0] + x, bounds.inner_y[0] + 0.10, bounds.floor_z + 0.07 + z_le))
-    return (target, 0, 7, bounds.outer_size[0] * 1.4)
+    distance = bounds.outer_size[0] * 1.4
+    return (target, 0, math.degrees(math.asin(0.1535 / distance)), distance)     # lens 15 cm above the aim
 
 
 def goc_tu_tren(bounds, x=0.0):

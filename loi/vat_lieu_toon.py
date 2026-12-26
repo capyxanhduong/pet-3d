@@ -27,8 +27,26 @@ def new_material(name):
     return mat
 
 
-def toon_from_color(mat, color_socket):
-    """Finish a node tree: toon-light the color coming from `color_socket`."""
+def sac_phong():
+    """Colour socket shared by all toon materials: the tint of the whole room (white = unchanged).
+
+    The light ramp has a fixed darkest step, so night is made here instead of with the lamps.
+    """
+    group = bpy.data.node_groups.get("sac_phong")
+    if group is None:
+        group = bpy.data.node_groups.new("sac_phong", "ShaderNodeTree")
+        group.interface.new_socket("Color", in_out="OUTPUT", socket_type="NodeSocketColor")
+        rgb = group.nodes.new("ShaderNodeRGB")
+        rgb.outputs[0].default_value = (1, 1, 1, 1)
+        group.links.new(rgb.outputs[0], group.nodes.new("NodeGroupOutput").inputs[0])
+    return next(n for n in group.nodes if n.bl_idname == "ShaderNodeRGB").outputs[0]
+
+
+def toon_from_color(mat, color_socket, theo_phong=True):
+    """Finish a node tree: toon-light the color coming from `color_socket`.
+
+    theo_phong=False keeps the material at full colour when the room goes dark (things under a lamp).
+    """
     nt = mat.node_tree
     n, ln = nt.nodes, nt.links
     diff = n.new("ShaderNodeBsdfDiffuse")
@@ -56,19 +74,29 @@ def toon_from_color(mat, color_socket):
     ln.new(scale.outputs[0], ramp.inputs[0])
     ln.new(ramp.outputs[0], mul.inputs[0])
     ln.new(color_socket, mul.inputs[1])
-    ln.new(mul.outputs[0], emit.inputs["Color"])
+    result = mul.outputs[0]
+    if theo_phong:
+        sac_phong()
+        room = n.new("ShaderNodeGroup")
+        room.node_tree = bpy.data.node_groups["sac_phong"]
+        tint = n.new("ShaderNodeVectorMath")
+        tint.operation = "MULTIPLY"
+        ln.new(result, tint.inputs[0])
+        ln.new(room.outputs[0], tint.inputs[1])
+        result = tint.outputs[0]
+    ln.new(result, emit.inputs["Color"])
     ln.new(emit.outputs[0], out.inputs["Surface"])
     return mat
 
 
-def toon(hex_color, name=None):
-    name = name or f"toon_{hex_color}"
+def toon(hex_color, name=None, theo_phong=True):
+    name = name or f"toon_{hex_color}" + ("" if theo_phong else "_sang")
     if name in bpy.data.materials:
         return bpy.data.materials[name]
     mat = new_material(name)
     rgb = mat.node_tree.nodes.new("ShaderNodeRGB")
     rgb.outputs[0].default_value = lin(hex_color)
-    return toon_from_color(mat, rgb.outputs[0])
+    return toon_from_color(mat, rgb.outputs[0], theo_phong)
 
 
 def flat(hex_color, name=None):
@@ -170,6 +198,12 @@ def toon_water(hex_color="#4FA3B5", alpha=0.55, name="toon_water"):
     tr = n.new("ShaderNodeBsdfTransparent")
     emit = n.new("ShaderNodeEmission")
     emit.inputs["Color"].default_value = lin(hex_color)
+    # dims with the room; through Strength, so scenes may still animate the Color input
+    sac_phong()
+    room, grey = n.new("ShaderNodeGroup"), n.new("ShaderNodeRGBToBW")
+    room.node_tree = bpy.data.node_groups["sac_phong"]
+    ln.new(room.outputs[0], grey.inputs[0])
+    ln.new(grey.outputs[0], emit.inputs["Strength"])
     mix = n.new("ShaderNodeMixShader")
     mix.inputs[0].default_value = alpha
     out = n.new("ShaderNodeOutputMaterial")

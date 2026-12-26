@@ -90,6 +90,12 @@ Mỗi phần tử `beats` có `text`, khung đầu/cuối và 3 trường **bắ
 - Dùng `hide_viewport` / `hide_render` làm vật thể hiện ra hay biến mất giữa cảnh (teleport).
 - Hard-code tọa độ quanh bể mà không lấy từ `TankBounds`.
 
+## Bối cảnh chung: Phòng Nuôi Thú V2
+- `loi/boi_canh_phong.py` là phòng của **mọi tập mới**: kệ 2 tầng (mặt `1.60 × 0.70 m`, `TOP_Z = 0.75`), kệ bể xếp chồng bên trái, bể cá bên phải, cửa sổ nhìn ra vườn, tường sau ở `y = 1.35`.
+- Bể mặc định **`1.20 × 0.52 × 0.48 m`**. Trên mặt kệ chỉ còn `0.20 m` mỗi bên bể: thú ra ngoài phải ở trong `|x| < 0.80`, `|y| < 0.35` (`kiem_tra.py` không bắt lỗi bò quá mép kệ).
+- `loi/boi_canh_phong_cu.py` là phòng cũ, **đóng băng** cho Test #1, Test #2 và Tập 1 (kèm `size=(0.90, 0.45, 0.42)`). Không dùng cho cảnh mới.
+- `animate_lighting(..., "day" | "dusk" | "night")` đổi cả phòng, bầu trời, trăng sao và quầng sáng bể cá. Vật phải sáng nguyên màu trong đêm thì dùng `toon(mau, theo_phong=False)`.
+
 ## Viết cảnh mới
 ```python
 scene = init_scene(frames, 30)                       # loi.canh_co_ban
