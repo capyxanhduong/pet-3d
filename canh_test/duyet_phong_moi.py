@@ -1,4 +1,4 @@
-"""Four review stills of the V2 room -> xuat/duyet_phong_v2.jpg (no video).
+"""Five review stills of the V2 room -> xuat/duyet_phong_v2.jpg (no video).
 
 blender -b --factory-startup --python-exit-code 1 --python canh_test/duyet_phong_moi.py
 python cong_cu/anh_xem_nhanh.py bo_nho_dem/duyet_phong xuat/duyet_phong_v2.jpg
@@ -34,12 +34,13 @@ def main():
     sun, bg = build_room(scene)
     _, b = build_terrarium((0, 0), TOP_Z, water_level=0.16, substrate_depth=0.03)
     ellipsoid("da_mau", (0.085, 0.070, 0.062), (0.22, 0.02, b.floor_z + 0.052), toon("#9AA3A8"), thickness=0.006)
+    animate_lighting(sun, bg, 70, 78, "dusk")
     animate_lighting(sun, bg, 90, 100, "night")
 
     rig = CameraRig(scene)
     # the right-hand camera looks across to the left side of the room, and the other way round
-    shots = ((1, goc_toan_canh(b)), (30, nhin_ra_ben(goc_cheo(b, "phai"), -1.25, 1.22)),
-             (60, nhin_ra_ben(goc_cheo(b, "trai"), 1.25, 1.22)), (110, goc_toan_canh(b)))
+    shots = ((1, goc_toan_canh(b)), (30, nhin_ra_ben(goc_cheo(b, "phai"), -1.55, 1.15)),
+             (60, nhin_ra_ben(goc_cheo(b, "trai"), 1.55, 1.15)), (80, goc_toan_canh(b)), (110, goc_toan_canh(b)))
     for frame, pose in shots:
         (rig.set if frame == 1 else rig.cut_to)(frame, *pose)
     print("PHONG:", len(scene.objects), "objects,", sum(len(o.data.polygons) for o in scene.objects if o.type == "MESH"), "faces")
@@ -53,7 +54,7 @@ def main():
         scene.frame_set(frame)
         r.filepath = str(OUT / f"f{frame:05d}.png")
         bpy.ops.render.render(write_still=True)
-    print("DUYET PHONG: 4 stills in", OUT)
+    print("DUYET PHONG: 5 stills in", OUT)
 
 
 if __name__ == "__main__":

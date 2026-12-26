@@ -1,7 +1,7 @@
 """Inverted-hull ink outline."""
 import bpy
 
-from .vat_lieu_toon import lin, new_material
+from .vat_lieu_toon import _nhom_suong_xa, lin, new_material, sac_phong
 
 INK = "#290700"
 MIN_T, MAX_T = 0.004, 0.008
@@ -14,7 +14,18 @@ def ink_material():
     mat = new_material("ink_outline")
     n = mat.node_tree.nodes
     emit = n.new("ShaderNodeEmission")
-    emit.inputs["Color"].default_value = lin(INK)
+    ink = n.new("ShaderNodeRGB")
+    ink.outputs[0].default_value = lin(INK)
+    far = n.new("ShaderNodeGroup")          # lines fade with depth together with the colours
+    far.node_tree = _nhom_suong_xa()
+    mat.node_tree.links.new(ink.outputs[0], far.inputs[0])
+    sac_phong()                             # and darken with the room, or far lines would glow at night
+    room, tint = n.new("ShaderNodeGroup"), n.new("ShaderNodeVectorMath")
+    room.node_tree = bpy.data.node_groups["sac_phong"]
+    tint.operation = "MULTIPLY"
+    mat.node_tree.links.new(far.outputs[0], tint.inputs[0])
+    mat.node_tree.links.new(room.outputs[0], tint.inputs[1])
+    mat.node_tree.links.new(tint.outputs[0], emit.inputs["Color"])
     out = n.new("ShaderNodeOutputMaterial")
     mat.node_tree.links.new(emit.outputs[0], out.inputs["Surface"])
     mat.use_backface_culling = True

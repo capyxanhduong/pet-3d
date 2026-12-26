@@ -66,7 +66,7 @@ print("SMOKE core: OK")
 scene = init_scene(120)
 sun, bg = build_room(scene)
 for name in ("mat_ban", "ke_duoi", "khung_ke", "be_oc_sen", "be_tac_ke", "tac_ke", "be_ca", "ca_0", "khung_cua_so", "hang_rao",
-             "bau_troi_ngoai", "mat_trang", "sao_dem", "rem_cua"):
+             "bau_troi_ngoai", "mat_trang", "sao_dem", "rem_cua", "la_lon", "tham"):
     assert name in scene.objects, f"room is missing {name}"
 for o in scene.objects:
     if o.type == "MESH":

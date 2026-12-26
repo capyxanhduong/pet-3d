@@ -1,10 +1,12 @@
 """Phong Nuoi Thu Duong Zoo (V2): the room shared by every episode.
 
-Four depth layers, front to back:
-  1. two-tier keeper's bench with the gear on its open shelf (top surface at TOP_Z)
-  2. rack of stacked tanks on the left, planted aquarium with swimming fish on the right
-  3. back wall at WALL_Y with a double window, sill, curtains and a clock
+Calm layout: the main tank carries the picture, everything else steps back.
+  1. two-tier keeper's bench on a rug (top surface at TOP_Z)
+  2. one big plant, back left; tank rack and live aquarium wait on the left and right, outside the
+     front view, for shots that turn to them
+  3. plain striped wall at WALL_Y, window right of centre (CUA_TAM), clock on the free wall
   4. the garden outside; animate_lighting() turns its sky together with the room
+Colours and ink lines fade with depth (dat_suong_xa), which keeps the background quiet.
 Everything of one colour is merged into one mesh where possible, to keep the depsgraph small.
 """
 import math
@@ -16,7 +18,7 @@ from mathutils import Euler, Matrix, Vector
 
 from .canh_co_ban import key
 from .hinh_khoi import box, disc, ellipsoid
-from .vat_lieu_toon import flat, glass, lin, new_material, sac_phong, toon, toon_wood
+from .vat_lieu_toon import dat_suong_xa, flat, glass, lin, new_material, sac_phong, toon, toon_wood
 from .vien_muc import add_outline, skip_outline
 
 WALL, WOOD, FLOOR = "#E8D8B8", "#7D5032", "#C37542"
@@ -28,8 +30,11 @@ TOP_Z = 0.75                                    # bench top: animals and tanks s
 BAN_RONG, BAN_SAU = 1.60, 0.70                  # bench top size
 WALL_Y = 2.10                                   # 1.75 m of air behind the bench
 CUA_X, CUA_Z0, CUA_Z1 = 0.675, 1.05, 2.20       # window opening: half width, sill, head
-KE_X, KE_Y = -1.30, 1.15                        # rack, left
-CA_X, CA_Y = 1.30, 1.15                         # aquarium, right
+CUA_TAM = 0.66                                  # window centre
+KE_X, KE_Y = -1.30, 1.15                        # where the rack is modelled; build_room() carries it to KE_CHO
+CA_X, CA_Y = 1.30, 1.15                         # same for the aquarium
+KE_CHO, CA_CHO = (-2.15, 0.70), (2.10, 0.95)
+SUONG_XA = 0.34
 
 
 # ------------------------------------------------------------------------------------- merged meshes
@@ -130,6 +135,13 @@ def _mo(name, hex_color, alpha, tron=None):
 
 
 # ------------------------------------------------------------------------------------- layer 1: bench
+def _tham(x, y, rx, ry, mau="#D9A183", vien="#F0D9BF"):
+    """Oval rug: anchors the bench and opens the floor."""
+    for name, k, tone, z in (("vien_tham", 1.0, vien, 0.004), ("tham", 0.90, mau, 0.008)):
+        rug = disc(name, 1.0, 0.006, (x, y, z), toon(tone), axis="Z", segments=72, outline=False)
+        rug.scale = (rx * k, ry * k, 1)
+
+
 def _ke_chinh():
     steel = toon(STEEL)
     box("mat_ban", (BAN_RONG, BAN_SAU, 0.048), (0, 0, TOP_Z - 0.024), toon_wood("#8E5C3A", "#3E1E0E", scale=14.0, strength=0.10),
@@ -154,23 +166,6 @@ def _ke_chinh():
         disc("hu_thuc_an", 0.066, 0.135, (x, -0.08, z + 0.068), toon(body), axis="Z", thickness=0.0045)
         disc("nap_hu", 0.071, 0.036, (x, -0.08, z + 0.152), toon(lid), axis="Z", thickness=0.0045)
         box("nhan_hu", (0.074, 0.006, 0.054), (x, -0.146, z + 0.066), toon("#FFFDF7"), 0.002, thickness=0.003)
-    # dechlorinator bottle
-    disc("chai_khu_clo", 0.040, 0.130, (0.135, -0.07, z + 0.065), toon("#7CC4DB"), axis="Z", thickness=0.0045)
-    disc("co_chai", 0.040, 0.030, (0.135, -0.07, z + 0.145), toon("#7CC4DB"), axis="Z", radius_top=0.018, thickness=0.004)
-    disc("nap_chai", 0.019, 0.030, (0.135, -0.07, z + 0.174), toon("#FFFDF7"), axis="Z", thickness=0.004)
-    # hand net leaning on the back rail, and a folded towel
-    lean = (0, math.radians(24), 0)
-    _hop("can_vot", [((0.014, 0.014, 0.250), (0.420, 0.02, z + 0.118), lean)], toon("#3F8F6B"), 0.003, thickness=0.004)
-    bpy.ops.mesh.primitive_torus_add(major_segments=28, minor_segments=8, major_radius=0.070, minor_radius=0.007,
-                                     location=(0.496, 0.02, z + 0.292), rotation=(math.pi / 2, 0, 0))
-    hoop = bpy.context.object
-    hoop.name = "vanh_vot"
-    hoop.data.materials.append(toon("#3F8F6B"))
-    add_outline(hoop, 0.004)
-    net = _mat_phang("luoi_vot", [_oval(0, 0, 0.068, 0.068)], _mo("luoi_vot", "#DFF3EA", 0.55), 0.02)
-    net.location = (0.496, 0.022, z + 0.292)
-    _hop("khan_lau", [((0.150, 0.150, 0.022), (0.600, -0.10, z + 0.012)), ((0.142, 0.142, 0.022), (0.600, -0.10, z + 0.035))],
-         toon("#E9A78F"), 0.008, thickness=0.004)
 
 
 # ------------------------------------------------------------------------------------- layer 2: both sides
@@ -239,6 +234,25 @@ def _ke_be_xep_chong():
                toon("#E7C04F"), thickness=0.0035)
     ex, _, ez = up(0.112, 0.056)
     _khoi_tron("mat_tac_ke", [((0.006, 0.005, 0.007), (ex, y0 - 0.02 + s * 0.021, ez)) for s in (-1, 1)], flat("#17131A"), outline=False)
+
+
+def _cay_lon(x, y, cao=1.05):
+    """Tall floor plant: stems from one pot, broad drooping leaves."""
+    disc("chau_lon", 0.13, 0.26, (x, y, 0.13), toon("#D98A5F"), axis="Z", radius_top=0.17, thickness=0.006)
+    disc("vanh_chau_lon", 0.178, 0.045, (x, y, 0.255), toon("#E59A6E"), axis="Z", thickness=0.006)
+    disc("dat_chau_lon", 0.155, 0.01, (x, y, 0.276), toon("#4A3226"), axis="Z", outline=False)
+    rng, root = random.Random(8), Vector((x, y, 0.27))
+    for tone, count, turn in (("#558A52", 8, 0.0), ("#7DB262", 7, 0.4)):
+        leaves, stems = [], []
+        for i in range(count):
+            a, lean = i / count * math.tau + turn, rng.uniform(0.18, 0.72)
+            size = cao * rng.uniform(0.38, 0.88)
+            out = Vector((math.cos(a) * math.sin(lean), math.sin(a) * math.sin(lean), math.cos(lean)))
+            droop = Vector((math.cos(a), math.sin(a), 0.55)).normalized()
+            leaves.append(((0.125, 0.014, 0.23), root + out * size + droop * 0.10, droop.to_track_quat("Z", "Y").to_euler()))
+            stems.append(((0.011, 0.011, size / 2), root + out * size / 2, out.to_track_quat("Z", "Y").to_euler()))
+        _khoi_tron("la_lon", leaves, toon(tone), thickness=0.006)
+        _khoi_tron("cuong_la", stems, toon("#6B9A55"), thickness=0.004)
 
 
 def _ca(name, colour, belly):
@@ -326,20 +340,21 @@ def _be_ca(frames):
 
 
 # ------------------------------------------------------------------------------------- layer 3: wall, window, floor
-def _tuong():
+def _tuong(cx=0.0, hoa=True):
+    """cx: centre of the window opening. hoa=False leaves the wallpaper with stripes only."""
     wall = toon(WALL)
-    half, x0, z0, z1 = 4.5, CUA_X, CUA_Z0, CUA_Z1
+    half, x0, z0, z1 = 7.0, CUA_X, CUA_Z0, CUA_Z1
     # the wall never shades the garden: the sun of the set comes from the viewer's side
-    _hop("tuong", [((half - x0, 0.06, 6.0), (-(half + x0) / 2, WALL_Y + 0.03, 2.0)), ((half - x0, 0.06, 6.0), ((half + x0) / 2, WALL_Y + 0.03, 2.0)),
-                   ((2 * x0, 0.06, z0 + 1.0), (0, WALL_Y + 0.03, (z0 - 1.0) / 2)), ((2 * x0, 0.06, 5.0 - z1), (0, WALL_Y + 0.03, (5.0 + z1) / 2))],
+    _hop("tuong", [((half - x0, 0.06, 6.0), (cx - (half + x0) / 2, WALL_Y + 0.03, 2.0)), ((half - x0, 0.06, 6.0), (cx + (half + x0) / 2, WALL_Y + 0.03, 2.0)),
+                   ((2 * x0, 0.06, z0 + 1.0), (cx, WALL_Y + 0.03, (z0 - 1.0) / 2)), ((2 * x0, 0.06, 5.0 - z1), (cx, WALL_Y + 0.03, (5.0 + z1) / 2))],
          wall, 0, outline=False, shadow=False)
     keep = x0 + 0.13        # clear of the window frame
-    clear = lambda x, z, r: abs(x) > keep + r or z < z0 - 0.12 - r or z > z1 + 0.12 + r
+    clear = lambda x, z, r: abs(x - cx) > keep + r or z < z0 - 0.12 - r or z > z1 + 0.12 + r
 
     stripes = []
-    for i in range(-10, 10):
+    for i in range(-16, 16):
         x = i * 0.42 + 0.21
-        spans = [(0.1, 4.0)] if abs(x) > keep + 0.035 else [(0.1, z0 - 0.10), (z1 + 0.10, 4.0)]
+        spans = [(0.1, 4.0)] if abs(x - cx) > keep + 0.035 else [(0.1, z0 - 0.10), (z1 + 0.10, 4.0)]
         stripes += [[(x - 0.035, 0, a), (x + 0.035, 0, a), (x + 0.035, 0, b), (x - 0.035, 0, b)] for a, b in spans]
     _mat_phang("wall_stripes", stripes, toon(_mix(WALL, "#B08A50", 0.09), "wall_stripe"), WALL_Y - 0.0005)
     rng, petals, hearts, step = random.Random(7), [], [], 0.21
@@ -352,9 +367,11 @@ def _tuong():
             petals.append([(x + r * math.cos(a), 0, z + r * math.sin(a)) for a, r in
                            ((spin + i / 30 * math.tau, 0.036 * (0.62 + 0.38 * abs(math.cos(2.5 * i / 30 * math.tau)))) for i in range(30))])
             hearts.append(_oval(x, z, 0.009, 0.009, 10))
+    if not hoa:
+        petals, hearts = petals[:0], hearts[:0]
     _mat_phang("wall_flowers_petal", petals, toon(_mix(WALL, "#B5586A", 0.15), "flower_petal"), WALL_Y - 0.001)
     _mat_phang("wall_flowers_heart", hearts, toon(_mix(WALL, "#8A6A2A", 0.15), "flower_heart"), WALL_Y - 0.002)
-    _hop("phao_chan_tuong", [((9.0, 0.022, 0.130), (0, WALL_Y - 0.011, 0.065)), ((9.0, 0.032, 0.018), (0, WALL_Y - 0.016, 0.136))], toon("#8E5C3A"), 0.004)
+    _hop("phao_chan_tuong", [((13.0, 0.022, 0.130), (0, WALL_Y - 0.011, 0.065)), ((13.0, 0.032, 0.018), (0, WALL_Y - 0.016, 0.136))], toon("#8E5C3A"), 0.004)
 
 
 def _cua_so():
@@ -416,14 +433,14 @@ def _san():
     rng = random.Random(3)
     tones = {FLOOR: [], _mix(FLOOR, "#8E4E2A", 0.22): [], _mix(FLOOR, "#E49A5E", 0.3): []}
     width, length = 0.17, 1.2
-    for i in range(-26, 27):
+    for i in range(-38, 39):
         y = WALL_Y + rng.random() * 0.9
         while y > -5.2:
             y1, y0 = min(y, WALL_Y), y - length
             if y1 - y0 > 0.02:
                 tones[rng.choice(list(tones))].append(((width - 0.006, y1 - y0 - 0.006, 0.04), (i * width, (y0 + y1) / 2, -0.02)))
             y -= length
-    box("floor_base", (9.4, WALL_Y + 5.5, 0.05), (0, (WALL_Y - 5.5) / 2, -0.045), toon("#7A4526"), bevel=0, outline=False)
+    box("floor_base", (13.2, WALL_Y + 5.5, 0.05), (0, (WALL_Y - 5.5) / 2, -0.045), toon("#7A4526"), bevel=0, outline=False)
     for i, (tone, planks) in enumerate(tones.items()):
         _hop(f"san_go_{i}", planks, toon(tone), 0, outline=False)
 
@@ -435,10 +452,10 @@ def _san_vuon():
     stars = random.Random(9)
     _mat_phang("sao_dem", [_oval(stars.uniform(-1.7, 1.7), stars.uniform(1.55, 2.5), r, r, 8) for r in (stars.uniform(0.009, 0.019) for _ in range(60))],
                _mo("sao_dem", "#FFF6CF", 0.0), 3.57)
-    _mat_phang("quang_trang", [_oval(0.36, 2.05, 0.19, 0.19, 40)], _mo("quang_trang", "#F6E6A6", 0.0), 3.565)
-    _mat_phang("mat_trang", [_oval(0.36, 2.05, 0.115, 0.115, 40)], _mo("mat_trang", "#FBEFB9", 0.0), 3.56)
+    _mat_phang("quang_trang", [_oval(0.60, 2.03, 0.19, 0.19, 40)], _mo("quang_trang", "#F6E6A6", 0.0), 3.565)
+    _mat_phang("mat_trang", [_oval(0.60, 2.03, 0.115, 0.115, 40)], _mo("mat_trang", "#FBEFB9", 0.0), 3.56)
     clouds = []
-    for cx, cz, s in ((-0.12, 2.17, 0.62), (0.80, 1.98, 0.62), (-1.9, 2.05, 0.9), (1.95, 2.4, 1.1), (-3.0, 2.3, 1.0), (3.1, 2.0, 0.9)):
+    for cx, cz, s in ((-0.12, 2.17, 0.62), (1.02, 1.98, 0.62), (-1.9, 2.05, 0.9), (1.95, 2.4, 1.1), (-3.0, 2.3, 1.0), (3.1, 2.0, 0.9)):
         clouds += [_oval(cx + dx * s, cz + dz * s, rx * s, rz * s) for dx, dz, rx, rz in ((-0.17, 0, 0.14, 0.075), (0.0, 0.045, 0.15, 0.11), (0.17, 0.005, 0.15, 0.08))]
     _mat_phang("may_troi", clouds, _mo("may_troi", "#FFFFFF", 1.0), 3.50)
 
@@ -503,19 +520,36 @@ def _lights(scene):
     return sun, bg
 
 
+def _dat_nhom(scene, build, tu=(0.0, 0.0), den=(0.0, 0.0), xoay=0.0):
+    """Build a group, then carry it from `tu` to `den` (x, y), turned by `xoay` degrees."""
+    before = set(scene.objects)
+    build()
+    pivot = bpy.data.objects.new("nhom_" + build.__name__.strip("_<>"), None)
+    for ob in set(scene.objects) - before:
+        if ob.parent is None:
+            ob.parent = pivot
+    scene.collection.objects.link(pivot)
+    pivot.matrix_world = (Matrix.Translation((*den, 0)) @ Matrix.Rotation(math.radians(xoay), 4, "Z")
+                          @ Matrix.Translation((-tu[0], -tu[1], 0)))
+
+
 def build_room(scene):
     """Build the whole set. Returns (sun_object, world_background_node)."""
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
-    before = set(scene.objects)
-    _san_vuon()
-    for ob in set(scene.objects) - before:      # the garden is laid out for a wall at y = 1.35
-        ob.location.y += WALL_Y - 1.35
-    _tuong()
-    _cua_so()
-    _dong_ho(-0.99, 2.16)
+    dat_suong_xa(SUONG_XA)
+
+    def be_ca():
+        _be_ca((scene.frame_start, scene.frame_end))
+
+    _dat_nhom(scene, _san_vuon, den=(CUA_TAM, WALL_Y - 1.35))       # modelled for a wall at y = 1.35
+    _tuong(CUA_TAM, hoa=False)
+    _dat_nhom(scene, _cua_so, den=(CUA_TAM, 0.0))
+    _dong_ho(-0.62, 2.02)
     _san()
-    _ke_be_xep_chong()
-    _be_ca((scene.frame_start, scene.frame_end))
+    _tham(0.0, -0.15, 1.45, 0.85)
+    _cay_lon(-0.92, WALL_Y - 0.50)
+    _dat_nhom(scene, _ke_be_xep_chong, (KE_X, KE_Y), KE_CHO, 90)
+    _dat_nhom(scene, be_ca, (CA_X, CA_Y), CA_CHO, -90)
     _ke_chinh()
     return _lights(scene)

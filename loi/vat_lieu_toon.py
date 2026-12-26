@@ -42,6 +42,39 @@ def sac_phong():
     return next(n for n in group.nodes if n.bl_idname == "ShaderNodeRGB").outputs[0]
 
 
+def _nhom_suong_xa():
+    """Colour -> colour, paler with depth into the room (world Y). Strength 0 = unchanged."""
+    group = bpy.data.node_groups.get("suong_xa")
+    if group:
+        return group
+    group = bpy.data.node_groups.new("suong_xa", "ShaderNodeTree")
+    group.interface.new_socket("Color", in_out="INPUT", socket_type="NodeSocketColor")
+    group.interface.new_socket("Color", in_out="OUTPUT", socket_type="NodeSocketColor")
+    n, ln = group.nodes, group.links
+    geo, sep, ramp = n.new("ShaderNodeNewGeometry"), n.new("ShaderNodeSeparateXYZ"), n.new("ShaderNodeMapRange")
+    ramp.interpolation_type = "SMOOTHSTEP"
+    ramp.inputs["From Min"].default_value, ramp.inputs["From Max"].default_value = 0.45, 2.10
+    level, mul = n.new("ShaderNodeValue"), n.new("ShaderNodeMath")
+    level.outputs[0].default_value = 0.0
+    mul.operation = "MULTIPLY"
+    mix = n.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.inputs[7].default_value = lin("#F3E8D2")
+    ln.new(geo.outputs["Position"], sep.inputs[0])
+    ln.new(sep.outputs[1], ramp.inputs["Value"])
+    ln.new(ramp.outputs[0], mul.inputs[0])
+    ln.new(level.outputs[0], mul.inputs[1])
+    ln.new(mul.outputs[0], mix.inputs[0])
+    ln.new(n.new("NodeGroupInput").outputs[0], mix.inputs[6])
+    ln.new(mix.outputs[2], n.new("NodeGroupOutput").inputs[0])
+    return group
+
+
+def dat_suong_xa(muc):
+    """Aerial perspective for the set: 0 = off, 0.3-0.45 = background steps back from the main tank."""
+    next(n for n in _nhom_suong_xa().nodes if n.bl_idname == "ShaderNodeValue").outputs[0].default_value = muc
+
+
 def toon_from_color(mat, color_socket, theo_phong=True):
     """Finish a node tree: toon-light the color coming from `color_socket`.
 
@@ -74,7 +107,10 @@ def toon_from_color(mat, color_socket, theo_phong=True):
     ln.new(scale.outputs[0], ramp.inputs[0])
     ln.new(ramp.outputs[0], mul.inputs[0])
     ln.new(color_socket, mul.inputs[1])
-    result = mul.outputs[0]
+    far = n.new("ShaderNodeGroup")
+    far.node_tree = _nhom_suong_xa()
+    ln.new(mul.outputs[0], far.inputs[0])
+    result = far.outputs[0]
     if theo_phong:
         sac_phong()
         room = n.new("ShaderNodeGroup")
