@@ -280,6 +280,33 @@ expect("loop does not match", False, "GATE 7 LOOP-MATCH: FAIL")
 grounded(0.0, frames=620)
 expect("dead-front camera for 620 frames", False, "GATE 8 CAMERA-VARIETY: FAIL")
 
+# ---- the two-room house (no tank): moving parts, and a pet that passes all gates in it
+from loi.boi_canh_hai_phong import MAI_SAU, build_hai_phong  # noqa: E402
+
+scene = init_scene(40)
+sun, bg, nha = build_hai_phong(scene)
+for mood in MOODS:
+    animate_lighting(sun, bg, 1, 1 if mood == "day" else 2, mood)
+animate_lighting(sun, bg, 2, 3, "day")
+nha.cua.mo(10, 0)
+nha.cua.mo(20, 85)
+blockers = lambda ten: [v for v in nha.khong_gian.vat_can if v["ten"] == ten]
+assert nha.cua.goc(5) == 0 and nha.cua.goc(15) == 42.5 and nha.cua.goc(40) == 85
+assert blockers("canh_cua")[0]["x1"] < 0.1 and blockers("canh_cua")[-1]["x1"] > 0.8 and blockers("canh_cua")[-1]["y0"] > 0.2
+assert blockers("khung_chan")[0]["tu"] == MAI_SAU and nha.khung_chan.scale.x == 0
+nha.lap(nha.khung_chan, 25)
+nha.lap(nha.khay_cat[2], 30)
+assert blockers("khung_chan")[0]["tu"] == 25
+assert {m["ten"] for m in nha.khong_gian.mat} == {"san_khach", "san_ngu", "mat_sofa", "mat_giuong", "day_hop", "cat_khay_1", "cat_khay_2", "cat_khay_3"}
+nha.luu(scene)
+root = turtle(-0.95, 0.001)
+root["trang_thai"] = json.dumps([[1, 40, "dung"]])
+rig = CameraRig(scene)
+rig.set(1, (-0.6, 0.1, 0.4), 12, 14, 3.4)
+expect("two-room house", True)
+root.location.x = -0.02                                 # into the barrier fitted at frame 25
+expect("pet inside the barrier", False, "inside khung_chan")
+
 with ThreadPoolExecutor(2) as pool:     # at most 2 Blender workers
     results = list(pool.map(run_case, CASES))
 for passed, line in results:

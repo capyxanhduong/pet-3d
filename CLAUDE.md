@@ -94,11 +94,23 @@ Mỗi phần tử `beats` có `text`, khung đầu/cuối và 3 trường **bắ
 - Hard-code tọa độ quanh bể mà không lấy từ `TankBounds`.
 
 ## Bối cảnh chung: Phòng Nuôi Thú V2
-- `loi/boi_canh_phong.py` là phòng của **mọi tập mới**: bố cục tối giản. Kệ 2 tầng (mặt `1.60 × 0.70 m`, `TOP_Z = 0.75`) trên thảm, cây lớn bên trái, cửa sổ lệch phải (`CUA_TAM = 0.66`), tường sau ở `y = 2.10`. Kệ bể xếp chồng (`x = -1.55`) và bể cá (`x = 1.55`) nằm ngay **ngoài góc toàn cảnh**: máy ở `azimuth` +30..35 thì thấy kệ bên trái, -30..-35 thì thấy bể cá bên phải.
+- `loi/boi_canh_phong.py` là phòng của **mọi tập dùng bể**: bố cục tối giản. Kệ 2 tầng (mặt `1.60 × 0.70 m`, `TOP_Z = 0.75`) trên thảm, cây lớn bên trái, cửa sổ lệch phải (`CUA_TAM = 0.66`), tường sau ở `y = 2.10`. Kệ bể xếp chồng (`x = -1.55`) và bể cá (`x = 1.55`) nằm ngay **ngoài góc toàn cảnh**: máy ở `azimuth` +30..35 thì thấy kệ bên trái, -30..-35 thì thấy bể cá bên phải.
 - Vật càng xa thì màu và viền càng nhạt (`dat_suong_xa`). Giữ nền thoáng: không thêm đồ vào khoảng tường sau bể chính.
 - Bể mặc định **`1.20 × 0.52 × 0.48 m`**. Trên mặt kệ chỉ còn `0.20 m` mỗi bên bể: thú ra ngoài phải ở trong `|x| < 0.80`, `|y| < 0.35` (`kiem_tra.py` không bắt lỗi bò quá mép kệ).
 - `loi/boi_canh_phong_cu.py` là phòng cũ, **đóng băng** cho Test #1 và Test #2 (kèm `size=(0.90, 0.45, 0.42)`). Không dùng cho cảnh mới.
 - `animate_lighting(..., "day" | "dusk" | "night")` đổi cả phòng, bầu trời, trăng sao và quầng sáng bể cá. Vật phải sáng nguyên màu trong đêm thì dùng `toon(mau, theo_phong=False)`.
+
+## Bối cảnh trong nhà: Nhà 2 Phòng Mặt Cắt (thú không ở bể)
+- `loi/boi_canh_hai_phong.py`, đồ đạc ở `vat_the/noi_that_hai_phong.py`. Nhà búp bê bóc tường trước: `x -2.40..2.40`, `y -0.90..1.20`, sàn `z = 0`, tường `2.45 m`. Trái = phòng khách (mèo cũ), phải = phòng ngủ (mèo mới), vách và cửa ở `x = 0`.
+```python
+sun, bg, phong = build_hai_phong(scene)              # phong.bounds dùng như TankBounds; tem và role "tank" có sẵn
+phong.cua.mo(40, 0); phong.cua.mo(60, 85)            # khóa góc cũ trước rồi mới mở; tối đa 88 độ
+phong.lap(phong.khung_chan, 90)                      # khung chắn và khay_cat[2] vắng mặt tới khi lắp; phong.thao(...) để tháo
+phong.luu(scene)                                     # gọi sau cùng: ghi mặt đỡ, vật cản (cửa đổi theo khung)
+```
+- Khe đã đo: sau sofa `0.28 m`, dưới cửa `0.025 m`, gầm giường `0.28 m`. Mặt đỡ: `san_khach`, `san_ngu`, `mat_sofa`, `mat_giuong`, `day_hop`, `cat_khay_1..3`.
+- Cửa mở 85° che hộp carton khi nhìn chính diện: quay hộp lúc cửa đóng hoặc đặt máy trong phòng ngủ. Máy đặt trong phòng khách phải giữ `x < -0.05`, nếu không vách ngăn che khung.
+- Toàn cảnh cả nhà trong khung 9:16 cần khoảng cách `11.4 m`, nhà chỉ cao khoảng 1/3 khung: dùng ngắn, còn lại quay từng phòng. `goc_toan_canh(bounds)` cho nhà này lùi quá xa.
 
 ## Viết cảnh mới
 ```python
@@ -123,7 +135,7 @@ save_blend(ROOT / "bo_nho_dem" / "tapXX.blend")            # ghi kèm tapXX.meta
 - Bể được hạ từ trên xuống: đặt `tank["nghi_z"] = TOP_Z` để `kiem_tra.py` không coi khoảng không dưới bể là sàn.
 - Đồ họa phải bám vật khi máy bay: thêm `duong_di` (mỗi khung một cặp `[x, y]`) vào callout. Tập 1 tự tính từ quỹ đạo camera.
 - Nhiều thú: `pet["khung_can"] = [đầu, cuối, ...]` là các đoạn mà đầu con đó phải nằm trong khung an toàn (mặc định: cả phim), `pet["appear_frame"]` là khung nó vào phim.
-- Kho dùng lại trong `vat_the/`: `rua_nuoc` (`gioi_tinh="duc"/"cai"`, `ti_le`; diễn xuất + `giu_trong()` tự đẩy thú khỏi kính), `lavabo_rua`, `khuc_lua`, `vach_ngan_luoi` (kèm mai mực), `khay_cat_trung` (khay cát cắt mặt kính, hố và trứng), `chau_nhua_rua`, `bai_phoi_nang`, `den_suoi_uvb`, `vien_thuc_an` (kèm `gon_song`), `may_loc_nuoc` (vòi xả chữ U, `chay()` bật tia nước), `canh_tay`, `nap_luoi`, `chen_nuoc`, `ran_ngo`.
+- Kho dùng lại trong `vat_the/`: `rua_nuoc` (`gioi_tinh="duc"/"cai"`, `ti_le`; diễn xuất + `giu_trong()` tự đẩy thú khỏi kính), `lavabo_rua`, `khuc_lua`, `vach_ngan_luoi` (kèm mai mực), `khay_cat_trung` (khay cát cắt mặt kính, hố và trứng), `chau_nhua_rua`, `bai_phoi_nang`, `den_suoi_uvb`, `vien_thuc_an` (kèm `gon_song`), `may_loc_nuoc` (vòi xả chữ U, `chay()` bật tia nước), `canh_tay`, `nap_luoi`, `chen_nuoc`, `ran_ngo`, `noi_that_hai_phong` (sofa, giường, bát, khay cát, hộp carton, khung chắn).
 - Mẫu tập hoàn chỉnh: `tap/tap01_rua/` (V3: 18 cảnh, 2 rùa, phòng V2). Chạy `canh_chinh.py`, rồi `dien_nhip_phim.py`. Mọi mốc lấy bằng `moc("cụm từ trong lời đọc")`, không gõ số khung tay.
 - Quay qua thành bể vào bãi cao: góc `elevation` dưới 15° hoặc trên 40°, nếu không thanh viền trước cắt ngang thú.
 - PiP: `init_scene(frames, pip=True)` đặt `scene["is_pip"]`, khung ngang `1216×720`, không cần bể và tem; vẫn phải có `pet` hoặc `prop`.
