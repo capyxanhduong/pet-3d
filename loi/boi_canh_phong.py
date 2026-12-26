@@ -26,10 +26,10 @@ WORLD_COLOR, WORLD_STRENGTH = "#E6EDF2", 0.65
 
 TOP_Z = 0.75                                    # bench top: animals and tanks stand here
 BAN_RONG, BAN_SAU = 1.60, 0.70                  # bench top size
-WALL_Y = 1.35
+WALL_Y = 2.10                                   # 1.75 m of air behind the bench
 CUA_X, CUA_Z0, CUA_Z1 = 0.675, 1.05, 2.20       # window opening: half width, sill, head
-KE_X, KE_Y = -1.30, 0.65                        # rack, left
-CA_X, CA_Y = 1.30, 0.65                         # aquarium, right
+KE_X, KE_Y = -1.30, 1.15                        # rack, left
+CA_X, CA_Y = 1.30, 1.15                         # aquarium, right
 
 
 # ------------------------------------------------------------------------------------- merged meshes
@@ -344,7 +344,7 @@ def _tuong():
     _mat_phang("wall_stripes", stripes, toon(_mix(WALL, "#B08A50", 0.09), "wall_stripe"), WALL_Y - 0.0005)
     rng, petals, hearts, step = random.Random(7), [], [], 0.21
     for row in range(1, 17):
-        for col in range(-13, 14):
+        for col in range(-21, 22):
             x = col * step + (row % 2) * step / 2 + rng.uniform(-0.012, 0.012)
             z, spin = row * step + rng.uniform(-0.012, 0.012), rng.uniform(0, math.tau)
             if not clear(x, z, 0.036):
@@ -423,7 +423,7 @@ def _san():
             if y1 - y0 > 0.02:
                 tones[rng.choice(list(tones))].append(((width - 0.006, y1 - y0 - 0.006, 0.04), (i * width, (y0 + y1) / 2, -0.02)))
             y -= length
-    box("floor_base", (9.4, 6.9, 0.05), (0, WALL_Y - 3.45, -0.045), toon("#7A4526"), bevel=0, outline=False)
+    box("floor_base", (9.4, WALL_Y + 5.5, 0.05), (0, (WALL_Y - 5.5) / 2, -0.045), toon("#7A4526"), bevel=0, outline=False)
     for i, (tone, planks) in enumerate(tones.items()):
         _hop(f"san_go_{i}", planks, toon(tone), 0, outline=False)
 
@@ -507,7 +507,10 @@ def build_room(scene):
     """Build the whole set. Returns (sun_object, world_background_node)."""
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
+    before = set(scene.objects)
     _san_vuon()
+    for ob in set(scene.objects) - before:      # the garden is laid out for a wall at y = 1.35
+        ob.location.y += WALL_Y - 1.35
     _tuong()
     _cua_so()
     _dong_ho(-0.99, 2.16)

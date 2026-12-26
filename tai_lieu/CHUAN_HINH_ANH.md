@@ -21,7 +21,7 @@ Thông số do chủ kênh cung cấp. Mục ghi **(code)** đã được hiện
 
 Viền mực `#290700`. Khung bể và khung sắt của kệ `#2A272E`.
 
-**Phòng Nuôi Thú V2** (`loi/boi_canh_phong.py`), 4 lớp từ gần ra xa: kệ 2 tầng có đồ nghề; kệ bể xếp chồng (`x = -1.30`) và bể cá (`x = 1.30`); tường sau `y = 1.35` với cửa sổ 2 cánh; vườn ngoài cửa sổ. Bể chính `1.20 × 0.52 × 0.48 m`.
+**Phòng Nuôi Thú V2** (`loi/boi_canh_phong.py`), 4 lớp từ gần ra xa: kệ 2 tầng có đồ nghề; kệ bể xếp chồng (`x = -1.30`) và bể cá (`x = 1.30`); tường sau `y = 2.10` với cửa sổ 2 cánh; vườn ngoài cửa sổ. Bể chính `1.20 × 0.52 × 0.48 m`.
 
 | Buổi | Trời | Phòng |
 |---|---|---|
