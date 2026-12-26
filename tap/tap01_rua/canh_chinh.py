@@ -1,8 +1,8 @@
-"""Tap 1 - Rua nuoc: the whole episode as one flying take (no cuts, no PiP).
+"""Tap 1 V2 - Rua nuoc (132 s, 18 shots): wash basin -> 1.2 m tank -> two turtles -> nesting box.
 
 blender -b --factory-startup --python-exit-code 1 --python tap/tap01_rua/canh_chinh.py
-Every cue is looked up in tu_ngu.json, so re-aligning the voice re-times the film.
-Also writes bo_nho_dem/tap01_toa_do.json (screen positions) for nhip_phim.py.
+Every cue is looked up in tu_ngu.json. Four camera flights joined by three cuts (new place, weeks later,
+days later) plus the loop back to the basin. Writes bo_nho_dem/tap01_toa_do.json for dien_nhip_phim.py.
 """
 import json
 import math
@@ -17,395 +17,531 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import bpy  # noqa: E402
-
 from loi.be_kinh import build_terrarium  # noqa: E402
-from loi.boi_canh_phong_cu import TOP_Z, animate_lighting, build_room  # noqa: E402
+from loi.boi_canh_phong import TOP_Z, animate_lighting, build_room  # noqa: E402
 from loi.canh_co_ban import init_scene, key, save_blend  # noqa: E402
 from loi.chuong_nuoi import add_prop  # noqa: E402
-from loi.hinh_khoi import ellipsoid, polygon  # noqa: E402
+from loi.hinh_khoi import ellipsoid  # noqa: E402
 from loi.may_quay import CameraRig, goc_can_mat_cat, goc_cheo, goc_toan_canh, goc_tu_tren  # noqa: E402
 from loi.vat_lieu_toon import lin, toon  # noqa: E402
-from moc_thoi_gian import TONG, moc  # noqa: E402
-from vat_the import chau_nhua_rua  # noqa: E402
+from moc_thoi_gian import CANH, M, TONG  # noqa: E402
 from vat_the.bai_phoi_nang import BaiPhoiNang  # noqa: E402
 from vat_the.den_suoi_uvb import DenSuoi  # noqa: E402
-from vat_the.khoi_phu_tro import ghi_mang, khoa_gia_tri, nut, vat_lieu_mo  # noqa: E402
+from vat_the.khay_cat_trung import KhayCat, hat_vang  # noqa: E402
+from vat_the.khoi_phu_tro import ghi_mang, khoa_gia_tri, nut  # noqa: E402
+from vat_the.khuc_lua import build_khuc_lua  # noqa: E402
+from vat_the.lavabo_rua import SAN, Lavabo, long_chau  # noqa: E402
 from vat_the.may_loc_nuoc import MayLoc, build_da_cuoi  # noqa: E402
-from vat_the.nap_luoi import build_nap_luoi  # noqa: E402
-from vat_the.rua_nuoc import DUNG, RuaNuoc  # noqa: E402
+from vat_the.rua_nuoc import RuaNuoc  # noqa: E402
+from vat_the.vach_ngan_luoi import build_mai_muc, build_vach_ngan  # noqa: E402
 from vat_the.vien_thuc_an import build_vien, gon_song  # noqa: E402
 
-NUOC, NEN = 0.20, 0.02
-NUOC_TRONG, NUOC_DUC = ("#4FA3B5", 0.24), ("#6F8A35", 0.66)
-
-# ---- cues (Blender frames)
-M = {
-    "tha_vao_chau": moc("Thả vào chưa đầy"), "nuoc_nong": moc("vì nước nông"), "doi_be": moc("Đổi ngay sang"),
-    "do_nuoc": moc("đổ nước sâu"), "vung_vay": moc("vùng vẫy"), "ban_dau": moc("Ban đầu thì"),
-    "khong_lau": moc("Nhưng chưa được"), "moi": moc("mỏi nhừ"), "bam": moc("bám mãi"), "dung_tho": moc("đứng thở"),
-    "rua_nuoc": moc("Rùa nước vẫn"), "kiet_suc": moc("kiệt sức"), "tha_bai": moc("Thả vào một bãi"),
-    "treo_len": moc("lập tức trèo"), "bep": moc("bẹp"), "co_rut": moc("co rụt"), "mai_xin": moc("mai thì dần"),
-    "hoi_am": moc("hơi ấm để"), "uvb": moc("tia UVB"), "kep_den": moc("Kẹp thêm"), "chieu": moc("chiếu thẳng"),
-    "am_len": moc("vừa ấm lên"), "duoi": moc("duỗi thẳng"), "thoai_mai": moc("thoải mái"), "tha_vien": moc("thả mấy viên"),
-    "la_chua": moc("Nhưng lạ chưa"), "ngoam": moc("ngoạm vào"), "lac": moc("lắc đầu"), "troi": moc("trôi"),
-    "boi_vi": moc("Bởi vì rùa"), "gap": moc("gắp đồ ăn"), "nhay": moc("nhảy tùm"), "nuot": moc("nuốt nổi"),
-    "moi_thu": moc("Mọi thứ tưởng"), "hai_ngay": moc("hai ngày sau"), "duc": moc("chuyển xanh đục"), "mui": moc("bốc mùi"),
-    "gan_loc": moc("Gắn ngay một"), "rai_da": moc("rải thêm"), "to_hon": moc("to hơn đầu"), "xoay": moc("Dòng nước xoay"),
-    "trong_vat": moc("trong vắt"), "tuong_xong": moc("Tưởng thế là"), "dem": moc("đêm hôm đó"), "leo_bai": moc("trèo lên bãi"),
-    "bam_day": moc("bám luôn vào"), "du_vot": moc("đu vọt qua"), "ra_ngoai": moc("ra ngoài"), "nhin": moc("Rùa nhìn chậm"),
-    "lap_nap": moc("Lắp thêm"), "anh_den": moc("ánh đèn vẫn"), "thu_leo": moc("Thử leo một"), "het_loi": moc("hết lối"),
-    "quay_ve": moc("quay về bãi"), "ngu": moc("ngủ khò"), "va_tu": moc("Và từ cái"),
-}
+LX = -3.8                                    # wash basin corner, far left of the main bench
+NUOC, NEN = 0.22, 0.02
+CAT_DOI_BE, CAT_VAI_TUAN, CAT_VAI_HOM, CAT_LOOP = M["doi_be"], M["vai_tuan"], M["vai_hom"], M["vay_ma"]
+X_HO = 0.43                                  # nest hole, in the box at the right front
+X_VACH = 0.112                               # divider
+TRONG, DUC = ("#4FA3B5", 0.20), ("#6F8A35", 0.68)
 
 
 def T(h):
     return TOP_Z + h
 
 
-# ------------------------------------------------------------------------------------- props
-def dung_vat(scene, b, tank, water):
-    """Everything except the turtle. Returns the objects the acting needs."""
+def den_ve_dau(r, f):
+    """Neutral pose from frame f on (used right at a cut)."""
+    for k in r.KENH:
+        if k not in ("x", "y", "z", "huong"):
+            r.a[k][f:] = 1.0 if k == "co" else 0.0
+
+
+def dao_dien(b):
+    """Props of the main tank and of the basin."""
     m = M
-    # tub: slides out to the left while the tank comes down
-    tub = chau_nhua_rua.build_chau_nhua(0, 0, TOP_Z)
-    f = m["doi_be"] + 8
-    for i in range(23):
-        u = i / 22
-        key(tub, "location", f + i, (-0.98 * u * u * (3 - 2 * u), 0, TOP_Z))
+    lav = Lavabo(LX, 0.0, TOP_Z)
+    lav.muc_nuoc((1, 0.045), (m["xa_nuoc"] - 14, 0.045), (m["xa_nuoc"] + 34, 0.105), (CAT_LOOP - 1, 0.105), (CAT_LOOP, 0.045))
+    lav.chay((1, 1), (m["xa_nuoc"] + 34, 1), (m["xa_nuoc"] + 44, 0), (CAT_LOOP - 1, 0), (CAT_LOOP, 1))
 
-    tank["nghi_z"] = TOP_Z
-    land = m["doi_be"] + 34
-    for i in range(25):
-        u = i / 24
-        key(tank, "location", land - 24 + i, TOP_Z + 1.75 * (1 - u * u), index=2)
-    for i, z in enumerate((0.012, 0.016, 0.009, 0.0), 1):
-        key(tank, "location", land + i, TOP_Z + z, index=2)
+    dao1 = BaiPhoiNang(b)
+    add_prop(dao1.root, m["xay_dao"] + 4, "drop_bounce", height=0.70, duration=18)
+    nong = DenSuoi(b, 0.368, 0.118, dao1.mat_bai, ban_kinh=0.092)
+    uvb = DenSuoi(b, 0.484, 0.118, dao1.mat_bai, ten="den_uvb", chao="#EDEFF2", sang="#D9ECFF", bong="#F2FAFF", ban_kinh=0.084)
+    add_prop(nong.root, m["kep_den"] - 8, "drop_bounce", height=0.42, duration=16)
+    add_prop(uvb.root, m["den_uvb"] - 14, "drop_bounce", height=0.42, duration=16)
+    nong.bat(m["kep_den"] + 14, m["kep_den"] + 30)
+    uvb.bat(m["den_uvb"] + 8, m["den_uvb"] + 22, 0.30)
 
-    # water: poured in, later murky, then clear again
-    full = NUOC - NEN
-    f0, f1 = m["do_nuoc"], m["vung_vay"] - 14
-    for i in range(0, f1 - f0 + 1):
-        u = max(0.012, i / (f1 - f0))
-        key(water, "scale", f0 + i, u, index=2)
-        key(water, "location", f0 + i, NEN + full * u / 2, index=2)
+    loc = MayLoc(b, vong_day=False)
+    add_prop(loc.root, m["lap_loc"] + 6, "drop_bounce", height=0.45, duration=18)
+    stones = [(-0.480, -0.180, 0.043), (-0.365, -0.192, 0.039), (-0.245, -0.180, 0.044), (-0.125, -0.193, 0.039), (0.000, -0.184, 0.043),
+              (0.125, -0.192, 0.040), (0.225, -0.155, 0.036), (-0.150, 0.184, 0.040), (0.045, 0.188, 0.038)]
+    for i, ob in enumerate(build_da_cuoi([(x, y, b.floor_z, r) for x, y, r in stones])):
+        add_prop(ob, m["rai_da"] + 2 + i * 5, "drop_bounce", height=0.55, duration=15)
+
+    dao2 = BaiPhoiNang(b, "trai")
+    add_prop(dao2.root, m["dung_dao2"] + 8, "drop_bounce", height=0.70, duration=18)
+    nho = DenSuoi(b, -0.440, 0.118, dao2.mat_bai, ten="den_nho", ban_kinh=0.100)
+    add_prop(nho.root, m["dung_dao2"] + 34, "drop_bounce", height=0.42, duration=16)
+    nho.bat(m["dung_dao2"] + 54, m["dung_dao2"] + 70)
+    lua = build_khuc_lua(-0.030, 0.062, b.floor_z)
+    add_prop(lua, m["khuc_lua"] + 2, "drop_bounce", height=0.62, duration=18)
+
+    khay = KhayCat(0.300, 0.560, -0.228, -0.006, dao1.mat_bai, X_HO)
+    khay.dao((m["dao_ho"] + 2, 0.0), (m["dao_ho"] + 16, 0.22), (m["dao_ho"] + 30, 0.55), (m["dao_ho"] + 52, 1.0), (m["lap_cat"] + 2, 1.0),
+             (m["lap_cat"] + 20, 0.42), (m["lap_cat"] + 36, 0.0))
+    khay.vun((m["lap_cat"] + 10, 0.0), (m["lap_cat"] + 32, 1.0), (m["lap_cat"] + 52, 0.12))
+    khay.mai_che.parent = None
+    khay.mai_che.location = (khay.root.location.x, -0.006 - 0.052, dao1.mat_bai)
+    add_prop(khay.root, m["lap_khay"] + 8, "drop_bounce", height=0.60, duration=20)
+    add_prop(khay.mai_che, m["che_nhe"], "drop_bounce", height=0.40, duration=18)
+
+    vach = build_vach_ngan(b, X_VACH)
+    add_prop(vach, m["tha_vach"] - 2, "drop_bounce", height=0.60, duration=24)
+    muc = build_mai_muc(0.520, 0.052, dao1.mat_bai)
+    add_prop(muc, m["boi_bo"] + 2, "drop_bounce", height=0.38, duration=12)
+    return lav, dao1, dao2, khay
+
+
+def nuoc_be(water):
+    """Main tank: poured in, turns green and cloudy, clears again."""
+    m, full = M, NUOC - NEN
+    f0, f1 = m["do_nuoc"], m["do_nuoc"] + 46
+    for f, u in [(1, 0.22)] + [(f0 + i, 0.22 + 0.78 * i / (f1 - f0)) for i in range(f1 - f0 + 1)]:
+        key(water, "scale", f, u, index=2)
+        key(water, "location", f, NEN + full * u / 2, index=2)
     mix = nut(water.data.materials[0], "ShaderNodeMixShader").inputs[0]
     tint = nut(water.data.materials[0], "ShaderNodeEmission").inputs["Color"]
-    clear, murky = NUOC_TRONG, NUOC_DUC
-    khoa_gia_tri(mix, (1, clear[1]), (m["duc"] - 24, clear[1]), (m["duc"] + 30, murky[1]), (m["xoay"], murky[1]),
-                 (m["trong_vat"] + 18, 0.20))
-    khoa_gia_tri(tint, (1, lin(clear[0])), (m["duc"] - 24, lin(clear[0])), (m["duc"] + 30, lin(murky[0])),
-                 (m["xoay"], lin(murky[0])), (m["trong_vat"] + 18, lin("#5DB4C6")))
+    a, z, c0, c1 = m["nuoc_duc"] - 16, m["nuoc_duc"] + 24, m["tao_dong"] + 4, m["nuoc_sach"] + 30
+    khoa_gia_tri(mix, (1, TRONG[1]), (a, TRONG[1]), (z, DUC[1]), (c0, DUC[1]), (c1, TRONG[1]))
+    khoa_gia_tri(tint, (1, lin(TRONG[0])), (a, lin(TRONG[0])), (z, lin(DUC[0])), (c0, lin(DUC[0])), (c1, lin(TRONG[0])))
     rng = random.Random(4)
-    dirt = [toon("#5C6B2A"), toon("#7A6A38")]
-    for i in range(18):
-        x, y, z = rng.uniform(-0.38, -0.02), rng.uniform(-0.17, 0.17), rng.uniform(0.05, 0.18)
-        speck = ellipsoid("can_nuoc", (0.0055, 0.0045, 0.0045), (x, y, T(z)), dirt[i % 2], outline=False)
-        s0, s1 = m["duc"] - 10 + i, m["xoay"] + 10 + i * 2
-        for fr, size in ((1, 0), (s0, 0), (s0 + 20, 1), (s1, 1), (s1 + 25, 0)):
+    tones = [toon("#5C6B2A"), toon("#7A6A38")]
+    for i in range(22):
+        x, y, h = rng.uniform(-0.5, 0.25), rng.uniform(-0.20, 0.16), rng.uniform(0.05, 0.20)
+        speck = ellipsoid("can_nuoc", (0.0050, 0.0042, 0.0042), (x, y, T(h)), tones[i % 2], outline=False)
+        s0, s1 = a + i, c0 + 6 + i * 2
+        for fr, size in ((1, 0), (s0, 0), (s0 + 16, 1), (s1, 1), (s1 + 22, 0)):
             key(speck, "scale", fr, (size,) * 3)
-        for k in range(9):
-            key(speck, "location", s0 + k * 55, (x + 0.02 * math.sin(k + i), y + 0.012 * math.cos(k * 1.3 + i),
-                                                 T(z + 0.008 * math.sin(k * 0.8 + i))))
-
-    bank = BaiPhoiNang(b)
-    add_prop(bank.root, m["tha_bai"] + 2, "drop_bounce", height=0.62, duration=18)
-    lamp = DenSuoi(b, 0.245, 0.058, bank.mat_bai)
-    add_prop(lamp.root, m["kep_den"] + 2, "drop_bounce", height=0.45, duration=18)
-    lamp.bat(m["chieu"], m["chieu"] + 20)
-    lamp.bat(m["tuong_xong"] + 24, m["tuong_xong"] + 40, 0.0)
-    lamp.bat(m["anh_den"] - 6, m["anh_den"] + 16)
-
-    loc = MayLoc(b, y_day=-0.02)
-    add_prop(loc.root, m["gan_loc"] + 4, "drop_bounce", height=0.45, duration=18)
-    spots = [(-0.345, -0.146, 0.046), (-0.240, -0.150, 0.043), (-0.340, 0.142, 0.045), (-0.278, -0.012, 0.047),
-             (-0.135, -0.152, 0.044), (-0.240, 0.146, 0.044), (0.165, -0.150, 0.045), (0.300, -0.148, 0.048)]
-    for i, stone in enumerate(build_da_cuoi([(x, y, b.floor_z, r) for x, y, r in spots])):
-        add_prop(stone, m["rai_da"] + 2 + i * 7, "drop_bounce", height=0.50, duration=15)
-    lid = build_nap_luoi(b)
-    add_prop(lid, m["lap_nap"] + 14, "slide_in", duration=32, offset=(-1.15, 0.0, 0.11))
-    return bank, lamp, tub
+        for k in range(6):
+            key(speck, "location", s0 + k * 45, (x + 0.02 * math.sin(k + i), y + 0.012 * math.cos(k * 1.3 + i), T(h + 0.008 * math.sin(k * 0.8 + i))))
 
 
-def dung_anh_sang(sun, bg):
-    m = M
-    f = m["hai_ngay"] - 8                       # two quick day/night turns
+def anh_sang(sun, bg):
+    m, f = M, M["hai_ngay"] - 8
     for i, mood in enumerate(("night", "day", "night", "day")):
         animate_lighting(sun, bg, f + i * 9, f + i * 9 + 9, mood)
-    animate_lighting(sun, bg, m["dem"] - 24, m["dem"] + 14, "night")
-    animate_lighting(sun, bg, m["lap_nap"] - 4, m["lap_nap"] + 24, "day")
+    animate_lighting(sun, bg, CAT_VAI_TUAN - 1, CAT_VAI_TUAN, "dusk")
+    animate_lighting(sun, bg, m["treo_dao"], m["treo_dao"] + 90, "day")
 
 
-def man_dem(cam):
-    """Moonlight: the toon ramp has a darkest step, so night needs a blue veil in front of the lens."""
-    mat, level = vat_lieu_mo("man_dem", "#101A46", 0.0)
-    veil = polygon("man_dem", [(-0.2, -0.3, 0), (0.2, -0.3, 0), (0.2, 0.3, 0), (-0.2, 0.3, 0)], mat, (0, 0, -0.13), cam)
-    veil.visible_shadow = False
-    m, f = M, M["hai_ngay"] - 8
-    khoa_gia_tri(level.outputs[0], (1, 0.0), (f, 0.0), (f + 9, 0.42), (f + 18, 0.0), (f + 27, 0.42), (f + 36, 0.0),
-                 (m["dem"] - 24, 0.0), (m["dem"] + 14, 0.46), (m["lap_nap"] - 4, 0.46), (m["lap_nap"] + 24, 0.0))
+def vong(cx, cy, rx, ry, z, start, turns, n=8):
+    """Points of an oval lap (degrees, turns < 0 = clockwise)."""
+    k = max(2, round(abs(turns) * n))
+    return [(cx + rx * math.cos(math.radians(start) + math.tau * turns * i / k), cy + ry * math.sin(math.radians(start) + math.tau * turns * i / k), z)
+            for i in range(1, k + 1)]
 
 
-# ------------------------------------------------------------------------------------- acting
-def dien_xuat(bank, b):
-    m, r = M, RuaNuoc(TONG)
-    san = T(chau_nhua_rua.SAN + DUNG)
-    trong = (-0.43, 0.43, -0.205, 0.205)
-    mat = T(NUOC)
+# ------------------------------------------------------------------------------------- the male
+def rua_duc(b, dao1, dao2):
+    m, r = M, RuaNuoc(TONG, "duc", 0.62, "rua_duc")
+    trong = (*b.inner_x, *b.inner_y)
+    mat, deck1, deck2 = T(NUOC), dao1.mat_bai + r.dung, dao2.mat_bai + r.dung
 
-    # 1. tiny tub: scrabbles, trots round the island, scrabbles and slips again and again
-    a0 = math.radians(-42)
-    r.dat_vi_tri(1, (0.112 * math.cos(a0), 0.112 * math.sin(a0), san + 0.056), -42)
-    r.a["nga"][:] = 46
-    r.cao_thanh(1, 70, (0.112 * math.cos(a0), 0.112 * math.sin(a0), san + 0.056), -42, 46, truot=(30, 52), tut=0.020)
-    ring = [(0.094 * math.cos(math.radians(d)), 0.094 * math.sin(math.radians(d)), san + 0.006) for d in range(-85, -390, -40)]
-    ring = [(x, y, z + lift) for (x, y, z), lift in zip(ring, (0.045, 0.018, *[0.0] * 9))]
-    r.bo(72, m["tha_vao_chau"] - 4, ring, nhip=9)
-    a1 = math.radians(-30)
-    f, end = m["tha_vao_chau"] - 2, m["doi_be"] - 2
-    r.cao_thanh(f, end, (0.114 * math.cos(a1), 0.114 * math.sin(a1), san + 0.056), -30, 48,
-                truot=[f + 34, f + 66, m["nuoc_nong"] + 4, m["nuoc_nong"] + 36, m["nuoc_nong"] + 62], nhip=8, tut=0.020)
+    def tren_lavabo(f):
+        """Held just above the basin: first and last frame of the film."""
+        den_ve_dau(r, f)
+        r.dat_vi_tri(f, (LX - 0.045, -0.030, T(0.270)), 20)
+        r.a["nga"][f if f > 1 else 0:] = 8
+        r.a["co"][f if f > 1 else 0:] = 1.3
 
-    # 2. lifted while the tub leaves and the tank comes down round it, then dropped into deep water
-    f = m["doi_be"]
-    for k, v in (("x", 0.0), ("y", 0.0), ("z", T(0.50)), ("nga", 8), ("co", 1.3)):
-        r.den(k, f, f + 12, v)
-    r.quay(f, f + 20, -20)
-    drop = m["vung_vay"] - 13
-    r._dap_chan(f, drop + 8, 9, 1.0)
-    r.rung("z", f + 12, drop, 0.012, 24)
-    r.den("z", drop, drop + 9, T(0.115))
-    r.den("nga", drop, drop + 9, -12)
-    r.den("co", drop, drop + 14, 1.0)
-    gon_song(0.0, 0.0, mat, drop + 5, trong=trong)
-    r.boi(drop + 12, m["khong_lau"] + 6, [(x, y, T(z)) for x, y, z in (
-        (0.18, -0.07, 0.13), (0.27, 0.02, 0.145), (0.13, 0.10, 0.12), (-0.10, 0.08, 0.085), (-0.26, 0.01, 0.10),
-        (-0.18, -0.09, 0.145), (0.05, -0.06, 0.15), (0.23, -0.03, 0.11), (0.14, 0.08, 0.09), (-0.06, 0.05, 0.12))],
-        nhip=13, manh=1.1)
-    r.den("mi", m["khong_lau"], m["moi"], 0.35)
-    r.boi(m["khong_lau"] + 7, m["bam"] - 16, [(-0.15, 0.0, T(0.09)), (-0.06, -0.06, T(0.085))], nhip=30, manh=0.6,
-          huong_cuoi=-90)
-    f = m["bam"] - 14
-    r.cao_thanh(f, m["dung_tho"] + 2, (-0.02, -0.064, T(0.150)), -90, 54, truot=(f + 26, f + 52, f + 80), nhip=10, tut=0.034)
-    r.den("co_doc", f, f + 14, -34)
-    f = m["dung_tho"] + 4
-    for k, v in (("y", -0.040), ("z", T(0.162)), ("nga", 36), ("co", 1.4), ("co_doc", -10), ("mi", 0.5)):
-        r.den(k, f, f + 22, v)
-    r.quay(f, f + 40, -68)
-    tired = m["tha_bai"] - 2
-    r.ha_mieng_tho(f + 22, tired - 6)
-    r._dap_chan(f + 10, tired, 34, 0.55)
-    r.rung("x", f + 22, tired, 0.022, 90)
-    r.rung("z", f + 22, tired, 0.008, 40)
-    r.rung("co_ngang", f + 22, tired, 9, 58)
+    # 1. dropped into the basin while the tap runs
+    tren_lavabo(1)
+    r._dap_chan(1, 20, 8, 1.0)
+    r.den("z", 2, 13, T(SAN) + r.dung + 0.004)
+    r.den("nga", 4, 16, 0)
+    gon_song(LX - 0.045, -0.030, T(0.045), 11, manh=0.55, trong=(LX - 0.15, LX + 0.15, -0.11, 0.11))
+    r.den("co", 14, 26, 1.0)
+    f = m["xa_nuoc"]
+    r.bo(22, f + 6, [(LX + 0.02, -0.05, T(SAN) + r.dung + 0.003), (LX + 0.07, -0.01, T(SAN) + r.dung + 0.003), (LX + 0.02, 0.04, T(0.048))], nhip=11)
+    r.boi(f + 7, m["moi_dau"] - 2, vong(LX, 0, 0.075, 0.042, T(0.086), 70, 0.8), nhip=13)
+    # 2. happy laps
+    r.boi(m["moi_dau"] - 1, m["nhung_chi"] - 2, vong(LX, 0, 0.088, 0.048, T(0.086), 0, 3.2), nhip=10, manh=1.15)
+    # 3. two strokes and bump, twice
+    f = m["nhung_chi"] - 1
+    r.boi(f, m["hai_sai"] - 2, [(LX - 0.02, 0.045, T(0.086)), (LX - 0.085, 0.01, T(0.086))], nhip=18, manh=0.7, huong_cuoi=-5)
+    r.den("mi", f + 20, f + 40, 0.35)
+    r.den("mi", m["hai_sai"] - 6, m["hai_sai"], 0.0)
+    r.boi_cung_thanh(m["hai_sai"] - 1, m["cung"], m["dung_thanh"] + 6, (LX + 0.110, -0.012, T(0.086)))
+    f = m["dung_thanh"] + 7
+    r.boi_cung_thanh(f, f + 10, CAT_DOI_BE - 2, (LX + 0.110, -0.004, T(0.086)))
+    r.den("mi", f + 32, f + 40, 0.5)
+    r.rung("z", f + 14, CAT_DOI_BE - 1, 0.003, 26)
+    r._dap_chan(f + 14, CAT_DOI_BE - 1, 24, 0.5)
+    r.giu_trong_chau(30, CAT_DOI_BE - 1, (LX, 0), *long_chau(0.086), T(SAN))
 
-    # 3. basking bank: straight up the ramp, flops down, then pulls in and turns dull
-    f = m["tha_bai"]
-    r.den("mi", f, f + 12, 0.0)
-    r.den("co_doc", f, f + 12, 0.0)
-    r.boi(f + 2, m["treo_len"] - 22, [(-0.10, -0.035, T(0.135)), (-0.16, 0.0, T(0.12))], nhip=14, manh=0.9)
-    yc, deck = bank.goc[1], bank.mat_bai + DUNG
-    ramp = [(x, yc, bank.do_cao(x) + DUNG + 0.004) for x in np.linspace(bank.x_chan - 0.01, bank.x_mep, 6)]
-    lie = (0.215, 0.055, deck)
-    r.leo_doc(m["treo_len"] - 21, m["bep"] - 4, [(-0.11, yc - 0.01, T(0.110)), *ramp, (0.19, yc, deck), lie], nhip=9)
-    r.quay(m["bep"] - 6, m["bep"] + 10, -20)
-    r.den("z", m["bep"] - 2, m["bep"] + 4, deck - 0.007)
-    r.den("co_ngang", m["bep"] + 4, m["bep"] + 12, 12)
-    r.den("co_ngang", m["bep"] + 14, m["bep"] + 22, 0)
-    r.rut_co(m["co_rut"] - 8, m["co_rut"] + 22, run_den=m["hoi_am"] - 2)
-    r.den("xin", m["mai_xin"], m["mai_xin"] + 52, 1.0)
-    f = m["hoi_am"]
-    r.tho_dau(f, f + 14, 0.75)
-    r.rung("co_ngang", f + 10, m["uvb"] - 4, 14, 34)
-    r.rut_co(m["uvb"], m["uvb"] + 14, run_den=m["kep_den"] + 6)
-
-    # 4. lamp on: colour returns, head out, superman legs
-    f = m["am_len"]
-    r.tho_dau(m["chieu"] + 14, m["chieu"] + 34, 1.25)
-    r.den("co_doc", m["chieu"] + 24, f + 18, 26)
-    r.rung("co_ngang", f, m["duoi"] - 8, 12, 46)
-    r.den("xin", m["chieu"] + 18, f + 34, 0.0)
-    r.duoi_chan_phoi_nang(m["duoi"] - 8, m["duoi"] + 34)
-    stretch_end = m["tha_vien"] + 26
-    r.rung("co_doc", m["duoi"] + 34, stretch_end, 5, 48)
-    r.rung("co_ngang", m["duoi"] + 34, stretch_end, 8, 70)
-    for name, phase in (("st", 0), ("sp", 0.5)):
-        r.rung(f"{name}_nhac", m["duoi"] + 30, stretch_end, 9, 30, phase)
-
-    # 5. pellets on dry land: bites, shakes, spits; then carries one into the water
-    r.thu_chan(stretch_end, stretch_end + 16)
-    r.den("z", stretch_end, stretch_end + 16, deck)
-    look = m["la_chua"]
-    r.den("co_doc", stretch_end + 16, look, -14)
-    r.rung("co_ngang", stretch_end + 10, m["ngoam"] - 14, 15, 40)
-    bite1 = m["ngoam"] + 4
-    ngoam(r, bite1)
-    r.lac_dau_nha_thuc_an(m["lac"] - 8, m["troi"] + 2)
-    spit = m["troi"] - 3
-    f = m["boi_vi"]
-    r.rung("co_ngang", f - 14, m["gap"] - 14, 20, 52)
-    r.ha_mieng_tho(f + 10, m["gap"] - 22)
-    r.rung("nghieng", f, m["gap"] - 10, 4, 40)
-    bite2 = m["gap"] + 4
-    ngoam(r, bite2)
-    jump = m["nhay"] + 2
-    r.den("co_doc", bite2 + 4, jump, 10)
-    r.quay(bite2 + 3, jump + 1, -148)
-    r.nhay_xuong_nuoc(jump, jump + 15, (-0.070, -0.050, T(0.140)))
-    gon_song(-0.075, -0.050, mat, jump + 12, manh=1.3, trong=trong)
-    swallow = m["nuot"] + 2
-    r.den("co_doc", jump + 6, jump + 18, 0)
-    r.boi(jump + 18, m["moi_thu"] - 2, [(-0.14, -0.070, T(0.085)), (-0.22, -0.050, T(0.095)), (-0.26, 0.02, T(0.11))], nhip=14)
-    r.den("mieng", swallow - 6, swallow, 24)
-    r.den("mieng", swallow + 3, swallow + 8, 0)
-
-    # 6. murky water: sluggish, head up for air; filter and stones; clear again
-    f = m["moi_thu"]
-    r.boi(f, m["hai_ngay"] + 24, [(-0.20, 0.08, T(0.13)), (-0.10, 0.03, T(0.14)), (-0.13, -0.07, T(0.13)), (-0.25, -0.06, T(0.12)),
-                                  (-0.26, 0.04, T(0.11))], nhip=18)
-    r.den("mi", m["duc"], m["mui"], 0.45)
-    r.boi(m["hai_ngay"] + 25, m["mui"] - 6, [(-0.20, 0.02, T(0.13)), (-0.13, -0.03, T(0.140))], nhip=30, manh=0.6, huong_cuoi=-60)
-    f = m["mui"] - 4
-    for k, v in (("z", T(0.160)), ("nga", 36), ("co", 1.4)):
+    # 4. the big tank: lowered in, water rises, rolls over and rights itself
+    den_ve_dau(r, CAT_DOI_BE)
+    r.dat_vi_tri(CAT_DOI_BE, (-0.02, -0.06, T(0.66)), -25)
+    f = CAT_DOI_BE + 22
+    r._dap_chan(CAT_DOI_BE, f + 14, 9, 0.9)
+    r.den("z", f, f + 13, T(NEN) + r.dung + 0.004)
+    gon_song(-0.02, -0.06, T(0.063), f + 12, manh=0.8, trong=trong)
+    r.bo(f + 16, m["do_nuoc"] + 8, [(0.05, -0.08, T(NEN) + r.dung + 0.004), (0.10, -0.05, T(NEN) + r.dung + 0.006)], nhip=11)
+    r.boi(m["do_nuoc"] + 9, m["lat_ngua"] - 8, [(0.13, 0.02, T(0.09)), (0.05, 0.07, T(0.125)), (-0.05, 0.02, T(0.135)), (0.0, -0.05, T(0.135))], nhip=13)
+    f = m["lat_ngua"] - 6
+    r.quay(f - 6, f + 6, -35)
+    r.den("nghieng", f, f + 15, 178)
+    r._dap_chan(f, m["xoay_nguoi"] + 16, 7, 1.1)
+    r.rung("nghieng", f + 12, m["xoay_nguoi"] - 2, 13, 11)
+    r.rung("co_ngang", f + 10, m["xoay_nguoi"], 24, 12)
+    r.den("nghieng", m["xoay_nguoi"] - 4, m["xoay_nguoi"] + 13, 360)
+    r.boi(m["xoay_nguoi"] + 16, m["vua_phong"] - 2, vong(0.0, 0.0, 0.17, 0.09, T(0.130), -80, 0.9), nhip=12)
+    # 5. laps, tired, slides down the glass, gasps at the surface
+    r.boi(m["vua_phong"] - 1, m["moi_nhu"] - 24, vong(0.05, 0.0, 0.28, 0.11, T(0.125), 0, 1.0), nhip=9, manh=1.2)
+    r.boi(m["moi_nhu"] - 23, m["bam_mai"] - 8, [(0.22, -0.02, T(0.10)), (0.20, -0.09, T(0.105))], nhip=26, manh=0.6, huong_cuoi=-90)
+    r.den("mi", m["moi_nhu"] - 10, m["moi_nhu"] + 10, 0.35)
+    f = m["bam_mai"] - 6
+    r.bam_kinh_truot(f, m["truot_tuot"] + 4, (0.200, -0.140, T(0.150)), -90, (f + 20, f + 42), tut=0.030)
+    r.den("z", m["truot_tuot"] + 2, m["truot_tuot"] + 20, T(0.070))
+    f = m["rua_nuoc"] + 6
+    for k, v in (("y", -0.120), ("z", T(0.214)), ("nga", 34), ("co", 1.4), ("co_doc", -8), ("mi", 0.5)):
         r.den(k, f, f + 18, v)
-    fresh = m["gan_loc"] - 4
-    r.rung("co_ngang", f + 12, fresh, 26, 26)
-    r.rung("mieng", f + 14, fresh, 9, 24)
-    r.den("mieng", f + 10, f + 18, 10)
-    r.den("mieng", fresh - 8, fresh, 0)
-    r._dap_chan(f, fresh, 28, 0.7)
-    r.rung("z", f + 18, fresh, 0.007, 36)
-    r.rung("x", f + 18, fresh, 0.02, 80)
-    r.den("co", fresh, fresh + 12, 1.0)
-    r.den("mi", fresh, fresh + 12, 0.0)
-    r.boi(fresh + 2, m["rai_da"] + 6, [(-0.17, -0.06, T(0.145)), (-0.22, 0.01, T(0.145)), (-0.13, 0.05, T(0.145))], nhip=18, manh=0.8)
-    r.boi(m["rai_da"] + 7, m["to_hon"] - 12, [(-0.07, 0.04, T(0.150)), (-0.05, 0.015, T(0.150)), (-0.07, -0.005, T(0.140))], nhip=18, manh=0.8,
-          huong_cuoi=180)
-    f = m["to_hon"] - 12
-    for k, v in (("x", -0.072), ("y", -0.010), ("z", T(0.122)), ("nga", -20), ("co", 1.35)):
-        r.den(k, f, f + 14, v)
-    r.rung("co_ngang", f + 10, m["xoay"] - 8, 16, 34)
-    r.rung("co_doc", f + 10, m["xoay"] - 8, 12, 26)
-    r._dap_chan(f, m["xoay"] - 4, 26, 0.6)
-    r.rung("x", f + 14, m["xoay"] - 6, 0.010, 40)
-    f = m["xoay"] - 4
-    r.den("co", f, f + 10, 1.0)
-    gon_song(-0.33, -0.02, mat, m["xoay"] + 4, giot=0, trong=trong)
-    gon_song(-0.33, 0.02, mat, m["xoay"] + 34, giot=0, trong=trong)
-    gon_song(-0.33, 0.0, mat, m["xoay"] + 60, giot=0, trong=trong)
-    r.boi(f, m["tuong_xong"] + 4, [(-0.13, -0.05, T(0.150)), (-0.22, -0.045, T(0.150)), (-0.25, 0.02, T(0.150)), (-0.18, 0.06, T(0.145)),
-                                   (-0.09, 0.02, T(0.150)), (-0.15, -0.05, T(0.150))], nhip=13, manh=1.05)
-
-    # 7. night escape: up the bank, up the cord, over the rim
-    r.boi(m["tuong_xong"] + 5, m["leo_bai"] - 26, [(-0.22, -0.04, T(0.150)), (-0.235, 0.02, T(0.14)), (-0.18, 0.055, T(0.12))], nhip=22, manh=0.7)
-    hop = m["bam_day"] - 6
-    r.leo_doc(m["leo_bai"] - 25, hop, [(-0.11, yc, T(0.110)), *ramp, (0.21, yc - 0.02, deck), (0.30, 0.0, deck), (0.325, -0.015, deck)],
-              nhip=9, huong_cuoi=0)
-    out = (0.645, -0.105, T(DUNG))
-    r.treo_vuot_me(hop + 1, m["du_vot"] - 2, m["ra_ngoai"] - 4, 0.362, -0.020, T(0.335), T(0.42), out)
-    f = m["ra_ngoai"] - 3
-    r.den("nga", f, f + 3, -9)
-    r.den("nga", f + 4, f + 10, 0)
-    r.den("co", f, f + 14, 1.2)
-    r.rung("co_ngang", f + 6, m["nhin"], 26, 20)
-    r.rung("nghieng", f + 2, f + 20, 6, 8)
-    r.bo(m["nhin"], m["lap_nap"] - 4, [(0.75, -0.20, T(DUNG)), (0.90, -0.27, T(DUNG)), (1.03, -0.21, T(DUNG)), (0.99, -0.10, T(DUNG)),
-                                       (0.86, -0.13, T(DUNG))], nhip=7)
-
-    # 8. home again, lid on, one last try, asleep
-    f = m["lap_nap"] - 2
-    back = m["lap_nap"] + 30
-    r._dap_chan(f, back, 9, 1.0)
-    r.di(f, back, [(0.74, -0.12, T(0.42)), (0.56, -0.08, T(0.60)), (0.38, -0.04, T(0.585)), (0.25, 0.02, T(0.42)), lie], quay_theo=False,
-         nga_theo=0)
-    r.quay(f, back, -20)
-    r.den("co_doc", back, back + 20, 24)
-    r.rung("co_ngang", back + 6, m["thu_leo"] - 40, 20, 44)
-    r.rung("co_doc", back + 20, m["thu_leo"] - 40, 7, 52)
-    f = m["thu_leo"]
-    r.den("co_doc", f - 42, f - 30, 0)
-    r.bo(f - 38, f - 6, [(0.25, 0.035, deck), (0.285, 0.005, deck)], nhip=10, huong_cuoi=-25)
-    r.cao_thanh(f - 4, m["het_loi"] + 4, (0.285, 0.005, T(0.286)), -25, 74, truot=(), nhip=9)
-    bump = m["het_loi"] - 14
-    for k in range(3):
-        r.den("z", bump + k * 9, bump + k * 9 + 3, T(0.293))
-        r.den("z", bump + k * 9 + 3, bump + k * 9 + 8, T(0.282))
-    f = m["het_loi"] + 5
-    r.den("nga", f, f + 12, 0)
-    r.den("z", f, f + 12, deck)
-    r.den("co", f, f + 8, 0.35)
-    r.den("co", f + 12, f + 24, 1.0)
-    sleep = m["ngu"]
-    r.quay(f + 8, f + 32, -85)
-    r.den("x", f + 10, sleep - 10, lie[0])
-    r.den("y", f + 10, sleep - 10, lie[1])
-    r.quay(f + 34, sleep - 8, -20)
-    for name, phase in (("tt", 0), ("tp", 0.5), ("st", 0.5), ("sp", 0)):
-        r.rung(f"{name}_quet", f + 10, sleep - 8, 28, 11, phase)
-    r.rung("nghieng", f + 10, sleep - 8, 5, 11)
-    r.den("z", sleep - 14, sleep - 6, deck - 0.007)
-    r.duoi_chan_phoi_nang(sleep - 12, sleep + 16)
-    r.ngu_kho(sleep + 2, TONG)
-    r.den("co", sleep + 16, sleep + 30, 1.25)
+    r.quay(f, f + 26, -66)
+    tired = m["xay_dao"] - 4
+    r.ha_mieng_tho(f + 16, tired - 2)
+    r._dap_chan(f, tired, 30, 0.6)
+    for k, amp, per in (("x", 0.014, 90), ("z", 0.005, 40), ("co_ngang", 9, 56)):
+        r.rung(k, f + 18, tired, amp, per)
+    # 6. bank, lamps, superman
+    f = m["xay_dao"]
+    for k, v in (("mi", 0.0), ("co_doc", 0.0), ("co", 1.0)):
+        r.den(k, f, f + 12, v)
+    r.boi(f, m["co_doc_nham"] - 6, [(0.12, -0.14, T(0.150)), (0.02, -0.08, T(0.140)), (0.02, 0.05, T(0.120))], nhip=14)
+    yc = dao1.goc[1]
+    doc = [(x, yc, dao1.do_cao(x) + r.dung + 0.003) for x in np.linspace(dao1.x_chan, dao1.x_mep, 6)]
+    nam = (0.415, 0.098, deck1)
+    r.leo_doc(m["co_doc_nham"] - 5, m["den_uvb"] + 8, [(0.09, yc - 0.01, T(0.100)), *doc, (0.36, yc, deck1), nam], nhip=11, huong_cuoi=-24)
+    r.den("co_doc", m["den_uvb"] + 8, m["am_len"], 24)
+    r.rung("co_ngang", m["den_uvb"] + 6, m["duoi_thang"] + 14, 20, 28)
+    r.duoi_chan_phoi_nang(m["duoi_thang"] - 8, m["duoi_thang"] + 26)
+    sway = m["rua_an"] - 4
+    r.rung("co_doc", m["duoi_thang"] + 26, sway, 5, 46)
+    r.rung("co_ngang", m["duoi_thang"] + 26, sway, 9, 68)
     for name, phase in (("st", 0), ("sp", 0.5)):
-        r.rung(f"{name}_nhac", sleep + 20, TONG, 5, 60, phase)
+        r.rung(f"{name}_nhac", m["duoi_thang"] + 24, sway, 9, 30, phase)
+    # 7. eats in the water, dirties it, two days later it stinks
+    f = m["rua_an"]
+    r.thu_chan(f - 6, f + 4)
+    r.quay(f - 6, f + 3, -148)
+    r.nhay_xuong_nuoc(f + 3, f + 16, (0.130, -0.075, T(0.150)), cao=0.06)
+    gon_song(0.130, -0.075, mat, f + 13, manh=0.9, trong=trong)
+    r.boi(f + 18, m["thai_ban"] - 4, [(0.05, -0.10, T(0.180)), (-0.03, -0.10, T(0.182)), (-0.11, -0.07, T(0.178))], nhip=12)
+    r.boi(m["thai_ban"] - 3, m["hai_ngay"] + 24, vong(-0.05, 0.0, 0.17, 0.08, T(0.130), 200, 0.7), nhip=15)
+    r.den("mi", m["nuoc_duc"], m["boc_mui"], 0.45)
+    r.boi(m["hai_ngay"] + 25, m["boc_mui"] - 6, [(-0.02, 0.03, T(0.130)), (-0.04, -0.06, T(0.150))], nhip=28, manh=0.6, huong_cuoi=-60)
+    f, fresh = m["boc_mui"] - 5, m["lap_loc"] + 6
+    for k, v in (("z", T(0.214)), ("nga", 34), ("co", 1.4)):
+        r.den(k, f, f + 14, v)
+    r.rung("co_ngang", f + 8, fresh, 26, 24)
+    r.den("mieng", f + 6, f + 14, 12)
+    r.den("mieng", fresh - 6, fresh, 0)
+    r._dap_chan(f, fresh, 26, 0.7)
+    # 8. filter, stones, clear water
+    for k, v in (("co", 1.0), ("mi", 0.0)):
+        r.den(k, fresh, fresh + 10, v)
+    r.boi(fresh + 1, m["rai_da"] - 2, [(-0.06, 0.03, T(0.155)), (-0.16, 0.05, T(0.150)), (-0.20, -0.02, T(0.150)), (-0.12, -0.05, T(0.150))], nhip=16, manh=0.85)
+    r.boi(m["rai_da"] - 1, m["to_hon"], [(-0.03, -0.02, T(0.160)), (0.04, 0.01, T(0.155)), (0.06, -0.05, T(0.135))], nhip=16, manh=0.8, huong_cuoi=-140)
+    f = m["to_hon"] + 1
+    for k, v in (("x", 0.070), ("y", -0.125), ("z", T(0.122)), ("nga", -24), ("co", 1.3)):
+        r.den(k, f, f + 14, v)
+    r.rung("co_ngang", f + 8, m["nuoc_sach"] - 4, 18, 26)
+    r.rung("co_doc", f + 8, m["nuoc_sach"] - 4, 12, 20)
+    r._dap_chan(f, m["nuoc_sach"], 24, 0.6)
+    for i in range(5):
+        gon_song(-0.485, 0.015 * (-1) ** i, mat, m["tao_dong"] - 6 + i * 22, giot=4 if i < 2 else 0, manh=0.8, trong=trong)
+    f = m["nuoc_sach"] - 3
+    r.den("co", f, f + 10, 1.0)
+    r.boi(f, m["thay_no"] - 2, [(0.0, -0.08, T(0.150)), (-0.12, -0.06, T(0.150)), (-0.16, 0.03, T(0.140)), (-0.03, 0.04, T(0.100))], nhip=13)
 
-    for a, z in ((drop + 6, m["du_vot"] - 3), (back - 2, TONG)):
-        left = r.giu_trong(a, z, b)
-        print(f"RUA: f{a}-f{z} clearance corrected, {left * 1000:.1f} mm left")
-    thuc_an(r, bank, bite1, spit, bite2, swallow)      # last: pellets ride in the final mouth position
-    return r
+    # 9. lonely on the bottom; a splash wakes him up
+    f, low = m["thay_no"] - 1, T(NEN) + r.dung + 0.002
+    r.boi(f, f + 24, [(0.06, 0.00, T(0.060)), (0.075, -0.060, low)], nhip=22, manh=0.6, huong_cuoi=-125)
+    for k, v in (("mi", 0.55), ("co_doc", -20), ("co", 0.8)):
+        r.den(k, f + 20, f + 36, v)
+    r.rung("co_ngang", f + 30, m["mua_them"] + 14, 24, 40)
+    r.rung("nghieng", f + 24, m["mua_them"] + 14, 3, 40)
+    for name, phase in (("tt", 0), ("tp", 0.5)):
+        r.rung(f"{name}_quet", f + 24, m["mua_them"] + 14, 16, 34, phase)
+    f = m["tha_cai"] + 8
+    for k, v in (("mi", 0.0), ("co_doc", 8), ("co", 1.35)):
+        r.den(k, f, f + 8, v)
+    r.quay(f, f + 14, 180)
+    # 10. blocks her way, stretches both arms out, flutters the claws
+    r.boi(f + 14, m["cham_mat"] + 8, [(0.13, -0.02, T(0.100)), (0.125, -0.05, T(0.130))], nhip=12, huong_cuoi=180)
+    r.den("co_doc", m["cham_mat"], m["cham_mat"] + 10, 0)
+    r.den("y", m["cham_mat"] + 14, m["cham_mat"] + 30, -0.005)
+    f = m["chan_truoc"]
+    r.den("y", f - 2, f + 18, -0.072)
+    r.den("x", f, f + 24, 0.086)
+    r.rung_mong_tan_tinh(m["duoi_tay"] + 2, m["tuong_hai"] - 10)
+    r.rung("x", f + 26, m["tuong_hai"] - 10, 0.006, 58)
+    r.rung("z", f + 26, m["tuong_hai"] - 10, 0.004, 44)
+
+    # 11. up on the bank and onto her back (she climbs first)
+    f = m["tuong_hai"] - 2
+    r.boi(f, m["len_dao"] - 14, [(0.14, -0.02, T(0.130)), (0.05, 0.03, T(0.125)), (0.03, 0.10, T(0.110))], nhip=12, huong_cuoi=0)
+    r.leo_doc(m["len_dao"] - 13, m["treo_tot"] - 2, [(0.09, yc + 0.01, T(0.098)), *doc, (0.330, yc, deck1)], nhip=8, huong_cuoi=0)
+    return r, doc, nam
 
 
-def ngoam(r, f):
-    """Snap at a pellet: the mouth closes at frame f."""
-    r.den("co", f - 12, f, 1.42)
-    r.den("co_doc", f - 12, f, -21)
-    r.den("mieng", f - 12, f - 4, 26)
-    r.den("mieng", f - 3, f, 8)
-    r.den("co", f + 4, f + 14, 1.1)
-    r.den("co_doc", f + 4, f + 14, 0)
+def rua_cai(b, dao1):
+    m, r = M, RuaNuoc(TONG, "cai", 0.70, "rua_cai")
+    trong, mat, deck = (*b.inner_x, *b.inner_y), T(NUOC), dao1.mat_bai + r.dung
+    f = m["tha_cai"] - 6
+    r.root["appear_frame"] = f
+    r.dat_vi_tri(1, (-0.330, -0.060, T(1.75)), 0)
+    r.den("z", f - 34, f - 6, T(0.62))
+    r._dap_chan(f - 34, f + 16, 9, 1.0)
+    r.den("z", f, f + 12, T(0.130))
+    r.den("nga", f + 2, f + 12, -10)
+    r.den("nga", f + 13, f + 24, 0)
+    gon_song(-0.330, -0.060, mat, f + 9, manh=1.0, trong=trong)
+    # meets him nose to nose, tries to slip past, gets blocked
+    r.boi(f + 16, m["cham_mat"] + 8, [(-0.25, -0.05, T(0.125)), (-0.130, -0.050, T(0.130))], nhip=14, huong_cuoi=0)
+    r.boi(m["cham_mat"] + 14, m["chan_truoc"] + 6, [(-0.115, 0.000, T(0.130))], nhip=14, huong_cuoi=18)
+    r.quay(m["chan_truoc"] + 6, m["duoi_tay"], 0)
+    r.den("x", m["chan_truoc"] + 4, m["duoi_tay"] + 6, -0.100)
+    r.den("y", m["chan_truoc"] + 4, m["duoi_tay"] + 6, -0.072)
+    shy, end = m["duoi_tay"] + 14, m["tuong_hai"] - 8
+    r.den("co", shy, shy + 14, 0.75)
+    r.rung("co_ngang", shy, end, 9, 52)
+    r.rung("co_doc", shy, end, 7, 38)
+    r.rung("z", shy, end, 0.004, 48)
+    r._dap_chan(shy, end, 30, 0.45)
+    for t in range(shy + 24, end - 20, 62):
+        r.den("mi", t, t + 4, 1.0)
+        r.den("mi", t + 8, t + 13, 0.0)
+    # bank, pinned down in the shade
+    r.den("co", end, end + 10, 1.0)
+    yc = dao1.goc[1]
+    doc = [(x, yc, dao1.do_cao(x) + r.dung + 0.003) for x in np.linspace(dao1.x_chan, dao1.x_mep, 6)]
+    nam = (0.435, 0.108, deck)
+    r.boi(end + 2, m["tuong_hai"] + 26, [(-0.05, 0.00, T(0.125)), (0.03, yc - 0.02, T(0.112))], nhip=12, huong_cuoi=0)
+    r.leo_doc(m["tuong_hai"] + 27, m["len_dao"] + 22, [(0.09, yc, T(0.100)), *doc, (0.37, yc, deck), nam], nhip=8, huong_cuoi=-20)
+    r.den("co_doc", m["len_dao"] + 22, m["len_dao"] + 34, 16)
+    f = m["nam_de"] - 14
+    r.den("co_doc", f, f + 8, -8)
+    r.den("co", f, f + 12, 0.75)
+    r.rung("co_ngang", f + 8, m["con_duoi"] + 14, 17, 34)
+    r.rung("nghieng", f, m["dung_dao2"], 2.2, 13)
+    for name, phase in (("tt", 0), ("tp", 0.5)):
+        r.rung(f"{name}_quet", f, m["con_duoi"] + 6, 14, 24, phase)
+    r.den("xin", m["con_duoi"], m["con_duoi"] + 34, 0.75)
+    r.den("mi", m["con_duoi"], m["con_duoi"] + 14, 0.5)
+    # pulls in, peeks out, gets her tail nipped, pulls in again
+    r.rut_co(m["con_duoi"] + 14, m["con_duoi"] + 26, run_den=m["con_duoi"] + 40)
+    r.tho_dau(m["con_duoi"] + 42, m["con_duoi"] + 54, 0.85)
+    r.rung("co_ngang", m["con_duoi"] + 46, m["can_duoi"], 24, 22, vao=5)
+    r.den("x", m["can_duoi"], m["can_duoi"] + 6, nam[0] + 0.014)
+    r.rut_co(m["can_duoi"] + 1, m["can_duoi"] + 7, run_den=m["dung_dao2"] + 20)
+    # free again
+    f = m["dung_dao2"] + 24
+    r.tho_dau(f, f + 14, 1.15)
+    r.den("mi", f, f + 12, 0.0)
+    r.den("xin", f, f + 40, 0.0)
+    r.rung("co_ngang", f + 10, CAT_VAI_TUAN - 10, 12, 50)
+    r.duoi_chan_phoi_nang(m["goc_rieng"] - 6, m["goc_rieng"] + 20)
+    r.rung("co_doc", m["goc_rieng"] + 20, CAT_VAI_TUAN - 2, 4, 44)
+
+    # 13. weeks later: off her food, dashing at the glass, digging at bare rock
+    c = CAT_VAI_TUAN
+    den_ve_dau(r, c)
+    r.dat_vi_tri(c, (-0.235, -0.120, T(0.150)), 20)
+    r.boi(c + 1, m["bo_an"] - 4, [(-0.13, -0.140, T(0.145)), (0.02, -0.140, T(0.150)), (0.10, -0.08, T(0.135)), (0.03, -0.11, T(0.130)),
+                                  (-0.10, -0.140, T(0.140))], nhip=13)
+    r.boi(m["bo_an"] - 3, m["dap_kinh"] - 3, [(-0.20, -0.135, T(0.150)), (-0.27, -0.125, T(0.145))], nhip=14, huong_cuoi=-60)
+    r.rung("co_ngang", m["bo_an"], m["dap_kinh"] - 4, 24, 14)
+    r.boi_dap_kinh(m["dap_kinh"] - 2, m["treo_dao"] - 4, -0.27, 0.10, -0.145, T(0.140), nhip=13)
+    r.leo_doc(m["treo_dao"] - 3, m["cao_da"] + 4, [(0.075, -0.04, T(0.115)), (0.075, yc - 0.03, T(0.100)), *doc, (0.36, yc, deck), (0.420, 0.118, deck)],
+              nhip=7, huong_cuoi=-28)
+    r.cao_da(m["cao_da"] + 4, m["ban_tuong"] + 24, nhip=10)
+    f = m["ban_tuong"] + 28
+    r.den("co_ngang", f, f + 10, -38)
+    r.den("mi", f, f + 10, 0.4)
+    r.rung("co_doc", f, m["khong_phai"] + 24, 7, 26)
+    r.den("co_ngang", m["khong_phai"] + 22, m["khong_phai"] + 32, 0)
+    r.cao_da(m["khong_phai"] + 30, m["neu_khong"] - 4, nhip=12, manh=0.9)
+    r.ha_mieng_tho(m["mang_trung"] + 10, m["neu_khong"] + 30)
+    r.cao_da(m["neu_khong"] + 4, m["lap_khay"] - 6, nhip=9)
+    r.den("mi", m["neu_khong"], m["neu_khong"] + 10, 0.55)
+    # 15. watches the box arrive
+    f = m["lap_khay"] - 2
+    r.thu_chan(f, f + 12)
+    r.quay(f + 2, f + 26, -30)
+    r.den("x", f + 2, f + 26, 0.415)
+    r.den("y", f + 2, f + 26, 0.125)
+    r.rung("co_ngang", f + 24, m["rua_cai_bo"] - 6, 22, 46)
+    r.rung("co_doc", f + 30, m["rua_cai_bo"] - 6, 9, 34)
+    r.den("co", f + 24, f + 40, 1.3)
+    # 16. backs onto the sand, digs, lays, fills in
+    f = m["rua_cai_bo"] - 2
+    to = (X_HO, -0.108, deck + 0.001)
+    r.den("co", f, f + 10, 1.0)
+    r.quay(f, f + 16, 90)
+    r.den("x", f + 4, m["dao_ho"], to[0])
+    r.den("y", f + 10, m["dao_ho"], to[1])
+    r.den("z", f + 10, m["dao_ho"], to[2])
+    for name, phase in (("tt", 0), ("tp", 0.5), ("st", 0.5), ("sp", 0)):
+        r.rung(f"{name}_quet", f, m["dao_ho"], 28, 9, phase)
+    eggs = [m["de_tung"] + 3 + i * 8 for i in range(5)]
+    r.dao_ho_de_trung(m["dao_ho"] + 1, m["de_tung"], eggs[-1] + 8, eggs)
+    r.lap_cat(m["lap_cat"], m["lap_cat"] + 50)
+    f = m["o_trung"]
+    r.den("co_ngang", f, f + 14, -34)
+    r.den("co", f, f + 14, 1.3)
+    r.rung("co_doc", f + 6, m["anh_rua"] - 2, 6, 24)
+    r.den("co_ngang", m["anh_rua"] - 2, m["anh_rua"] + 10, 0)
+    # 17. back on the bank, a cuttlebone lands beside her
+    f = m["anh_rua"] + 6
+    r.bo(f, m["dinh_treu"] + 10, [(0.425, -0.03, deck + 0.001), (0.400, 0.050, deck), (0.395, 0.098, deck)], nhip=11, huong_cuoi=60)
+    r.quay(m["dinh_treu"] + 10, m["tha_vach"] - 4, -20)
+    r.rung("co_ngang", m["dinh_treu"] + 14, m["boi_bo"] - 4, 18, 48)
+    f = m["boi_bo"] + 14
+    r.den("co", f, f + 8, 1.35)
+    r.den("co_doc", f, f + 8, -20)
+    r.den("mieng", f + 2, f + 8, 10)
+    r.rung("mieng", f + 8, CAT_VAI_HOM - 1, 9, 7, vao=2)
+
+    # 18. days later: stretched out in the light
+    c = CAT_VAI_HOM
+    den_ve_dau(r, c)
+    r.dat_vi_tri(c, (0.400, 0.100, deck), -22)
+    r.duoi_chan_phoi_nang(c + 40, c + 78)
+    r.den("co", c, c + 10, 1.25)
+    r.rung("co_ngang", c + 6, c + 60, 14, 38)
+    r.rung("co_doc", c + 78, CAT_LOOP - 1, 5, 52)
+    r.rung("co_ngang", c + 78, CAT_LOOP - 1, 8, 74)
+    for name, phase in (("st", 0), ("sp", 0.5)):
+        r.rung(f"{name}_nhac", c + 76, CAT_LOOP - 1, 8, 32, phase)
+    return r, eggs
 
 
-def thuc_an(r, bank, bite1, spit, bite2, swallow):
-    """Pellet paths: fall on the bank, ride in the mouth, get spat out, get swallowed."""
-    z = bank.mat_bai + 0.007
-    grab1, grab2 = r.vi_tri_mieng(bite1), r.vi_tri_mieng(bite2)
-    rest = [Vector((grab1.x, grab1.y, z)), Vector((grab2.x + 0.012, grab2.y - 0.016, z)), Vector((0.395, 0.050, z)),
-            Vector((0.318, -0.012, z)), Vector((0.402, 0.012, z))]
-    pellets = build_vien(rest)
-    gone = M["hai_ngay"] - 4
-    for i, ob in enumerate(pellets):
-        ob["role"], land = "prop", M["tha_vien"] + 10 + i * 8
-        ob["appear_frame"] = land - 12
-        pos = np.repeat(np.array(rest[i])[None], TONG + 1, 0)
+def rua_duc_tiep(r, cai, b, dao1, dao2):
+    """Second half of the male's part; needs her position for the climb."""
+    m = M
+    trong, deck2 = (*b.inner_x, *b.inner_y), dao2.mat_bai + r.dung
+    f = m["treo_tot"] - 1
+    r.treo_de_lung(f, m["nam_de"] + 2, cai)
+    r.den("co", m["nam_de"], m["nam_de"] + 14, 1.35)
+    r.den("co_doc", m["nam_de"], m["nam_de"] + 14, 16)
+    r.den("mi", m["nam_de"] + 20, m["nam_de"] + 40, 0.5)
+    r.rung("co_ngang", m["nam_de"] + 10, m["dung_dao2"] - 4, 13, 54)
+    r.rung("nghieng", m["nam_de"] + 4, m["dung_dao2"] - 4, 2.0, 30)
+    for name, phase in (("tt", 0), ("tp", 0.5)):
+        r.rung(f"{name}_nhac", m["nam_de"] + 10, m["dung_dao2"] - 4, 9, 26, phase)
+    f = m["can_duoi"] - 4
+    r.den("co_doc", f, f + 6, -34)
+    r.den("mieng", f, f + 5, 22)
+    r.den("mieng", f + 6, f + 9, 0)
+    r.den("co_doc", f + 9, f + 16, 0)
+    # 12. his own island
+    f = m["dung_dao2"] + 2
+    r.thu_chan(f, f + 8)
+    r.quay(f, f + 9, -145)
+    r.nhay_xuong_nuoc(f + 8, f + 22, (0.130, -0.095, T(0.140)), cao=0.05)
+    gon_song(0.130, -0.095, T(NUOC), f + 19, manh=0.9, trong=trong)
+    r.boi(f + 24, m["khuc_lua"] + 12, [(0.02, -0.115, T(0.150)), (-0.12, -0.120, T(0.150)), (-0.22, -0.075, T(0.135))], nhip=10, manh=1.1)
+    yc = dao2.goc[1]
+    doc = [(x, yc, dao2.do_cao(x) + r.dung + 0.003) for x in np.linspace(dao2.x_chan, dao2.x_mep, 6)]
+    nam = (-0.420, 0.098, deck2)
+    # the ramp faces the driftwood, so he comes round its foot from the front
+    r.boi(m["khuc_lua"] + 13, m["khuc_lua"] + 34, [(-0.205, 0.010, T(0.130)), (-0.180, yc - 0.02, T(0.165))], nhip=10, huong_cuoi=180)
+    r.leo_doc(m["khuc_lua"] + 35, m["goc_rieng"] + 14, [*doc[2:], (-0.350, yc, deck2), nam], nhip=9, huong_cuoi=205)
+    r.duoi_chan_phoi_nang(m["goc_rieng"] + 18, m["goc_rieng"] + 40)
+    r.rung("co_ngang", m["goc_rieng"] + 40, CAT_VAI_TUAN - 1, 9, 50)
+
+    # weeks later he is asleep on it, then goes looking for trouble
+    c = CAT_VAI_TUAN
+    den_ve_dau(r, c)
+    r.dat_vi_tri(c, nam, 215)
+    r.duoi_chan_phoi_nang(c, c + 1)
+    f = m["anh_rua"] - 22
+    r.rung("co_doc", c + 10, f, 4, 60)
+    r.rung("co_ngang", c + 10, f, 10, 84)
+    r.thu_chan(f, f + 8)
+    r.quay(f, f + 12, 300)
+    r.nhay_xuong_nuoc(f + 13, f + 27, (-0.300, -0.095, T(0.140)), cao=0.05)
+    gon_song(-0.300, -0.095, T(NUOC), f + 24, manh=0.9, trong=trong)
+    r.boi(f + 30, m["dinh_treu"], [(-0.20, -0.135, T(0.140)), (-0.10, -0.140, T(0.150)), (-0.03, -0.130, T(0.150)), (-0.10, -0.120, T(0.140)),
+                                   (-0.16, -0.135, T(0.145)), (-0.075, -0.140, T(0.150))], nhip=12, huong_cuoi=10)
+    r.boi(m["dinh_treu"] + 1, m["tha_vach"] + 6, [(-0.045, -0.138, T(0.150)), (-0.060, -0.135, T(0.150))], nhip=16, manh=0.7, huong_cuoi=5)
+    f = m["tach_rieng"] - 2
+    r.boi_cung_thanh(f, f + 14, f + 50, (0.004, -0.135, T(0.150)))
+    r._dap_chan(f + 20, f + 58, 22, 0.6)
+    r.boi(f + 58, CAT_VAI_HOM - 1, [(-0.09, -0.125, T(0.145)), (-0.20, -0.115, T(0.145))], nhip=16, manh=0.8)
+
+    c = CAT_VAI_HOM
+    den_ve_dau(r, c)
+    r.dat_vi_tri(c, nam, 215)
+    r.duoi_chan_phoi_nang(c, c + 1)
+    r.rung("co_ngang", c + 4, CAT_LOOP - 1, 12, 66)
+    r.rung("co_doc", c + 4, CAT_LOOP - 1, 5, 48)
+
+    # loop: back above the basin, exactly as in frame 1
+    den_ve_dau(r, CAT_LOOP)
+    r.dat_vi_tri(CAT_LOOP, (LX - 0.045, -0.030, T(0.270)), 20)
+    r.a["nga"][CAT_LOOP:], r.a["co"][CAT_LOOP:] = 8, 1.3
+    r._dap_chan(CAT_LOOP, TONG, 8, 1.0)
+    r.rung("z", CAT_LOOP, TONG, 0.010, 17)
+
+
+def thuc_an(r):
+    """Floating pellets: two get eaten, the rest and the droppings sink."""
+    m = M
+    f, z = m["rua_an"], T(NUOC) + 0.002
+    eat = {0: f + 26, 1: f + 38}
+    spots = [None, None, (-0.17, 0.02, z), (0.02, 0.05, z), (-0.10, -0.15, z)]
+    for i, ob in enumerate(build_vien([(0, 0, z)] * 5)):
+        ob["role"], land = "prop", f - 14 + i * 5
+        start = np.array(r.vi_tri_mieng(eat[i])) if i in eat else np.array(spots[i])
+        start[2] = z
+        pos = np.repeat(start[None], TONG + 1, 0)
         t = np.arange(land - 12, land + 1)
-        pos[:land - 12, 2] = rest[i].z + 0.40
-        pos[t, 2] = rest[i].z + 0.40 * (1 - ((t - land + 12) / 12) ** 2)
-        for f, h in ((land + 1, 0.010), (land + 2, 0.014), (land + 3, 0.008)):
-            pos[f, 2] += h
-        size = np.ones(TONG + 1)
+        pos[t, 2] = z + 0.45 * (1 - ((t - land + 12) / 12) ** 2)
+        ob["appear_frame"] = land - 12
+        size = np.ones(TONG + 1) * 0.8
         size[:land - 12] = 0
-        size[gone:] = 0
-        if i == 0:
-            for f in range(bite1, spit):
-                pos[f] = r.vi_tri_mieng(f)
-            a, end = np.array(r.vi_tri_mieng(spit)), np.array((0.352, -0.018, z))
-            for k in range(13):
-                u = k / 12
-                pos[spit + k] = a + (end - a) * u + np.array((0, 0, 0.10 * u * (1 - u)))
-            pos[spit + 12:] = end
-        if i == 1:
-            a = pos[bite2 - 1].copy()
-            for f in range(bite2 - 3, bite2):
-                pos[f] = a + (np.array(r.vi_tri_mieng(bite2)) - a) * (f - bite2 + 4) / 4
-            for f in range(bite2, swallow + 4):
-                pos[f] = r.vi_tri_mieng(f)
-            pos[swallow + 4:] = pos[swallow + 3]
-            size[swallow:swallow + 4] = (0.8, 0.5, 0.2, 0.0)
-            size[swallow + 4:] = 0
+        if i in eat:
+            for k in range(6):
+                pos[eat[i] - 3 + k] = start + (np.array(r.vi_tri_mieng(eat[i] - 3 + k)) - start) * min(1, (k + 1) / 4)
+            pos[eat[i] + 3:] = pos[eat[i] + 2]
+            size[eat[i]:eat[i] + 3], size[eat[i] + 3:] = (0.6, 0.4, 0.2), 0
+        else:
+            end = m["tao_dong"] + 20
+            sink = np.arange(m["thai_ban"], TONG + 1)
+            pos[sink, 2] = z - (NUOC - NEN - 0.004) * np.clip((sink - m["thai_ban"]) / 70, 0, 1) ** 1.3
+            size[end:end + 20], size[end + 20:] = np.linspace(0.8, 0, 20), 0
         ghi_mang(ob, "location", pos[1:])
         ghi_mang(ob, "scale", np.repeat(size[1:, None], 3, 1))
+    # droppings
+    for i in range(4):
+        t0 = m["thai_ban"] + 4 + i * 9
+        c = math.radians(r.kenh("huong")[t0])
+        x, y, h = r.vi_tri(t0)
+        x, y = x - math.cos(c) * 0.075, y - math.sin(c) * 0.075
+        ob = ellipsoid("chat_thai", (0.0085, 0.0045, 0.0042), (x, y, h), toon("#7A5230"), rot=(0, 0, i), thickness=0.0022)
+        for fr, size in ((1, 0), (t0 - 1, 0), (t0, 1), (m["tao_dong"] + 24, 1), (m["tao_dong"] + 44, 0)):
+            key(ob, "scale", fr, (size,) * 3)
+        for k in range(7):
+            key(ob, "location", t0 + k * 8, (x + 0.006 * math.sin(k + i), y, h + (T(NEN + 0.006) - h) * (k / 6) ** 1.2))
+
+
+def thuc_an_bo(c):
+    """Weeks later: food she ignores."""
+    for i, ob in enumerate(build_vien([(-0.205 + 0.045 * i, -0.075 - 0.02 * (i % 2), T(NUOC) + 0.002) for i in range(4)])):
+        ob.name = f"vien_bo_{i}"
+        for fr, size in ((1, 0), (CAT_VAI_TUAN - 1, 0), (CAT_VAI_TUAN, 0.8), (M["treo_dao"], 0.8), (M["treo_dao"] + 20, 0)):
+            key(ob, "scale", fr, (size,) * 3)
 
 
 # ------------------------------------------------------------------------------------- camera
@@ -420,12 +556,11 @@ def noi_muot(frames, values, at):
             s[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i])
     i = np.clip(np.searchsorted(x, at, "right") - 1, 0, len(h) - 1)
     t = (at - x[i]) / h[i]
-    return ((1 + 2 * t) * (1 - t) ** 2 * y[i] + t * (1 - t) ** 2 * h[i] * s[i]
-            + t * t * (3 - 2 * t) * y[i + 1] + t * t * (t - 1) * h[i] * s[i + 1])
+    return ((1 + 2 * t) * (1 - t) ** 2 * y[i] + t * (1 - t) ** 2 * h[i] * s[i] + t * t * (3 - 2 * t) * y[i + 1] + t * t * (t - 1) * h[i] * s[i + 1])
 
 
-def bay(b, bank):
-    """Flight plan: (frame, pose, how strongly the aim follows the head). Poses start from the presets."""
+def ke_hoach_bay(b):
+    """Four flights. Key = (frame, pose from a preset, follow male, follow female)."""
     m = M
 
     def g(pose, x=None, y=None, z=None, az=None, el=None, d=None):
@@ -433,144 +568,158 @@ def bay(b, bank):
         t = Vector((t.x if x is None else x, t.y if y is None else y, t.z if z is None else T(z)))
         return (t, a if az is None else az, e if el is None else el, dist if d is None else d)
 
-    wide, right, left = goc_toan_canh(b), goc_cheo(b), goc_cheo(b, "trai")
-    low, top = goc_can_mat_cat(b), goc_tu_tren(b)
-    tub = g(wide, z=0.09)
-    return [
-        (1, wide, 0.0),
-        (25, g(tub, az=-26, el=30, d=1.20), 0.55),
-        (90, g(tub, az=-8, el=36, d=1.10), 0.45),
-        (150, g(tub, az=8, el=33, d=1.00), 0.60),
-        (m["nuoc_nong"], g(tub, az=24, el=37, d=0.95), 0.70),
-        (m["doi_be"] - 6, g(tub, az=36, el=35, d=1.08), 0.70),
-        (m["doi_be"] + 22, g(wide, z=0.26, az=16, el=13, d=2.35), 0.25),
-        (m["do_nuoc"] + 4, g(wide, z=0.22, az=2, el=12, d=2.15), 0.30),
-        (m["vung_vay"], g(low, x=0.0, z=0.19, az=-10, el=10, d=1.55), 0.55),
-        (m["ban_dau"] + 26, g(low, z=0.14, az=-15, el=7, d=1.30), 0.70),
-        (m["khong_lau"] - 10, g(low, z=0.13, az=13, el=8, d=1.22), 0.72),
-        (m["moi"], g(low, z=0.12, az=4, el=7, d=1.05), 0.80),
-        (m["bam"] + 14, g(low, x=-0.02, z=0.15, az=-12, el=6, d=0.90), 0.75),
-        (m["dung_tho"] - 6, g(low, x=-0.02, z=0.15, az=8, el=7, d=0.80), 0.75),
-        (m["rua_nuoc"] + 24, g(low, x=-0.02, z=0.21, az=17, el=14, d=0.72), 0.85),
-        (m["kiet_suc"], g(low, x=-0.02, z=0.21, az=-12, el=12, d=0.80), 0.80),
-        (m["tha_bai"] + 14, g(right, x=0.12, z=0.22, az=20, el=15, d=1.55), 0.45),
-        (m["treo_len"] - 6, g(right, x=0.10, z=0.20, az=22, el=11, d=1.20), 0.65),
-        (m["bep"] - 6, g(right, x=0.24, z=0.27, az=14, el=11, d=0.90), 0.75),
-        (m["co_rut"] + 16, g(right, x=0.24, z=0.27, az=2, el=10, d=0.72), 0.70),
-        (m["mai_xin"] + 40, g(right, x=0.23, z=0.27, az=-15, el=9, d=0.70), 0.65),
-        (m["hoi_am"] - 30, g(right, x=0.23, z=0.27, az=2, el=12, d=0.86), 0.60),
-        (m["uvb"], g(right, x=0.24, z=0.27, az=13, el=9, d=0.70), 0.70),
-        (m["kep_den"] + 22, g(right, x=0.23, z=0.46, az=6, el=7, d=1.40), 0.05),
-        (m["chieu"] + 14, g(right, x=0.23, z=0.43, az=-8, el=8, d=1.28), 0.15),
-        (m["am_len"] + 14, g(right, x=0.23, z=0.30, az=-22, el=11, d=0.88), 0.55),
-        (m["duoi"] + 3, g(right, x=0.17, z=0.27, az=-40, el=46, d=0.92), 0.35),
-        (m["thoai_mai"] + 12, g(right, x=0.18, z=0.27, az=-28, el=50, d=0.86), 0.40),
-        (m["tha_vien"] + 12, g(top, x=0.26, y=0.02, z=0.24, az=-8, el=56, d=1.02), 0.45),
-        (m["la_chua"] + 6, g(top, x=0.29, y=0.0, z=0.24, az=4, el=54, d=0.90), 0.55),
-        (m["lac"] + 16, g(top, x=0.30, y=0.0, z=0.25, az=22, el=48, d=0.70), 0.60),
-        (m["boi_vi"] + 6, g(right, x=0.29, z=0.26, az=0, el=52, d=0.86), 0.60),
-        (m["boi_vi"] + 50, g(right, x=0.29, z=0.26, az=-20, el=48, d=0.76), 0.62),
-        (m["gap"] + 9, g(right, x=0.27, z=0.26, az=6, el=51, d=0.92), 0.65),
-        (m["nhay"] + 14, g(low, x=0.05, z=0.17, az=-4, el=9, d=1.02), 0.70),
-        (m["nuot"] + 8, g(low, x=-0.10, z=0.12, az=-14, el=6, d=0.86), 0.80),
-        (m["moi_thu"] + 34, g(low, x=0.0, z=0.18, az=2, el=9, d=1.75), 0.25),
-        (m["duc"], g(low, x=0.0, z=0.18, az=10, el=10, d=2.00), 0.15),
-        (m["mui"] + 10, g(low, x=-0.08, z=0.20, az=-4, el=12, d=1.35), 0.55),
-        (m["gan_loc"] - 20, g(left, x=-0.15, z=0.22, az=-18, el=13, d=1.15), 0.60),
-        (m["gan_loc"] + 26, g(left, x=-0.30, z=0.24, az=-25, el=14, d=1.62), 0.15),
-        (m["rai_da"] + 24, g(low, x=-0.10, z=0.13, az=-12, el=11, d=1.20), 0.45),
-        (m["to_hon"] + 6, g(low, x=-0.05, z=0.12, az=10, el=9, d=1.02), 0.55),
-        (m["xoay"] - 4, g(low, x=-0.06, z=0.12, az=20, el=10, d=1.05), 0.55),
-        (m["trong_vat"] + 6, g(low, x=-0.10, z=0.17, az=-6, el=9, d=1.40), 0.45),
-        (m["tuong_xong"] + 24, g(low, x=-0.02, z=0.20, az=8, el=11, d=1.75), 0.35),
-        (m["leo_bai"] - 22, g(right, x=0.02, z=0.20, az=17, el=14, d=1.25), 0.65),
-        (m["bam_day"] - 10, g(right, x=0.28, z=0.28, az=8, el=11, d=1.00), 0.80),
-        (m["du_vot"] - 6, g(right, x=0.34, z=0.42, az=1, el=12, d=1.12), 0.80),
-        (m["du_vot"] + 20, g(right, x=0.45, z=0.50, az=10, el=14, d=1.35), 0.85),
-        (m["ra_ngoai"] + 4, g(right, x=0.62, y=-0.05, z=0.12, az=21, el=20, d=1.12), 0.85),
-        (m["nhin"] + 40, g(right, x=0.85, y=-0.18, z=0.08, az=26, el=25, d=1.05), 0.85),
-        (m["lap_nap"] - 12, g(right, x=0.90, y=-0.15, z=0.10, az=8, el=20, d=1.20), 0.80),
-        (m["lap_nap"] + 20, g(right, x=0.30, z=0.42, az=0, el=22, d=1.62), 0.60),
-        (m["lap_nap"] + 48, g(wide, x=0.06, z=0.40, az=-14, el=30, d=1.55), 0.10),
-        (m["anh_den"] + 34, g(right, x=0.18, z=0.36, az=-2, el=12, d=1.20), 0.35),
-        (m["thu_leo"] + 6, g(right, x=0.27, z=0.33, az=10, el=16, d=1.00), 0.55),
-        (m["het_loi"] + 6, g(right, x=0.27, z=0.33, az=0, el=21, d=0.95), 0.55),
-        (m["quay_ve"] + 6, g(right, x=0.23, z=0.27, az=-14, el=10, d=0.84), 0.55),
-        (m["ngu"] + 12, g(right, x=0.23, z=0.27, az=-22, el=10, d=0.78), 0.50),
-        (m["va_tu"] + 50, g(right, x=0.14, z=0.25, az=-12, el=13, d=1.55), 0.15),
-        (TONG, wide, 0.0),
-    ]
+    wide, cheo, trai = goc_toan_canh(b), goc_cheo(b), goc_cheo(b, "trai")
+    gan, low, top = goc_cheo(b, gan=True), goc_can_mat_cat(b), goc_tu_tren(b)
+    bon = g(cheo, x=LX, y=0.0, z=0.10)
+    mo_dau = g(bon, z=0.12, az=30, el=27, d=1.30)
+    lavabo = [
+        (1, mo_dau, 0.10, 0), (30, g(bon, az=24, el=43, d=1.12), 0.25, 0), (m["xa_nuoc"] + 20, g(bon, az=12, el=46, d=1.00), 0.25, 0),
+        (m["moi_dau"] + 20, g(bon, az=-4, el=45, d=0.92), 0.30, 0), (m["moi_dau"] + 70, g(bon, az=-22, el=43, d=0.86), 0.35, 0),
+        (m["nhung_chi"] + 10, g(bon, az=-6, el=45, d=0.80), 0.45, 0), (m["cung"] - 8, g(bon, az=10, el=46, d=0.64), 0.75, 0),
+        (m["dung_thanh"] + 18, g(bon, az=20, el=44, d=0.52), 0.85, 0), (CAT_DOI_BE - 1, g(bon, az=4, el=48, d=0.58), 0.80, 0)]
+    be_lon = [
+        (CAT_DOI_BE, wide, 0.0, 0), (CAT_DOI_BE + 34, g(wide, az=4, el=15, d=3.3), 0.10, 0), (m["do_nuoc"] + 20, g(wide, z=0.20, az=12, el=12, d=2.0), 0.35, 0),
+        (m["lat_ngua"] - 4, g(low, z=0.14, az=8, el=8, d=0.95), 0.80, 0), (m["xoay_nguoi"] + 8, g(low, z=0.14, az=-8, el=9, d=0.86), 0.80, 0),
+        (m["co_be_boi"] + 22, g(low, z=0.16, az=-15, el=10, d=1.40), 0.50, 0), (m["vua_phong"] + 24, g(cheo, x=0.05, z=0.18, az=4, el=11, d=1.75), 0.35, 0),
+        (m["moi_nhu"], g(gan, x=0.18, z=0.14, az=22, el=9, d=1.12), 0.65, 0), (m["bam_mai"] + 14, g(gan, x=0.20, z=0.15, az=14, el=6, d=0.74), 0.75, 0),
+        (m["truot_tuot"] + 12, g(gan, x=0.20, z=0.12, az=4, el=8, d=0.64), 0.75, 0), (m["rua_nuoc"] + 34, g(gan, x=0.20, z=0.22, az=-9, el=4, d=0.62), 0.75, 0),
+        (m["kiet_suc"], g(gan, x=0.20, z=0.22, az=12, el=3, d=0.70), 0.70, 0),
+        (m["xay_dao"] + 20, g(cheo, x=0.22, z=0.30, az=20, el=13, d=1.85), 0.25, 0), (m["kep_den"] - 10, g(cheo, x=0.30, z=0.36, az=14, el=12, d=1.70), 0.25, 0),
+        (m["den_uvb"], g(cheo, x=0.36, y=0.05, z=0.47, az=6, el=9, d=1.55), 0.10, 0), (m["am_len"] + 6, g(cheo, x=0.40, y=0.08, z=0.32, az=-4, el=10, d=1.00), 0.45, 0),
+        (m["duoi_thang"] + 24, g(cheo, x=0.38, y=0.09, z=0.28, az=-26, el=11, d=0.62), 0.50, 0), (m["the_la_nghi"] + 10, g(cheo, x=0.38, y=0.09, z=0.29, az=-10, el=12, d=0.70), 0.50, 0),
+        (m["rua_an"] + 14, g(low, x=0.08, z=0.20, az=4, el=10, d=1.10), 0.65, 0), (m["thai_ban"] + 4, g(low, x=-0.02, z=0.15, az=16, el=8, d=0.88), 0.70, 0),
+        (m["hai_ngay"] + 10, g(low, x=-0.02, z=0.18, az=4, el=10, d=1.65), 0.30, 0), (m["nuoc_duc"] + 14, g(low, x=-0.04, z=0.18, az=-10, el=10, d=1.70), 0.25, 0),
+        (m["boc_mui"] + 14, g(low, x=-0.04, z=0.21, az=2, el=4, d=0.95), 0.60, 0),
+        (m["lap_loc"] + 26, g(trai, x=-0.36, z=0.30, az=-24, el=13, d=1.75), 0.20, 0), (m["tao_dong"] + 4, g(trai, x=-0.32, z=0.22, az=-18, el=11, d=1.35), 0.30, 0),
+        (m["to_hon"] + 2, g(low, x=0.00, y=-0.14, z=0.10, az=-4, el=9, d=0.86), 0.45, 0), (m["to_hon"] + 34, g(low, x=0.02, y=-0.14, z=0.10, az=12, el=9, d=0.74), 0.50, 0),
+        (m["nuoc_sach"] + 24, g(low, x=-0.02, z=0.17, az=2, el=10, d=1.45), 0.40, 0),
+        (m["thay_no"] + 30, g(low, x=0.06, z=0.09, az=-6, el=19, d=0.80), 0.75, 0), (m["mua_them"] + 10, g(low, x=-0.10, z=0.22, az=2, el=10, d=1.55), 0.30, 0),
+        (m["tha_cai"] + 18, g(low, x=-0.12, z=0.20, az=8, el=10, d=1.40), 0.35, 0.15), (m["cham_mat"] + 14, g(low, x=0.0, z=0.13, az=-4, el=8, d=0.82), 0.40, 0.40),
+        (m["duoi_tay"] + 6, g(low, x=0.0, y=-0.07, z=0.13, az=24, el=9, d=0.66), 0.35, 0.35), (m["rung_mong"] + 40, g(low, x=0.0, y=-0.07, z=0.13, az=5, el=7, d=0.54), 0.40, 0.40),
+        (m["trong_nhu"] + 24, g(low, x=0.0, y=-0.07, z=0.13, az=26, el=14, d=0.62), 0.35, 0.35), (m["that_ra"] + 46, g(low, x=0.0, y=-0.07, z=0.13, az=3, el=6, d=0.52), 0.40, 0.40),
+        (m["tuong_hai"] + 26, g(cheo, x=0.10, z=0.18, az=2, el=10, d=1.35), 0.25, 0.25), (m["len_dao"] + 14, g(cheo, x=0.32, y=0.08, z=0.27, az=12, el=11, d=1.05), 0.25, 0.25),
+        (m["nam_de"], g(cheo, x=0.40, y=0.09, z=0.30, az=-6, el=11, d=0.80), 0.25, 0.25), (m["sai_roi"], g(cheo, x=0.42, y=0.09, z=0.31, az=-24, el=13, d=0.64), 0.20, 0.25),
+        (m["con_duoi"] + 10, g(cheo, x=0.42, y=0.09, z=0.30, az=0, el=11, d=0.56), 0.10, 0.45), (m["can_duoi"], g(cheo, x=0.41, y=0.09, z=0.30, az=4, el=12, d=0.66), 0.20, 0.30),
+        (m["dung_dao2"] + 36, g(top, x=0.05, y=0.0, z=0.20, az=5, el=42, d=2.75), 0.05, 0.05), (m["khuc_lua"] + 30, g(top, x=0.0, y=0.02, z=0.20, az=-4, el=52, d=3.05), 0.0, 0.0),
+        (m["hoa_binh"], g(top, x=0.0, y=0.02, z=0.22, az=6, el=46, d=2.95), 0.0, 0.0), (CAT_VAI_TUAN - 1, g(top, x=0.0, y=0.02, z=0.22, az=11, el=42, d=3.05), 0.0, 0.0)]
+    vai_tuan = [
+        (CAT_VAI_TUAN, g(low, x=-0.10, z=0.17, az=-8, el=9, d=1.40), 0, 0.35), (m["bo_an"] - 14, g(low, x=-0.05, z=0.16, az=8, el=8, d=1.05), 0, 0.65),
+        (m["dap_kinh"], g(low, x=-0.10, z=0.15, az=16, el=7, d=0.85), 0, 0.75), (m["treo_dao"], g(cheo, x=0.10, z=0.18, az=6, el=9, d=1.05), 0, 0.65),
+        (m["cao_da"] + 10, g(cheo, x=0.36, y=0.07, z=0.27, az=-12, el=10, d=0.84), 0, 0.45), (m["ban_tuong"] + 14, g(cheo, x=0.365, y=0.10, z=0.262, az=-46, el=9, d=0.40), 0, 0.06),
+        (m["khong_phai"] + 12, g(cheo, x=0.39, y=0.08, z=0.28, az=-14, el=12, d=0.62), 0, 0.50), (m["mang_trung"] + 30, g(cheo, x=0.37, y=0.06, z=0.265, az=-38, el=10, d=0.52), 0, 0.30),
+        (m["neu_khong"] + 40, g(cheo, x=0.38, y=0.07, z=0.27, az=-18, el=11, d=0.60), 0, 0.40), (m["lap_khay"] - 6, g(cheo, x=0.38, y=0.04, z=0.27, az=-28, el=12, d=0.80), 0, 0.40),
+        (m["lap_khay"] + 34, g(cheo, x=0.40, y=-0.05, z=0.23, az=-20, el=13, d=1.28), 0, 0.20), (m["che_nhe"] - 14, g(cheo, x=0.42, y=-0.08, z=0.22, az=-6, el=12, d=1.05), 0, 0.20),
+        (m["che_nhe"] + 26, g(cheo, x=0.42, y=-0.06, z=0.25, az=8, el=12, d=1.12), 0, 0.20), (m["rua_cai_bo"] - 8, g(cheo, x=0.38, y=-0.05, z=0.25, az=3, el=13, d=1.60), 0, 0.15),
+        (m["dao_ho"] - 4, g(low, x=X_HO, y=-0.16, z=0.22, az=6, el=10, d=0.90), 0, 0.15), (m["dao_ho"] + 36, g(low, x=X_HO, y=-0.18, z=0.200, az=-6, el=9, d=0.62), 0, 0.10),
+        (m["de_tung"] + 24, g(low, x=X_HO, y=-0.18, z=0.200, az=6, el=8, d=0.57), 0, 0.08), (m["lap_cat"] + 34, g(low, x=X_HO, y=-0.17, z=0.215, az=-8, el=10, d=0.66), 0, 0.15),
+        (m["o_trung"] + 24, g(low, x=X_HO, y=-0.14, z=0.225, az=5, el=11, d=0.84), 0, 0.20),
+        (m["anh_rua"] + 26, g(low, x=-0.04, z=0.21, az=-4, el=11, d=1.80), 0.20, 0), (m["dinh_treu"], g(low, x=0.04, z=0.21, az=6, el=10, d=1.55), 0.20, 0),
+        (m["tha_vach"] + 20, g(low, x=0.10, z=0.24, az=12, el=11, d=1.85), 0.15, 0), (m["tach_rieng"] + 22, g(low, x=0.10, z=0.22, az=3, el=10, d=1.55), 0.15, 0.05),
+        (m["boi_bo"] - 4, g(cheo, x=0.38, y=0.03, z=0.28, az=-6, el=11, d=1.15), 0, 0.40), (CAT_VAI_HOM - 1, g(cheo, x=0.42, y=0.05, z=0.28, az=6, el=11, d=0.84), 0, 0.50)]
+    vai_hom = [
+        (CAT_VAI_HOM, g(cheo, x=0.40, y=0.08, z=0.28, az=-22, el=11, d=0.72), 0, 0.55), (m["duoi_cuoi"] + 10, g(cheo, x=0.39, y=0.08, z=0.28, az=-6, el=11, d=0.62), 0, 0.50),
+        (m["tu_mot"] - 10, g(cheo, x=0.30, y=0.05, z=0.28, az=8, el=12, d=1.00), 0, 0.35), (m["tu_mot"] + 60, g(cheo, x=0.05, y=0.0, z=0.27, az=10, el=14, d=2.35), 0, 0.05),
+        (CAT_LOOP - 20, g(wide, az=2, el=16, d=3.95), 0, 0), (CAT_LOOP - 1, wide, 0, 0)]
+    loop = [(CAT_LOOP, g(bon, z=0.14, az=50, el=22, d=1.95), 0.05, 0), (TONG, mo_dau, 0.10, 0)]
+    return [lavabo, be_lon, vai_tuan, vai_hom, loop]
 
 
-def duong_bay(plan, r):
-    """Per-frame (target, azimuth, elevation, distance)."""
-    at = np.arange(1, TONG + 1)
-    keys = [p[0] for p in plan]
-    assert keys == sorted(set(keys)), "camera keys out of order"
-    col = lambda f: noi_muot(keys, [f(p) for p in plan], at)
-    base = np.stack([col(lambda p, i=i: p[1][0][i]) for i in range(3)], 1)
-    weight = col(lambda p: p[2])[:, None]
-    head = np.array([r.vi_tri_dau(int(f)) for f in at])
-    k = np.exp(-0.5 * (np.arange(-24, 25) / 8) ** 2)
-    k /= k.sum()
-    head = np.stack([np.convolve(np.pad(head[:, i], 24, "edge"), k, "valid") for i in range(3)], 1)
-    target = base + weight * (head - base)
-    drift = 1.6 * np.sin(at / 47) * np.minimum(1, np.minimum(at - 1, TONG - at) / 60)
-    return target, col(lambda p: p[1][1]) + drift, col(lambda p: p[1][2]), col(lambda p: p[1][3])
+def duong_bay(plans, duc, cai):
+    """Per-frame (target, azimuth, elevation, distance) over all flights."""
+    def head(r):
+        h = np.array([r.vi_tri_dau(f) for f in range(1, TONG + 1)])
+        k = np.exp(-0.5 * (np.arange(-24, 25) / 8) ** 2)
+        k /= k.sum()
+        for plan in plans:                                  # never smooth across a cut
+            a, z = plan[0][0] - 1, plan[-1][0]
+            h[a:z] = np.stack([np.convolve(np.pad(h[a:z, i], 24, "edge"), k, "valid") for i in range(3)], 1)
+        return h
+
+    hd, hc = head(duc), head(cai)
+    target, rest = np.zeros((TONG, 3)), np.zeros((TONG, 3))
+    for plan in plans:
+        keys = [p[0] for p in plan]
+        assert keys == sorted(set(keys)), f"camera keys out of order: {keys}"
+        at = np.arange(keys[0], keys[-1] + 1)
+        col = lambda f: noi_muot(keys, [f(p) for p in plan], at)
+        base = np.stack([col(lambda p, i=i: p[1][0][i]) for i in range(3)], 1)
+        wd, wc = col(lambda p: p[2])[:, None], col(lambda p: p[3])[:, None]
+        s = slice(keys[0] - 1, keys[-1])
+        target[s] = base * (1 - wd - wc) + wd * hd[s] + wc * hc[s]
+        drift = 1.5 * np.sin((at - keys[0]) / 44) * np.minimum(1, (keys[-1] - at) / 40)
+        rest[s] = np.stack([col(lambda p: p[1][1]) + drift, col(lambda p: p[1][2]), col(lambda p: p[1][3])], 1)
+    return target, rest[:, 0], rest[:, 1], rest[:, 2]
 
 
 def chieu_man_hinh(pose, points):
-    """Project one world point per frame to 1080x1920 pixels (same lens and shift as CameraRig)."""
+    """World point per frame -> 1080x1920 pixels (same lens and shift as CameraRig)."""
     target, az, el, dist = pose
     a, e = np.radians(az), np.radians(el)
     back = np.stack([np.sin(a) * np.cos(e), -np.cos(a) * np.cos(e), np.sin(e)], 1)
-    eye = target + back * dist[:, None]
     right = np.stack([np.cos(a), np.sin(a), 0 * a], 1)
     up = np.cross(back, right)
-    rel = points - eye
-    depth = -(rel * back).sum(1)
-    scale = 45 / 36 * 1920 / depth
+    rel = points - (target + back * dist[:, None])
+    scale = 45 / 36 * 1920 / -(rel * back).sum(1)
     return np.stack([540 + (rel * right).sum(1) * scale, 960 - (rel * up).sum(1) * scale - 0.05 * 1920], 1)
 
 
 def build():
     scene = init_scene(TONG)
     sun, bg = build_room(scene)
-    tank, b = build_terrarium((0.0, 0.0), TOP_Z, water_level=NUOC, substrate_depth=NEN,
-                              size=(0.90, 0.45, 0.42))
-    water = next(o for o in tank.children if o.name.startswith("water"))
-    bank, lamp, tub = dung_vat(scene, b, tank, water)
-    dung_anh_sang(sun, bg)
-    r = dien_xuat(bank, b)
-    r.ghi()
+    tank, b = build_terrarium((0.0, 0.0), TOP_Z, water_level=NUOC, substrate_depth=NEN, size=(1.20, 0.52, 0.48))
+    nuoc_be(next(o for o in tank.children if o.name.startswith("water")))
+    lav, dao1, dao2, khay = dao_dien(b)
+    anh_sang(sun, bg)
+
+    duc, _, _ = rua_duc(b, dao1, dao2)
+    cai, eggs = rua_cai(b, dao1)
+    rua_duc_tiep(duc, cai, b, dao1, dao2)
+    for r, spans in ((duc, ((CAT_DOI_BE + 36, CAT_VAI_TUAN - 1), (CAT_VAI_TUAN, CAT_VAI_HOM - 1), (CAT_VAI_HOM, CAT_LOOP - 1))),
+                     (cai, ((M["tha_cai"] + 8, CAT_VAI_TUAN - 1), (CAT_VAI_TUAN, CAT_VAI_HOM - 1), (CAT_VAI_HOM, TONG)))):
+        for a, z in spans:
+            left = r.giu_trong(a, z, b, ho=0.007)
+            assert left < 0.004, f"{r.ten} f{a}-f{z}: {left * 1000:.1f} mm still in the glass"
+    thuc_an(duc)
+    thuc_an_bo(cai)
+    khay.trung(eggs, (X_HO, -0.190, khay.mat_cat + 0.018))
+    hat_vang(X_HO, -0.185, khay.mat_cat + 0.004, M["dao_ho"] + 6, M["de_tung"] - 4)
+    hat_vang(X_HO, -0.185, khay.mat_cat + 0.004, M["lap_cat"] + 2, M["lap_cat"] + 40)
+    duc.root["khung_can"] = [1, M["dung_dao2"] - 2, M["goc_rieng"], CAT_VAI_TUAN - 1, M["anh_rua"] + 20, M["tach_rieng"] + 30, CAT_LOOP - 30, TONG]
+    # close-up of her scraping feet: the head may leave the picture for a moment
+    cai.root["khung_can"] = [M["cham_mat"], M["cao_da"] + 12, M["khong_phai"] + 12, M["anh_rua"] - 2, M["boi_bo"], CAT_LOOP - 1]
+    duc.ghi()
+    cai.ghi()
 
     rig = CameraRig(scene)
-    man_dem(rig.cam)
-    pose = duong_bay(bay(b, bank), r)
+    plans = ke_hoach_bay(b)
+    pose = duong_bay(plans, duc, cai)
+    starts = {p[0][0] for p in plans[1:]}
     for i in range(TONG):
-        rig.set(i + 1, tuple(pose[0][i]), float(pose[1][i]), float(pose[2][i]), float(pose[3][i]))
-    scene["establishing_frames"] = [TONG - 12, TONG]
+        put = rig.cut_to if i + 1 in starts else rig.set
+        put(i + 1, tuple(pose[0][i]), float(pose[1][i]), float(pose[2][i]), float(pose[3][i]))
+    scene["establishing_frames"] = [CAT_LOOP - 8, CAT_LOOP - 1]
 
-    head = np.array([r.vi_tri_dau(f) for f in range(1, TONG + 1)])
-    fixed = {"bai": (0.235, 0.03, bank.mat_bai), "mat_nuoc": (-0.18, -0.12, T(NUOC)), "vung_nuoc": (-0.16, -0.15, T(0.13)),
-             "day_be": (-0.115, -0.15, T(0.09))}
-    out = {"dau": chieu_man_hinh(pose, head)}
+    heads = {n: np.array([r.vi_tri_dau(f) for f in range(1, TONG + 1)]) for n, r in (("duc", duc), ("cai", cai))}
+    deck = dao1.mat_bai
+    fixed = {"canh_tren": (0.0, -0.26, T(0.48)), "den_nong": (0.368, 0.118, T(0.66)), "den_uvb": (0.484, 0.118, T(0.66)), "mat_nuoc": (-0.20, -0.15, T(NUOC)),
+             "da": (0.0, -0.20, T(0.07)), "bai": (0.42, 0.06, deck), "cat": (0.32, -0.232, T(0.13)), "chan_sau": (0.385, 0.06, deck)}
+    out = {n: chieu_man_hinh(pose, h) for n, h in heads.items()}
     out.update({k: chieu_man_hinh(pose, np.repeat(np.array(v)[None], TONG, 0)) for k, v in fixed.items()})
     path = ROOT / "bo_nho_dem" / "tap01_toa_do.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps({k: np.round(v, 1).tolist() for k, v in out.items()}), encoding="utf-8")
 
-    # the flight must never rest: longest run of frames with almost no camera motion
+    # the flights must never rest
     a, e = np.radians(pose[1]), np.radians(pose[2])
     eye = pose[0] + np.stack([np.sin(a) * np.cos(e), -np.cos(a) * np.cos(e), np.sin(e)], 1) * pose[3][:, None]
     speed = np.linalg.norm(np.diff(eye, axis=0), axis=1) * 30
-    still = run = where = 0
-    for i, v in enumerate(speed):
-        run = run + 1 if v < 0.010 else 0
-        if run > still:
-            still, where = run, i + 2
-    print(f"CAMERA: max {speed.max():.2f} m/s, longest rest {still} frames (ends f{where})")
+    run = still = 0
+    for v in speed:
+        run = run + 1 if v < 0.03 else 0
+        still = max(still, run)
+    print(f"CAMERA: {len(plans)} flights, longest stretch under 3 cm/s: {still} frames")
     assert still <= 30, "camera rests for more than a second"
+    print("CANH:", " ".join(f"{i}:{a}-{z}" for i, (a, z) in enumerate(CANH, 1)))
 
 
 if __name__ == "__main__":

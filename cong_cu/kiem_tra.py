@@ -12,7 +12,9 @@ Exit code is non-zero if any gate fails. Needs <file>.meta.json (loi.canh_co_ban
  5 HYGIENE      EEVEE, Standard, no DOF, 30 fps, @DuongZoo label, every mesh has material + outline slot
 
 A pet marks its head with pet["head_verts"] (vertex indices) or pet["head_obj"] (object name, for rigs
-made of several parts). A prop with prop["appear_frame"] (set by add_prop) is ignored before that frame.
+made of several parts). With several animals: pet["khung_can"] = [first, last, ...] lists the frames where this one must be in shot
+(default: always), and pet["appear_frame"] is when it first enters the film.
+A prop with prop["appear_frame"] (set by add_prop) is ignored before that frame.
 tank["nghi_z"] (world z of the surface it lands on): while the tank hangs above it, only its walls are solid
 and animals are checked against that surface.
 scene["pov_frames"] = [first, last, ...]: the lens is the animal's eye, so gate 1 skips the pet head there.
@@ -150,6 +152,12 @@ def outside_safe(points):
     return None
 
 
+def can_thay(pet, frame):
+    """Is this animal meant to be in the picture now?"""
+    spans = list(pet.get("khung_can", []))
+    return not spans or any(a <= frame <= b for a, b in zip(spans[::2], spans[1::2]))
+
+
 def hits(solid, c, rel, rest):
     """tank_hits(), except that a tank still in the air has no floor of its own."""
     in_wall, under = tank_hits(solid - c, rel)
@@ -194,6 +202,8 @@ for frame in range(scene.frame_start, scene.frame_end + 1):
                                          f"{int(under.sum())} under floor"))
 
     for pet in pets:
+        if frame < pet.get("appear_frame", frame):
+            continue
         pts = world_points(pet, dg)
         if "head_obj" in pet:
             head = world_points(scene.objects[pet["head_obj"]], dg)
@@ -203,10 +213,10 @@ for frame in range(scene.frame_start, scene.frame_end + 1):
             sys.exit(f"VALIDATE: {pet.name}: the head has no geometry")
         tracked[pet.name + " head"] = (head.mean(0), pet.hide_render)
         tracked[pet.name + " body"] = (pts.mean(0), pet.hide_render)
-        bad = None if frame in pov else outside_safe(head)
+        bad = None if frame in pov or not can_thay(pet, frame) else outside_safe(head)
         if bad:
             errors[1].append((frame, f"{pet.name} head {bad}"))
-        if frame in establishing:
+        if frame in establishing and can_thay(pet, frame):
             bad = outside_safe(pts)
             if bad:
                 errors[1].append((frame, f"{pet.name} {bad}"))

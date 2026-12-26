@@ -1,6 +1,6 @@
 """Red-eared water turtle, a rig of separate parts driven by per-frame channels.
 
-    rua = RuaNuoc(so_khung)
+    rua = RuaNuoc(so_khung)                                  # or gioi_tinh="duc" / "cai", ti_le=0.62
     rua.dat_vi_tri(1, (x, y, z), huong=-35)
     rua.boi(100, 200, [(x, y, z), ...]); rua.rut_co(...); ...
     rua.ghi()                                  # bake everything onto the objects
@@ -27,6 +27,10 @@ MAU = {"mai_nen": "#2C4F36", "mai_van": "#6F9E57", "mai_vien": "#8FB069", "yem":
        "da": "#7FB069", "da_dam": "#5F9152"}
 MAU_XIN = {"mai_nen": "#4A524A", "mai_van": "#8A9180", "mai_vien": "#9CA08F", "yem": "#D3CBB2",
            "da": "#94A08A", "da_dam": "#76826F"}
+
+# male: slimmer, fresher moss green, long front claws, long tail. female: rounder, warmer olive.
+MAU_CAI = {"mai_nen": "#4A4A28", "mai_van": "#9A9A52", "mai_vien": "#B9B06E", "yem": "#F6E3AE", "da": "#A3AE62", "da_dam": "#85904E"}
+GIOI_TINH = {None: (MAU, (1.0, 1.0, 1.0)), "duc": (MAU, (1.0, 0.94, 0.96)), "cai": (MAU_CAI, (1.0, 1.07, 1.10))}
 
 CHANS = {"tt": (0.052, 1, 48, 1), "tp": (0.052, -1, 48, 1), "st": (-0.055, 1, 132, 0.85), "sp": (-0.055, -1, 132, 0.85)}
 
@@ -114,26 +118,31 @@ class RuaNuoc:
     KENH = ("x", "y", "z", "huong", "nga", "nghieng", "co", "co_ngang", "co_doc", "mieng", "mi", "xin", "thu") + tuple(
         f"{c}_{k}" for c in CHANS for k in ("quet", "nhac"))
 
-    def __init__(self, so_khung):
-        self.n = so_khung
+    def __init__(self, so_khung, gioi_tinh=None, ti_le=1.0, ten="rua_nuoc"):
+        self.n, self.s, self.ten, self.gioi_tinh = so_khung, ti_le, ten, gioi_tinh
+        self.mau, self.dang = GIOI_TINH[gioi_tinh]
+        self.dung = DUNG * ti_le                                     # root height when standing
         self.a = {k: np.zeros(so_khung + 2) for k in self.KENH}      # index = Blender frame
         self.b = {k: np.zeros(so_khung + 2) for k in self.KENH}      # oscillations added on top
         self.a["co"][:] = 1.0
-        self.mat = {k: toon(MAU[k], f"rua_{k}") for k in MAU}
+        tag = "rua" if gioi_tinh in (None, "duc") else "rua_cai"
+        self.mat = {k: toon(self.mau[k], f"{tag}_{k}") for k in self.mau}
         self._dung()
 
     # ------------------------------------------------------------------ geometry
     def _dung(self):
         m = self.mat
-        self.root = goc_rong("rua_nuoc")
-        self.root["role"], self.root["head_obj"] = "pet", "dau_rua"
-        _mai(self.root, [m["mai_nen"], m["mai_van"], m["mai_vien"]])
-        ellipsoid("yem_rua", (0.078, 0.060, 0.020), (0, 0, -0.012), m["yem"], parent=self.root, thickness=0.004)
-        ellipsoid("duoi_rua", (0.022, 0.007, 0.006), (-0.092, 0, -0.010), m["da_dam"], parent=self.root, thickness=0.003)
+        self.root = goc_rong(self.ten)
+        self.root.scale = (self.s,) * 3
+        shell = _mai(self.root, [m["mai_nen"], m["mai_van"], m["mai_vien"]])
+        shell.scale = self.dang
+        ellipsoid("yem_rua", (0.078, 0.060 * self.dang[1], 0.020), (0, 0, -0.012), m["yem"], parent=self.root, thickness=0.004)
+        ellipsoid("duoi_rua", *(((0.034, 0.0085, 0.0075), (-0.102, 0, -0.010)) if self.gioi_tinh == "duc" else ((0.022, 0.007, 0.006), (-0.092, 0, -0.010))), m["da_dam"], parent=self.root, thickness=0.003)
         self.khop_co = goc_rong("khop_co", (CO, 0, 0.002), self.root)
         self.co_mesh = ellipsoid("co_rua", (0.034, 0.016, 0.015), (0.02, 0, 0), m["da_dam"], parent=self.khop_co,
                                  thickness=0.003)
         self.dau = ellipsoid("dau_rua", DAU, (0.055, 0, 0.004), m["da"], parent=self.khop_co, thickness=0.004)
+        self.root["role"], self.root["head_obj"] = "pet", self.dau.name
         self.khop_ham = goc_rong("khop_ham", (-0.008, 0, -0.010), self.dau)
         ellipsoid("ham_rua", (0.021, 0.019, 0.0085), (0.017, 0, -0.003), m["da"], parent=self.khop_ham, thickness=0.003)
         ellipsoid("mieng_rua", (0.019, 0.015, 0.0045), (0.010, 0, -0.0125), flat("#B8434F"), outline=False,
@@ -156,13 +165,17 @@ class RuaNuoc:
             # closed-eye line, on the outside of the lid
             ellipsoid("net_mi", (0.0088, 0.0014, 0.0014), (0, s * 0.0114, -0.0026), black, outline=False, parent=lid)
             self.mi.append((lid, s))
-        self.chan = {}
+        self.chan, claw = {}, toon("#FFF6DF", "mong_rua")
         for name, (x, s, base, size) in CHANS.items():
             joint = goc_rong(f"khop_chan_{name}", (x, s * 0.047, -0.012), self.root)
             ellipsoid(f"chan_{name}", (0.040 * size, 0.018 * size, 0.0105), (0.032 * size, 0, 0), m["da"],
                       parent=joint, thickness=0.0035)
             ellipsoid(f"ban_chan_{name}", (0.017 * size, 0.0215 * size, 0.0075), (0.060 * size, 0, 0), m["da_dam"],
                       parent=joint, thickness=0.003)
+            if self.gioi_tinh == "duc" and name in ("tt", "tp"):
+                for k in (-1, 0, 1):
+                    ellipsoid("mong_dai", (0.0165, 0.0027, 0.0027), (0.088, k * 0.0105, 0.001), claw, rot=(0, 0, k * 0.16),
+                              outline=False, parent=joint)
             self.chan[name] = joint
 
     # ------------------------------------------------------------------ channels
@@ -346,6 +359,113 @@ class RuaNuoc:
         for name in CHANS:
             self.rung(f"{name}_nhac", f_len + 4, f1, 34, 9, 0.1)
 
+    def boi_cung_thanh(self, f0, f_cung, f1, dich, lui=0.022):
+        """Swim straight into something hard: contact at f_cung, head knocked back, a dazed look round."""
+        self.di(f0, f_cung, [dich], huong_cuoi=None)
+        self._dap_chan(f0, f_cung, 9, 1.0)
+        yaw = math.radians(self.a["huong"][f_cung])
+        for k, d in (("x", -math.cos(yaw) * lui), ("y", -math.sin(yaw) * lui)):
+            self.den(k, f_cung, f_cung + 7, self.a[k][f_cung] + d)
+        self.den("co", f_cung - 1, f_cung + 3, 0.45)
+        self.den("co", f_cung + 6, f_cung + 18, 1.0)
+        self.den("nga", f_cung, f_cung + 4, 14)
+        self.den("nga", f_cung + 5, f_cung + 16, 0)
+        self.rung("co_ngang", f_cung + 6, f1, 16, 13)
+        self.den("mi", f_cung + 2, f_cung + 6, 0.8)
+        self.den("mi", f_cung + 12, f_cung + 20, 0.0)
+
+    def bam_kinh_truot(self, f0, f1, vi_tri, huong, lan_truot=(), tut=0.03):
+        """Scrabble at the glass with both front feet, sliding down at every frame in lan_truot."""
+        self.cao_thanh(f0, f1, vi_tri, huong, 54, truot=lan_truot, nhip=9, tut=tut)
+        self.den("co_doc", f0, f0 + 14, -30)
+
+    def rung_mong_tan_tinh(self, f0, f1, duoi=12):
+        """Courtship: both front legs straight out beside the other's face, claws fluttering at 9 Hz."""
+        for name, phase in (("tt", 0.0), ("tp", 0.5)):
+            self.den(f"{name}_quet", f0, f0 + duoi, 41)
+            self.den(f"{name}_nhac", f0, f0 + duoi, 7)
+            t = f0 + duoi
+            while t < f1 - 10:                              # bursts of about a second with a short breath
+                stop = min(t + 34, f1 - 4)
+                self.rung(f"{name}_quet", t, stop, 9, 10 / 3, phase, vao=4)
+                self.rung(f"{name}_nhac", t, stop, 10, 10 / 3, phase + 0.25, vao=4)
+                t = stop + 7
+            self.den(f"{name}_quet", f1 - 4, f1 + 10, 0)
+            self.den(f"{name}_nhac", f1 - 4, f1 + 10, 0)
+        self.den("co", f0, f0 + duoi, 0.55)
+        self.den("co", f1, f1 + 10, 1.0)
+        for name, phase in (("st", 0), ("sp", 0.5)):
+            self.rung(f"{name}_quet", f0, f1, 16, 26, phase)
+
+    def treo_de_lung(self, f0, f1, ban, lech=0.012):
+        """Climb onto `ban` from behind and settle on its shell, facing the same way."""
+        yaw = ban.a["huong"][f1]
+        c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        x, y, z = ban.vi_tri(f1)
+        top = z + (H * ban.dang[2] + 0.004) * ban.s + 0.031 * self.s
+        back = 0.150 * ban.s
+        mid = f0 + (f1 - f0) // 2
+        self.di(f0, mid, [(x - c * back, y - s * back, z - ban.dung + self.dung + 0.006)], huong_cuoi=yaw)
+        self.den("nga", mid - 4, mid + 6, 34)
+        self.den("x", mid, f1, x - c * lech)
+        self.den("y", mid, f1, y - s * lech)
+        self.den("z", mid, f1 - 4, top)
+        self.den("nga", f1 - 8, f1 + 4, 5)
+        self.quay(mid, f1, yaw)
+        for name, phase in (("tt", 0), ("tp", 0.5), ("st", 0.5), ("sp", 0)):
+            self.rung(f"{name}_quet", f0, f1 + 2, 34, 9, phase)
+            self.rung(f"{name}_nhac", f0, f1 + 2, 20, 9, phase + 0.25)
+        for name in CHANS:                                  # legs hang down around the other shell
+            self.den(f"{name}_nhac", f1 - 4, f1 + 8, -24)
+
+    def boi_dap_kinh(self, f0, f1, x0, x1, y_kinh, z, nhip=22):
+        """Restless: dash along the front glass, knocking into it again and again."""
+        self.quay(f0, f0 + 8, -90 + (28 if x1 > x0 else -28))
+        self.den("x", f0, f1, x1)
+        self.den("z", f0, f0 + 10, z)
+        self.den("y", f0, f0 + 10, y_kinh)
+        self._dap_chan(f0, f1, 7, 1.2)
+        for t in range(f0 + 10, f1 - 8, nhip):
+            self.den("y", t, t + 9, y_kinh + 0.055)
+            self.den("y", t + 10, t + 17, y_kinh)
+            self.den("co", t + 15, t + 18, 0.6)
+            self.den("co", t + 19, t + 21, 1.1)
+        self.rung("nghieng", f0, f1, 12, nhip)
+        self.rung("nga", f0, f1, 10, nhip * 1.3)
+
+    def cao_da(self, f0, f1, nhip=11, manh=1.0):
+        """Hind feet scrape at the ground, one after the other; the body rocks and strains."""
+        for name, phase in (("st", 0.0), ("sp", 0.5)):
+            self.den(f"{name}_nhac", f0, f0 + 8, -10)
+            self.rung(f"{name}_quet", f0 + 4, f1, 36 * manh, nhip, phase)
+            self.rung(f"{name}_nhac", f0 + 4, f1, 17 * manh, nhip, phase + 0.25)
+            self.den(f"{name}_nhac", f1, f1 + 10, 0)
+        self.rung("nghieng", f0 + 4, f1, 7 * manh, nhip)
+        self.rung("nga", f0 + 4, f1, 3.5, nhip * 2)
+        self.rung("co_ngang", f0 + 10, f1, 22, 58, vao=14)
+
+    def dao_ho_de_trung(self, f_dao, f_de, f1, qua):
+        """Dig with the hind feet from f_dao, then strain once for every frame in `qua` (eggs)."""
+        self.cao_da(f_dao, f_de - 2, nhip=12)
+        self.den("nga", f_dao, f_dao + 14, 9)
+        for t in qua:
+            self.den("nga", t - 5, t, 14)
+            self.den("nga", t + 1, t + 5, 9)
+            self.den("co", t - 5, t, 0.7)
+            self.den("co", t + 1, t + 5, 1.0)
+        self.den("mi", f_de - 4, f_de + 4, 0.55)
+        self.den("mi", f1 - 6, f1, 0.0)
+
+    def lap_cat(self, f0, f1):
+        """Sweep the sand back with wide hind strokes and pat it down."""
+        mid = f0 + int((f1 - f0) * 0.7)
+        for name, phase in (("st", 0.0), ("sp", 0.5)):
+            self.rung(f"{name}_quet", f0, mid, 30, 15, phase)
+            self.rung(f"{name}_nhac", f0, mid, 12, 15, phase + 0.5)
+            self.rung(f"{name}_nhac", mid, f1, 22, 8, phase)
+        self.rung("nghieng", f0, f1, 5, 15)
+        self.den("nga", mid, f1, 0)
+
     def ngu_kho(self, f0, f1):
         """Asleep: eyes shut, slow breathing."""
         self.den("mi", f0, f0 + 14, 1.0)
@@ -370,7 +490,8 @@ class RuaNuoc:
         """World matrix of the head at a frame (for food in the mouth, camera, overlays)."""
         g = {k: self.a[k][f] + self.b[k][f] for k in ("x", "y", "z", "huong", "nga", "nghieng", "co", "co_ngang", "co_doc")}
         rot = [math.radians(g[k]) for k in ("nghieng", "nga", "huong", "co_doc", "co_ngang")]
-        root = Matrix.Translation((g["x"], g["y"], g["z"])) @ Euler((rot[0], -rot[1], rot[2])).to_matrix().to_4x4()
+        root = (Matrix.Translation((g["x"], g["y"], g["z"])) @ Euler((rot[0], -rot[1], rot[2])).to_matrix().to_4x4()
+                @ Matrix.Scale(self.s, 4))
         neck = Matrix.Translation((CO, 0, 0.002)) @ Euler((0, -rot[3], rot[4])).to_matrix().to_4x4()
         return root @ neck @ Matrix.Translation((self._dau_x(g["co"]), 0, 0.004))
 
@@ -397,7 +518,7 @@ class RuaNuoc:
         ball /= np.linalg.norm(ball, axis=1)[:, None]
         ring = np.radians(np.arange(0, 360, 15))
         shell = np.concatenate([np.stack([1.10 * A * np.cos(ring), 1.10 * B * np.sin(ring), 0 * ring], 1),
-                                ball * (0.082, 0.064, 0.024) + (0, 0, -0.012), [(-0.118, 0, -0.010), (0, 0, H * 1.07)]])
+                                ball * (0.082, 0.064, 0.024) + (0, 0, -0.012), [(-0.138 if self.gioi_tinh == "duc" else -0.118, 0, -0.010), (0, 0, H * 1.10)]])
         out = [np.repeat(shell[None], n, 0)]
         zero = np.zeros(n)
         neck = turn(zero, g["co_doc"], g["co_ngang"])
@@ -409,8 +530,10 @@ class RuaNuoc:
             r = turn(zero, g[f"{name}_nhac"], s * (base - g[f"{name}_quet"]))
             leg = np.concatenate([ball * (0.021 * size, 0.026 * size, 0.012) + (0.060 * size, 0, 0),
                                   ball * (0.030 * size, 0.022 * size, 0.014) + (0.030 * size, 0, 0)])
+            if self.gioi_tinh == "duc" and name in ("tt", "tp"):        # his long claws reach further
+                leg = np.concatenate([leg, [(0.106, k * 0.014, 0.001) for k in (-1, 0, 1)]])
             out.append(np.einsum("nij,nkj->nki", r, leg[None] * fold[:, None, None]) + (x, s * 0.047, -0.012))
-        local = np.concatenate(out, 1)
+        local = np.concatenate(out, 1) * self.s
         root = turn(g["nghieng"], g["nga"], g["huong"])
         return np.einsum("nij,nkj->nki", root, local) + np.stack([g["x"], g["y"], g["z"]], 1)[:, None]
 
@@ -435,6 +558,21 @@ class RuaNuoc:
             if worst < 5e-4:
                 break
         return worst
+
+    def giu_trong_chau(self, f0, f1, tam, rx, ry, day):
+        """Same idea for an oval basin: centre, inner half axes, floor height."""
+        for _ in range(6):
+            p = self._diem_bao(f0, f1)
+            q = np.sqrt(((p[:, :, 0] - tam[0]) / rx) ** 2 + ((p[:, :, 1] - tam[1]) / ry) ** 2)
+            i = q.argmax(1)
+            worst, rows = q.max(1), np.arange(len(p))
+            over = np.maximum(worst - 1, 0) / np.maximum(worst, 1e-6)
+            under = np.maximum(day + 0.001 - p[:, :, 2].min(1), 0)
+            if over.max() < 2e-3 and under.max() < 5e-4:
+                break
+            for k, axis, shift in (("x", 0, -(p[rows, i, 0] - tam[0]) * over), ("y", 1, -(p[rows, i, 1] - tam[1]) * over), ("z", 2, under)):
+                self.a[k][f0:f1 + 1] += _loc(shift, 2.0) * 1.15
+        return over.max()
 
     # ------------------------------------------------------------------ bake
     def ghi(self):
@@ -461,7 +599,7 @@ class RuaNuoc:
         if np.ptp(dull) > 0:
             frames = [f for f in range(self.n) if f % 6 == 0 and (dull[max(0, f - 6)] != dull[min(self.n - 1, f + 6)])]
             for part, mat in self.mat.items():
-                a, b = np.array(lin(MAU[part])), np.array(lin(MAU_XIN[part]))
+                a, b = np.array(lin(self.mau[part])), np.array(lin(MAU_XIN[part]))
                 sock = nut(mat, "ShaderNodeRGB").outputs[0]
                 for f in [0, *frames]:
                     sock.default_value = a + (b - a) * dull[f]

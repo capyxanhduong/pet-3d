@@ -1,223 +1,515 @@
 {
  "episode": "tap01_rua",
  "fps": 30,
- "duration_sec": 113.84,
- "total_frames": 3416,
+ "duration_sec": 132.304,
+ "total_frames": 3970,
  "mock_voice": false,
  "main": "canh_chinh",
  "beats": [
   {
    "id": 1,
-   "text": "Mua một bé rùa nhỏ về, người ta đưa cho cái chậu nhựa bé xíu có cây dừa ở giữa.",
+   "text": "Bạn mua một bé rùa nhỏ về, thả thẳng vào cái lavabo,",
    "start_frame": 0,
-   "end_frame": 139,
-   "goc_may": "goc_toan_canh, đẩy 0,8 s sà sát chậu rồi vòng trái sang phải",
-   "hanh_dong_thu": "Cào thành chậu, trượt xuống, chạy vòng quanh đảo dừa",
-   "bien_co": "Chậu nhựa tí hon, rùa không quay nổi người"
+   "end_frame": 75,
+   "goc_may": "3/4 cao, lượn vào lòng chậu",
+   "hanh_dong_thu": "Đạp chân giữa không, rơi tòm xuống chậu",
+   "bien_co": "Vòi đang chảy, sóng tròn loang ra"
   },
   {
    "id": 2,
-   "text": "Thả vào chưa đầy hai phút, nó đã cào thành chậu loạn xạ vì nước nông đến mức muốn bơi cũng không được.",
-   "start_frame": 152,
-   "end_frame": 313,
-   "goc_may": "Vòng cung ôm chậu, nâng góc nhìn vào lòng chậu",
-   "hanh_dong_thu": "Dựng người cào loạn xạ, trượt 5 lần",
-   "bien_co": "Dấu chấm than bật cạnh đầu"
+   "text": "xả nước ngập bồn cho nó chơi.",
+   "start_frame": 80,
+   "end_frame": 127,
+   "goc_may": "Hạ dần sát mặt nước",
+   "hanh_dong_thu": "Bò rồi nổi lên bơi",
+   "bien_co": "Nước dâng đầy chậu, vòi tắt"
   },
   {
    "id": 3,
-   "text": "Đổi ngay sang bể kính lớn, đổ nước sâu hơn cho nó vùng vẫy.",
-   "start_frame": 332,
-   "end_frame": 440,
-   "goc_may": "Bay lùi mở rộng đón bể hạ xuống",
-   "hanh_dong_thu": "Được nhấc lên quẫy chân, rơi tùm xuống nước",
-   "bien_co": "Chậu trượt đi, bể kính hạ xuống, nước dâng"
+   "text": "Mới đầu nó khoái lắm, bơi tung tăng vòng quanh cực kỳ vui vẻ.",
+   "start_frame": 133,
+   "end_frame": 231,
+   "goc_may": "Vòng cung ngược chiều bơi",
+   "hanh_dong_thu": "Bơi ba vòng tung tăng",
+   "bien_co": "Quay đủ ba vòng quanh chậu"
   },
   {
    "id": 4,
-   "text": "Ban đầu thì khoái lắm, bơi tung tăng khắp bể.",
-   "start_frame": 452,
-   "end_frame": 532,
-   "goc_may": "goc_can_mat_cat, lướt ngang theo đường bơi",
-   "hanh_dong_thu": "Bơi vòng khắp bể, đạp chân nhanh",
-   "bien_co": "Gợn sóng và giọt nước bắn"
+   "text": "Nhưng chỉ vài phút sau là chán ngắt,",
+   "start_frame": 240,
+   "end_frame": 293,
+   "goc_may": "Đẩy gần dần",
+   "hanh_dong_thu": "Bơi chậm, mắt lim dim",
+   "bien_co": "Mí mắt sụp xuống"
   },
   {
    "id": 5,
-   "text": "Nhưng chưa được bao lâu, hai chân nó mỏi nhừ, bám mãi vào vách kính trơn tuột mà không có chỗ nào đứng thở.",
-   "start_frame": 547,
-   "end_frame": 728,
-   "goc_may": "Áp sát mặt kính trước, vòng theo cú trượt",
-   "hanh_dong_thu": "Đạp chậm dần, bám kính rồi tụt xuống 3 lần",
-   "bien_co": "Mắt lim dim, nhãn Thiếu chỗ nghỉ"
+   "text": "bơi hai sải đã cụng đầu đụng thành sứ vì cái bồn quá nhỏ.",
+   "start_frame": 296,
+   "end_frame": 392,
+   "goc_may": "Cận góc phải thành sứ",
+   "hanh_dong_thu": "Đạp hai sải, cụng đầu hai lần, đạp tại chỗ",
+   "bien_co": "Đầu dội lại, dấu chấm than"
   },
   {
    "id": 6,
-   "text": "Rùa nước vẫn thở bằng phổi, bơi mãi không nghỉ là kiệt sức ngay.",
-   "start_frame": 743,
-   "end_frame": 857,
-   "goc_may": "Nâng theo cổ rùa lên mặt nước",
-   "hanh_dong_thu": "Ngẩng cổ há miệng thở dốc",
-   "bien_co": "Đầu nhô khỏi mặt nước"
+   "text": "Bạn đổi ngay sang bể kính lớn 1m2,",
+   "start_frame": 403,
+   "end_frame": 459,
+   "goc_may": "Cắt sang goc_toan_canh, đẩy tới",
+   "hanh_dong_thu": "Được thả xuống, đạp chân, chạm đáy",
+   "bien_co": "Bể 1,2 m trong phòng, nhãn 1,2 m"
   },
   {
    "id": 7,
-   "text": "Thả vào một bãi phơi nắng có dốc leo, nó lập tức trèo lên nằm bẹp, nhưng cứ co rụt cổ lại, mai thì dần xỉn màu.",
-   "start_frame": 881,
-   "end_frame": 1100,
-   "goc_may": "goc_cheo phải, bám lưng rùa lên dốc rồi vòng ra trước đầu",
-   "hanh_dong_thu": "Bò lên dốc, nằm bẹp, rụt cổ run rẩy",
-   "bien_co": "Bãi nắng rơi vào bể, mai chuyển xám, 24°C"
+   "text": "đổ nước sâu gấp đôi chiều dài mai,",
+   "start_frame": 463,
+   "end_frame": 509,
+   "goc_may": "Hạ xuống ngang mực nước",
+   "hanh_dong_thu": "Bò rồi nổi dần theo nước",
+   "bien_co": "Mực nước dâng gấp bốn lần"
   },
   {
    "id": 8,
-   "text": "Hóa ra, ở trong phòng kính thiếu hẳn hai thứ, hơi ấm để tiêu hóa và tia UVB giúp cứng mai.",
-   "start_frame": 1123,
-   "end_frame": 1317,
-   "goc_may": "Vòng chậm quanh bãi",
-   "hanh_dong_thu": "Thò đầu ngó rồi rụt lại, run",
-   "bien_co": "Mai xám xỉn"
+   "text": "để lỡ có lật ngửa nó vẫn tự xoay người lại được.",
+   "start_frame": 513,
+   "end_frame": 581,
+   "goc_may": "goc_can_mat_cat, bám sát thân",
+   "hanh_dong_thu": "Lật ngửa, quẫy chân, tự xoay lại",
+   "bien_co": "Bụng vàng ngửa lên rồi úp xuống"
   },
   {
    "id": 9,
-   "text": "Kẹp thêm chiếc đèn sưởi chiếu thẳng xuống bãi đá, vừa ấm lên 32 độ, bé rùa lập tức duỗi thẳng cả hai chân sau ra phơi nắng cực kỳ thoải mái.",
-   "start_frame": 1337,
-   "end_frame": 1576,
-   "goc_may": "Ngước lên đón đèn, trượt theo chùm sáng, vòng ra góc sau",
-   "hanh_dong_thu": "Thò đầu, duỗi thẳng hai chân sau kiểu siêu nhân",
-   "bien_co": "Đèn sáng, mai xanh lại, 26°C và 32°C"
+   "text": "Vậy là có bể bơi.",
+   "start_frame": 589,
+   "end_frame": 622,
+   "goc_may": "Lùi mở rộng",
+   "hanh_dong_thu": "Bơi vòng thoải mái",
+   "bien_co": "Khoảng nước rộng quanh rùa"
   },
   {
    "id": 10,
-   "text": "Tiện tay thả mấy viên thức ăn ngay trên bãi cạn cho nó ăn.",
-   "start_frame": 1590,
-   "end_frame": 1678,
-   "goc_may": "Vồng lên goc_tu_tren",
-   "hanh_dong_thu": "Thu chân, cúi nhìn thức ăn",
-   "bien_co": "Năm viên cám rơi xuống bãi"
+   "text": "Nhưng vừa phóng được mấy vòng, hai chân nó đã mỏi nhừ,",
+   "start_frame": 632,
+   "end_frame": 710,
+   "goc_may": "goc_cheo gần, đuổi theo",
+   "hanh_dong_thu": "Phóng một vòng rồi đạp chậm hẳn",
+   "bien_co": "Tốc độ bơi tụt, mắt lim dim"
   },
   {
    "id": 11,
-   "text": "Nhưng lạ chưa, nó ngoạm vào. Rồi cứ lắc đầu, cố nuốt mãi không trôi.",
-   "start_frame": 1690,
-   "end_frame": 1823,
-   "goc_may": "Từ trên hạ dần sát đầu",
-   "hanh_dong_thu": "Ngoạm viên cám, lắc đầu mạnh, nhả ra",
-   "bien_co": "Dấu ✖ cạnh đầu, viên cám văng ra"
+   "text": "bám mãi vào vách kính trượt tuột xuống.",
+   "start_frame": 715,
+   "end_frame": 767,
+   "goc_may": "Áp sát mặt kính trước",
+   "hanh_dong_thu": "Áp bụng vào kính, trượt ba nấc",
+   "bien_co": "Rùa tuột dọc mặt kính"
   },
   {
    "id": 12,
-   "text": "Bởi vì rùa nước gần như không có nước bọt, nó phải gắp đồ ăn nhảy tùm xuống nước mới nuốt nổi.",
-   "start_frame": 1837,
-   "end_frame": 1991,
-   "goc_may": "Chúi theo cú nhảy xuống goc_can_mat_cat",
-   "hanh_dong_thu": "Ngoạm lại, xoay người nhảy tùm xuống nước, nuốt",
-   "bien_co": "Bọt nước và vòng sóng"
+   "text": "Rùa nước vẫn thở bằng phổi, không có chỗ đứng nghỉ là kiệt sức ngay.",
+   "start_frame": 767,
+   "end_frame": 871,
+   "goc_may": "Nâng lên mặt nước, vòng quanh đầu",
+   "hanh_dong_thu": "Ngoi đầu há miệng thở dốc",
+   "bien_co": "Đầu nhô khỏi mặt nước, nhãn Thở bằng phổi, dấu x"
   },
   {
    "id": 13,
-   "text": "Mọi thứ tưởng đã ổn, nhưng chỉ hai ngày sau, nước trong bể chuyển xanh đục ngầu, bốc mùi hôi rình vì nó ăn và đi vệ sinh ngay trong đó.",
-   "start_frame": 2015,
-   "end_frame": 2263,
-   "goc_may": "Lùi ra mặt cắt rộng khoe cả bể",
-   "hanh_dong_thu": "Bơi uể oải, ngoi đầu lắc lắc tránh mùi",
-   "bien_co": "Ngày đêm chớp hai lần, nước chuyển xanh đục, sóng mùi"
+   "text": "Bạn xây vào bể một đảo phơi nắng có dốc nhám chống trượt,",
+   "start_frame": 885,
+   "end_frame": 962,
+   "goc_may": "Lùi ra 3/4 phải",
+   "hanh_dong_thu": "Bơi vòng ra rồi trèo dốc",
+   "bien_co": "Đảo đá rơi vào góc phải"
   },
   {
    "id": 14,
-   "text": "Gắn ngay một bộ lọc nước, rải thêm ít đá cuội thật to, nhớ là phải to hơn đầu nó để khỏi nuốt nhầm.",
-   "start_frame": 2284,
-   "end_frame": 2460,
-   "goc_may": "Lướt sang trái đón máy lọc, rồi dọc đáy bể theo đá",
-   "hanh_dong_thu": "Quay xem đá rơi, chúi đầu hít thử đá",
-   "bien_co": "Máy lọc gắn vào, 8 viên đá to rơi"
+   "text": "kẹp thêm đèn sưởi 32 độ và đèn UVB.",
+   "start_frame": 963,
+   "end_frame": 1031,
+   "goc_may": "Nâng theo hai chụp đèn",
+   "hanh_dong_thu": "Bò lên mặt đảo, ngước nhìn đèn",
+   "bien_co": "Đèn đỏ rồi đèn trắng kẹp vào, bật sáng"
   },
   {
    "id": 15,
-   "text": "Dòng nước xoay nhẹ một lúc là trong vắt trở lại.",
-   "start_frame": 2471,
-   "end_frame": 2550,
-   "goc_may": "Lùi mở rộng khi nước trong dần",
-   "hanh_dong_thu": "Bơi vòng vui vẻ",
-   "bien_co": "Nước từ đục thành trong vắt"
+   "text": "Vừa ấm lên, nó duỗi thẳng cả hai chân sau ra phơi nắng cực kỳ khoan khoái.",
+   "start_frame": 1040,
+   "end_frame": 1146,
+   "goc_may": "Hạ sát ngang mặt đảo",
+   "hanh_dong_thu": "Duỗi thẳng hai chân sau, đung đưa cổ",
+   "bien_co": "Tư thế siêu nhân giữa hai chùm sáng"
   },
   {
    "id": 16,
-   "text": "Tưởng thế là xong, nhưng ngay đêm hôm đó, bé rùa bất ngờ trèo lên bãi đá, bám luôn vào dây máy lọc, rồi đu vọt qua mép bể trốn ra ngoài.",
-   "start_frame": 2569,
-   "end_frame": 2821,
-   "goc_may": "Vòng theo quỹ đạo leo, vượt mép bể cùng rùa",
-   "hanh_dong_thu": "Lén bò lên bãi, bám dây, đu qua mép, rơi bộp",
-   "bien_co": "Phòng tối, đèn tắt, rùa ra ngoài"
+   "text": "Thế là có chỗ nghỉ.",
+   "start_frame": 1150,
+   "end_frame": 1186,
+   "goc_may": "Lượn ngang thân rùa",
+   "hanh_dong_thu": "Nhịp chân sau, lắc cổ",
+   "bien_co": "Mắt lim dim trong nắng"
   },
   {
    "id": 17,
-   "text": "Rùa nhìn chậm chạp vậy thôi, chứ leo trèo cực đỉnh.",
-   "start_frame": 2835,
-   "end_frame": 2926,
-   "goc_may": "Lướt theo rùa trên mặt tủ",
-   "hanh_dong_thu": "Bò thật nhanh vòng quanh chậu cây",
-   "bien_co": "Rùa ở ngoài bể"
+   "text": "Nhưng rùa ăn ngay trong nước lại thải bẩn gấp ba lần cá.",
+   "start_frame": 1195,
+   "end_frame": 1273,
+   "goc_may": "Chúi theo cú nhảy",
+   "hanh_dong_thu": "Nhảy xuống nước, đớp hai viên, thải phân",
+   "bien_co": "Thức ăn và chất thải chìm xuống"
   },
   {
    "id": 18,
-   "text": "Lắp thêm tấm nắp lưới thoáng lên trên, ánh đèn vẫn lọt qua được, mà đường thoát thì bịt kín.",
-   "start_frame": 2939,
-   "end_frame": 3089,
-   "goc_may": "Vòng lên mép trên đón nắp lưới",
-   "hanh_dong_thu": "Về lại bãi, ngước nhìn đèn",
-   "bien_co": "Trời sáng, nắp lưới đậy, tia sáng xuyên lưới"
+   "text": "Hai ngày sau, nước chuyển xanh đục ngầu bốc mùi.",
+   "start_frame": 1278,
+   "end_frame": 1353,
+   "goc_may": "goc_can_mat_cat lùi rồi tiến",
+   "hanh_dong_thu": "Bơi uể oải, ngoi đầu lắc tránh mùi",
+   "bien_co": "Ngày đêm chớp hai lần, nước chuyển xanh đục"
   },
   {
    "id": 19,
-   "text": "Thử leo một lần, thấy hết lối, nó ngoan ngoãn quay về bãi đá ngủ khò.",
-   "start_frame": 3101,
-   "end_frame": 3230,
-   "goc_may": "Bám cú leo rồi quay về bãi",
-   "hanh_dong_thu": "Đứng thẳng húc đầu vào lưới, rụt cổ, bò về, nhắm mắt",
-   "bien_co": "Đầu cụng lưới ba lần, tim bay"
+   "text": "Bạn lắp bộ lọc công suất lớn có ống xả tạo dòng,",
+   "start_frame": 1360,
+   "end_frame": 1430,
+   "goc_may": "Lướt sang trái đón máy lọc",
+   "hanh_dong_thu": "Bơi né ra xem",
+   "bien_co": "Máy lọc gắn vào, sóng loang"
   },
   {
    "id": 20,
-   "text": "Và từ cái chậu nhựa chật chội ban đầu, giờ bé rùa đã có cả một khu nghỉ dưỡng trong phòng.",
-   "start_frame": 3242,
-   "end_frame": 3406,
-   "goc_may": "Bay lùi chậm về goc_toan_canh",
-   "hanh_dong_thu": "Ngủ, thở nhẹ, duỗi chân",
+   "text": "rải thêm đá cuội to hơn đầu nó để khỏi nuốt nhầm.",
+   "start_frame": 1433,
+   "end_frame": 1507,
+   "goc_may": "Lướt thấp dọc hàng đá",
+   "hanh_dong_thu": "Quay nhìn đá rơi, chúi đầu hít thử",
+   "bien_co": "Chín viên đá to rơi, đầu nhỏ hơn đá"
+  },
+  {
+   "id": 21,
+   "text": "Vậy là có nước sạch.",
+   "start_frame": 1507,
+   "end_frame": 1544,
+   "goc_may": "Lùi mở rộng",
+   "hanh_dong_thu": "Bơi vòng khoan khoái",
+   "bien_co": "Nước trong vắt trở lại"
+  },
+  {
+   "id": 22,
+   "text": "Thấy nó nằm một mình hơi buồn,",
+   "start_frame": 1552,
+   "end_frame": 1598,
+   "goc_may": "Nhìn chếch xuống đáy bể",
+   "hanh_dong_thu": "Lặn xuống đáy, gục đầu, lắc nhẹ",
+   "bien_co": "Một mình giữa hàng đá"
+  },
+  {
+   "id": 23,
+   "text": "bạn mua thêm một bé rùa cái thả vào làm bạn.",
+   "start_frame": 1598,
+   "end_frame": 1663,
+   "goc_may": "Lùi ra đón cú thả",
+   "hanh_dong_thu": "Rùa cái rơi tùm, rùa đực giật mình quay lại",
+   "bien_co": "Con thứ hai xuất hiện, nước bắn"
+  },
+  {
+   "id": 24,
+   "text": "Vừa chạm mặt, con rùa đực lập tức bơi chặn trước đầu rùa cái,",
+   "start_frame": 1672,
+   "end_frame": 1753,
+   "goc_may": "Lao vào giữa hai cái đầu",
+   "hanh_dong_thu": "Rùa cái né sang, rùa đực bơi chặn",
+   "bien_co": "Hai mũi đối nhau"
+  },
+  {
+   "id": 25,
+   "text": "duỗi hai chân trước ra rồi rung bộ móng dài bần bật ngay sát mặt đối phương.",
+   "start_frame": 1756,
+   "end_frame": 1864,
+   "goc_may": "Siêu cận, vòng nhẹ",
+   "hanh_dong_thu": "Rùa đực duỗi thẳng tay, rung móng sát mặt",
+   "bien_co": "Móng dài rung bần bật"
+  },
+  {
+   "id": 26,
+   "text": "Trông cứ như đang vẫy tay chào.",
+   "start_frame": 1867,
+   "end_frame": 1910,
+   "goc_may": "Vòng sang bên kia",
+   "hanh_dong_thu": "Rùa cái rụt cổ, chớp mắt",
+   "bien_co": "Rùa cái chớp mắt liên tục"
+  },
+  {
+   "id": 27,
+   "text": "Thật ra đó là điệu múa tán tỉnh kinh điển của rùa đực.",
+   "start_frame": 1915,
+   "end_frame": 1994,
+   "goc_may": "Vòng ngược lại, tiến gần",
+   "hanh_dong_thu": "Rung móng nhịp dồn, lắc lư",
+   "bien_co": "Trái tim bay lên"
+  },
+  {
+   "id": 28,
+   "text": "Tưởng hai đứa thân nhau rồi, ai ngờ lên đảo phơi nắng,",
+   "start_frame": 2002,
+   "end_frame": 2084,
+   "goc_may": "goc_cheo, bám theo dốc",
+   "hanh_dong_thu": "Rùa cái trèo trước, rùa đực bám đuôi",
+   "bien_co": "Cả hai rời mặt nước"
+  },
+  {
+   "id": 29,
+   "text": "một con cứ trèo tót lên lưng con kia nằm đè lên.",
+   "start_frame": 2086,
+   "end_frame": 2153,
+   "goc_may": "Tiến sát mặt đảo",
+   "hanh_dong_thu": "Rùa đực trèo lên lưng rùa cái",
+   "bien_co": "Hai cái mai chồng lên nhau"
+  },
+  {
+   "id": 30,
+   "text": "Trông thì dễ thương đấy, nhưng sai rồi. Đó là cách chúng giành nắng và đè bẹp đối thủ.",
+   "start_frame": 2161,
+   "end_frame": 2289,
+   "goc_may": "Vòng cung quanh cặp rùa",
+   "hanh_dong_thu": "Con trên vươn cổ, con dưới ngọ nguậy",
+   "bien_co": "Nhãn Tranh nắng, dấu x"
+  },
+  {
+   "id": 31,
+   "text": "Còn bên dưới vừa bị che hết tiêu UVB, vừa dễ bị cắn đuôi.",
+   "start_frame": 2292,
+   "end_frame": 2385,
+   "goc_may": "Ghé sát con bên dưới",
+   "hanh_dong_thu": "Con dưới rụt cổ, con trên cúi đớp",
+   "bien_co": "Mai con dưới xỉn màu"
+  },
+  {
+   "id": 32,
+   "text": "Bạn dựng thêm một đảo đá thứ hai, kèm khúc lũa lớn chắn tầm nhìn ở giữa, để mỗi đứa có góc riêng.",
+   "start_frame": 2392,
+   "end_frame": 2530,
+   "goc_may": "Vút lên cao, nhìn chếch xuống",
+   "hanh_dong_thu": "Rùa đực nhảy xuống, bơi sang đảo trái",
+   "bien_co": "Đảo thứ hai và khúc lũa rơi vào"
+  },
+  {
+   "id": 33,
+   "text": "Thế là hòa bình.",
+   "start_frame": 2531,
+   "end_frame": 2563,
+   "goc_may": "goc_tu_tren nghiêng, trôi nhẹ",
+   "hanh_dong_thu": "Mỗi con duỗi chân trên đảo riêng",
+   "bien_co": "Hai đảo, hai chùm sáng"
+  },
+  {
+   "id": 34,
+   "text": "Vài tuần sau, mọi thứ đang êm, thì con rùa cái bỗng bỏ ăn,",
+   "start_frame": 2579,
+   "end_frame": 2666,
+   "goc_may": "Cắt sang thấp, chiều tà",
+   "hanh_dong_thu": "Rùa cái bơi qua lại, quay mặt khỏi thức ăn",
+   "bien_co": "Trời hoàng hôn, thức ăn còn nguyên"
+  },
+  {
+   "id": 35,
+   "text": "bơi đập kính điên cuồng,",
+   "start_frame": 2672,
+   "end_frame": 2704,
+   "goc_may": "Lướt ngang theo mặt kính",
+   "hanh_dong_thu": "Lao dọc kính, húc liên tục",
+   "bien_co": "Dấu chấm than"
+  },
+  {
+   "id": 36,
+   "text": "rồi trèo lên đảo, dùng hai chân sau cào liên tục vào mặt đá cứng ngắt.",
+   "start_frame": 2706,
+   "end_frame": 2798,
+   "goc_may": "Bám theo lên đảo",
+   "hanh_dong_thu": "Trèo dốc, cào hai chân sau",
+   "bien_co": "Trời sáng dần, chân cào trên đá"
+  },
+  {
+   "id": 37,
+   "text": "Bạn tưởng nó đòi trốn.",
+   "start_frame": 2804,
+   "end_frame": 2840,
+   "goc_may": "Cận thấp sau chân",
+   "hanh_dong_thu": "Cào dồn, ngoái đầu lại",
+   "bien_co": "Thân rung theo nhịp cào"
+  },
+  {
+   "id": 38,
+   "text": "Không phải đâu, nó đang mang trứng và tìm đất mềm để đào hố đẻ.",
+   "start_frame": 2840,
+   "end_frame": 2939,
+   "goc_may": "Vòng ra mặt rồi trở lại chân",
+   "hanh_dong_thu": "Lắc đầu, há miệng rặn, cào tiếp",
+   "bien_co": "Nhãn Tìm đất đẻ trứng"
+  },
+  {
+   "id": 39,
+   "text": "Nếu không có chỗ đào, trứng sẽ kẹt lại trong bụng cực kỳ nguy hiểm.",
+   "start_frame": 2947,
+   "end_frame": 3036,
+   "goc_may": "Tiến chậm lên mặt",
+   "hanh_dong_thu": "Cào kiệt sức, mắt lim dim",
+   "bien_co": "Mí mắt sụp, nhịp cào nhanh hơn"
+  },
+  {
+   "id": 40,
+   "text": "Bạn lắp ngay một khay cát trộn đất ẩm sâu 20 phân sát mép đảo,",
+   "start_frame": 3046,
+   "end_frame": 3138,
+   "goc_may": "Lùi ra 3/4",
+   "hanh_dong_thu": "Quay lại ngó khay",
+   "bien_co": "Khay cát thả xuống sát đảo, nhãn Sâu 20 cm"
+  },
+  {
+   "id": 41,
+   "text": "che nhẹ cho kín đáo, rồi lui ra không làm phiền.",
+   "start_frame": 3140,
+   "end_frame": 3214,
+   "goc_may": "Lùi dần ra xa",
+   "hanh_dong_thu": "Vươn cổ nhìn quanh",
+   "bien_co": "Mái che hạ xuống"
+  },
+  {
+   "id": 42,
+   "text": "Rùa cái lập tức bò sang, dùng hai chân sau đào một cái hố tròn vo,",
+   "start_frame": 3226,
+   "end_frame": 3318,
+   "goc_may": "goc_can_mat_cat tại khay",
+   "hanh_dong_thu": "Lùi vào cát, hai chân sau đào",
+   "bien_co": "Hố sâu dần qua mặt cắt, cát bắn"
+  },
+  {
+   "id": 43,
+   "text": "đẻ từng quả trứng trắng nhỏ,",
+   "start_frame": 3323,
+   "end_frame": 3365,
+   "goc_may": "Áp sát miệng hố",
+   "hanh_dong_thu": "Rặn từng nhịp",
+   "bien_co": "Năm quả trứng rơi từng quả"
+  },
+  {
+   "id": 44,
+   "text": "rồi cẩn thận lấp cát lại phẳng lì.",
+   "start_frame": 3367,
+   "end_frame": 3416,
+   "goc_may": "Lùi nhẹ, vòng trái",
+   "hanh_dong_thu": "Gạt cát, vỗ phẳng",
+   "bien_co": "Hố lấp đầy, mặt cát phẳng"
+  },
+  {
+   "id": 45,
+   "text": "Vậy là có ổ trứng.",
+   "start_frame": 3422,
+   "end_frame": 3457,
+   "goc_may": "Nâng nhẹ",
+   "hanh_dong_thu": "Vươn cổ ngoái nhìn",
+   "bien_co": "Khay cát phẳng dưới mái che"
+  },
+  {
+   "id": 46,
+   "text": "Còn anh rùa đực vẫn lảng vảng định trêu tiếp,",
+   "start_frame": 3466,
+   "end_frame": 3526,
+   "goc_may": "Lùi ra cả bể",
+   "hanh_dong_thu": "Rùa đực nhảy xuống, bơi qua bơi lại dò xét",
+   "bien_co": "Nước bắn bên trái"
+  },
+  {
+   "id": 47,
+   "text": "nên bạn tạm thả vách ngăn lưới thoáng tách riêng ra",
+   "start_frame": 3526,
+   "end_frame": 3597,
+   "goc_may": "Lướt phải theo vách",
+   "hanh_dong_thu": "Rùa đực húc vào lưới, đạp tại chỗ",
+   "bien_co": "Vách lưới hạ xuống chia đôi bể"
+  },
+  {
+   "id": 48,
+   "text": "cho cô vợ nghỉ ngơi và bồi bổ thêm canxi.",
+   "start_frame": 3597,
+   "end_frame": 3661,
+   "goc_may": "Tiến vào đảo phải",
+   "hanh_dong_thu": "Rùa cái vươn cổ gặm mai mực",
+   "bien_co": "Mai mực trắng rơi xuống cạnh rùa"
+  },
+  {
+   "id": 49,
+   "text": "Vài hôm sau, rùa cái khỏe re lên đảo, duỗi chân phơi nắng bên dòng nước trong veo.",
+   "start_frame": 3664,
+   "end_frame": 3790,
+   "goc_may": "Cắt sang cận, vòng quanh rùa cái",
+   "hanh_dong_thu": "Ngẩng cổ, duỗi hai chân sau",
+   "bien_co": "Trời sáng, nước trong"
+  },
+  {
+   "id": 50,
+   "text": "Từ một cái bể trống trơn, giờ thành hẳn khu nghỉ dưỡng có cả phòng sinh riêng ngay trong phòng.",
+   "start_frame": 3797,
+   "end_frame": 3927,
+   "goc_may": "Bay lùi về goc_toan_canh",
+   "hanh_dong_thu": "Hai con duỗi chân phơi nắng",
    "bien_co": "Toàn cảnh khu nghỉ dưỡng hoàn chỉnh"
+  },
+  {
+   "id": 51,
+   "text": "Vậy mà hồi đầu...",
+   "start_frame": 3935,
+   "end_frame": 3966,
+   "goc_may": "Cắt về lavabo, bay vào đúng khung mở đầu",
+   "hanh_dong_thu": "Rùa đực lại đạp chân trên miệng chậu",
+   "bien_co": "Vòi lại chảy, nối vào khung 1"
   }
  ],
  "emphasis": [
-  "chậu",
-  "dừa",
-  "loạn",
-  "xạ",
-  "kính",
-  "sâu",
+  "lavabo",
+  "chán",
+  "cụng",
+  "1m2",
+  "lật",
+  "ngửa",
   "mỏi",
   "nhừ",
   "phổi",
   "kiệt",
   "sức",
-  "nắng",
-  "rụt",
-  "xỉn",
-  "UVB",
   "32",
   "độ",
-  "siêu",
-  "lắc",
-  "tùm",
+  "UVB",
+  "duỗi",
   "đục",
   "ngầu",
-  "rình",
+  "mùi",
   "lọc",
-  "cuội",
   "to",
-  "trốn",
-  "đỉnh",
+  "đầu",
+  "chặn",
+  "rung",
+  "móng",
+  "múa",
+  "tán",
+  "tỉnh",
+  "đè",
+  "sai",
+  "cắn",
+  "lũa",
+  "hòa",
+  "bình",
+  "đập",
+  "cào",
+  "trứng",
+  "20",
+  "phân",
+  "cát",
+  "phẳng",
+  "vách",
   "lưới",
-  "khò",
+  "canxi",
   "nghỉ",
   "dưỡng"
  ],
@@ -225,3186 +517,3725 @@
   {
    "type": "bieu_tuong",
    "ky_hieu": "cham_than",
-   "start_frame": 14,
-   "end_frame": 60,
+   "start_frame": 331,
+   "end_frame": 379,
    "duong_di": [
     [
-     774.8,
-     735.0
+     739.4,
+     684.2
     ],
     [
-     777.2,
-     729.1
+     707.3,
+     671.9
     ],
     [
-     779.0,
-     723.5
+     669.7,
+     653.7
     ],
     [
-     780.3,
-     718.2
+     643.7,
+     640.0
     ],
     [
-     781.1,
-     713.5
+     630.1,
+     634.4
     ],
     [
-     781.6,
-     709.5
+     617.9,
+     633.5
     ],
     [
-     781.9,
-     706.4
+     608.1,
+     633.2
     ],
     [
-     782.1,
-     704.2
+     606.2,
+     634.6
     ],
     [
-     782.4,
-     702.8
+     611.7,
+     636.9
     ],
     [
-     782.6,
-     701.8
+     619.3,
+     639.5
     ],
     [
-     782.6,
-     701.2
+     627.9,
+     643.5
     ],
     [
-     782.6,
-     699.9
+     636.4,
+     651.1
     ],
     [
-     782.6,
-     697.4
+     642.8,
+     664.0
     ],
     [
-     782.8,
-     693.5
+     645.5,
+     680.9
     ],
     [
-     783.0,
+     647.7,
+     694.4
+    ],
+    [
+     651.4,
+     702.3
+    ],
+    [
+     656.3,
+     703.9
+    ],
+    [
+     660.0,
+     701.6
+    ],
+    [
+     659.5,
+     699.6
+    ],
+    [
+     660.6,
+     691.9
+    ],
+    [
+     661.3,
+     690.1
+    ],
+    [
+     667.5,
+     688.1
+    ],
+    [
+     677.6,
+     685.7
+    ],
+    [
+     689.9,
+     682.5
+    ],
+    [
+     702.4,
+     678.4
+    ],
+    [
+     713.6,
+     673.5
+    ],
+    [
+     723.0,
+     668.3
+    ],
+    [
+     730.3,
+     663.5
+    ],
+    [
+     736.2,
+     660.0
+    ],
+    [
+     724.8,
+     656.5
+    ],
+    [
+     689.1,
+     648.3
+    ],
+    [
+     645.9,
+     634.0
+    ],
+    [
+     616.1,
+     623.3
+    ],
+    [
+     601.2,
+     619.8
+    ],
+    [
+     588.4,
+     621.1
+    ],
+    [
+     579.1,
+     621.8
+    ],
+    [
+     579.8,
+     622.6
+    ],
+    [
+     589.2,
+     622.4
+    ],
+    [
+     600.6,
+     621.6
+    ],
+    [
+     613.4,
+     621.8
+    ],
+    [
+     627.0,
+     627.2
+    ],
+    [
+     640.4,
+     638.2
+    ],
+    [
+     651.6,
+     654.6
+    ],
+    [
+     659.8,
+     671.1
+    ],
+    [
+     666.1,
+     683.6
+    ],
+    [
+     672.4,
      688.6
     ],
     [
-     783.3,
-     683.1
+     678.7,
+     685.2
     ],
     [
-     789.1,
-     685.3
-    ],
-    [
-     802.2,
-     700.3
-    ],
-    [
-     817.8,
-     722.7
-    ],
-    [
-     831.5,
-     746.5
-    ],
-    [
-     840.9,
-     764.9
-    ],
-    [
-     844.6,
-     770.9
-    ],
-    [
-     845.1,
-     768.7
-    ],
-    [
-     845.5,
-     767.1
-    ],
-    [
-     845.7,
-     766.0
-    ],
-    [
-     845.9,
-     765.7
-    ],
-    [
-     845.4,
-     764.6
-    ],
-    [
-     843.8,
-     761.5
-    ],
-    [
-     841.2,
-     756.8
-    ],
-    [
-     837.6,
-     751.0
-    ],
-    [
-     832.9,
-     744.3
-    ],
-    [
-     827.4,
-     736.8
-    ],
-    [
-     820.9,
-     728.5
-    ],
-    [
-     813.9,
-     719.8
-    ],
-    [
-     806.5,
-     710.7
-    ],
-    [
-     799.3,
-     701.7
-    ],
-    [
-     793.1,
-     693.2
-    ],
-    [
-     788.4,
-     685.9
-    ],
-    [
-     794.1,
-     693.8
-    ],
-    [
-     807.8,
-     714.6
-    ],
-    [
-     824.4,
-     742.3
-    ],
-    [
-     839.7,
-     770.4
-    ],
-    [
-     851.1,
-     791.5
-    ],
-    [
-     857.3,
-     798.4
-    ],
-    [
-     860.5,
-     795.6
-    ],
-    [
-     863.5,
-     792.5
-    ]
-   ]
-  },
-  {
-   "type": "bieu_tuong",
-   "ky_hieu": "cham_than",
-   "start_frame": 248,
-   "end_frame": 308,
-   "duong_di": [
-    [
-     688.5,
-     746.2
-    ],
-    [
-     693.9,
-     741.6
-    ],
-    [
-     699.2,
-     736.0
-    ],
-    [
-     703.8,
-     729.4
-    ],
-    [
-     707.4,
-     722.3
-    ],
-    [
-     714.4,
-     727.0
-    ],
-    [
-     726.3,
-     750.2
-    ],
-    [
-     739.2,
-     783.7
-    ],
-    [
-     749.5,
-     818.8
-    ],
-    [
-     755.2,
-     846.5
-    ],
-    [
-     754.9,
-     857.8
-    ],
-    [
-     750.6,
-     858.3
-    ],
-    [
-     744.8,
-     859.3
-    ],
-    [
-     737.9,
-     860.8
-    ],
-    [
-     730.1,
-     862.7
-    ],
-    [
-     721.5,
-     863.0
-    ],
-    [
-     712.3,
-     860.0
-    ],
-    [
-     703.3,
-     854.4
-    ],
-    [
-     695.1,
-     846.7
-    ],
-    [
-     688.3,
-     837.0
-    ],
-    [
-     683.1,
-     825.4
-    ],
-    [
-     679.8,
-     811.9
-    ],
-    [
-     678.1,
-     797.1
-    ],
-    [
-     678.1,
-     781.5
-    ],
-    [
-     679.8,
-     766.4
-    ],
-    [
-     683.1,
-     753.0
-    ],
-    [
-     687.8,
-     742.6
-    ],
-    [
-     693.6,
-     736.1
-    ],
-    [
-     700.1,
-     734.2
-    ],
-    [
-     706.0,
-     734.6
-    ],
-    [
-     710.1,
-     734.6
-    ],
-    [
-     712.0,
-     733.9
-    ],
-    [
-     711.5,
-     732.4
-    ],
-    [
-     708.9,
-     730.4
-    ],
-    [
-     704.2,
-     728.2
-    ],
-    [
-     697.9,
-     726.3
-    ],
-    [
-     690.5,
-     725.1
-    ],
-    [
-     685.8,
-     736.3
-    ],
-    [
-     685.6,
-     765.9
-    ],
-    [
-     686.8,
-     804.7
-    ],
-    [
-     687.2,
-     842.9
-    ],
-    [
-     685.6,
-     870.9
-    ],
-    [
-     681.7,
-     880.2
-    ],
-    [
-     677.5,
-     877.1
-    ],
-    [
-     675.4,
-     874.1
-    ],
-    [
-     675.6,
-     871.8
-    ],
-    [
-     677.8,
-     870.2
-    ],
-    [
-     681.4,
-     867.2
-    ],
-    [
-     685.6,
-     860.5
-    ],
-    [
-     690.0,
-     850.4
-    ],
-    [
-     694.2,
-     837.3
-    ],
-    [
-     697.6,
-     821.8
-    ],
-    [
-     700.0,
-     804.8
-    ],
-    [
-     701.1,
-     787.5
-    ],
-    [
-     701.1,
-     770.9
-    ],
-    [
-     699.9,
-     756.0
-    ],
-    [
-     697.7,
-     743.5
-    ],
-    [
-     694.4,
-     733.5
-    ],
-    [
-     690.0,
-     726.4
-    ],
-    [
-     684.6,
-     722.2
-    ]
-   ]
-  },
-  {
-   "type": "bieu_tuong",
-   "ky_hieu": "cham_than",
-   "start_frame": 668,
-   "end_frame": 702,
-   "duong_di": [
-    [
-     638.4,
-     713.4
-    ],
-    [
-     633.5,
-     761.8
-    ],
-    [
-     629.7,
-     811.3
-    ],
-    [
-     627.4,
-     849.3
-    ],
-    [
-     626.7,
-     862.9
-    ],
-    [
-     628.0,
-     860.6
-    ],
-    [
-     631.5,
-     859.3
-    ],
-    [
-     636.8,
-     859.0
-    ],
-    [
-     643.9,
-     859.6
-    ],
-    [
-     652.1,
-     857.6
-    ],
-    [
-     660.9,
-     850.0
-    ],
-    [
-     669.8,
-     837.8
-    ],
-    [
-     678.1,
-     821.9
-    ],
-    [
-     685.2,
-     803.6
-    ],
-    [
-     690.8,
-     783.9
-    ],
-    [
-     694.6,
-     763.9
-    ],
-    [
-     696.2,
-     744.5
-    ],
-    [
-     695.9,
-     726.4
-    ],
-    [
-     693.4,
-     710.0
-    ],
-    [
-     689.2,
-     696.0
-    ],
-    [
-     683.5,
-     684.9
-    ],
-    [
-     676.6,
-     677.4
-    ],
-    [
-     669.1,
-     674.1
-    ],
-    [
-     661.5,
-     672.8
-    ],
-    [
-     654.4,
-     670.4
-    ],
-    [
-     648.2,
-     667.4
-    ],
-    [
-     643.1,
-     663.8
-    ],
-    [
-     638.7,
-     676.0
-    ],
-    [
-     634.8,
-     713.0
-    ],
-    [
-     631.8,
-     764.0
-    ],
-    [
-     630.3,
-     816.7
-    ],
-    [
-     630.4,
-     857.6
-    ],
-    [
-     632.1,
-     872.7
-    ],
-    [
-     634.7,
-     870.5
+     682.9,
+     675.0
     ]
    ]
   },
   {
    "type": "chu_thich",
-   "text": "Thiếu chỗ nghỉ",
-   "start_frame": 693,
-   "end_frame": 751,
+   "text": "1,2 m",
+   "start_frame": 419,
+   "end_frame": 469,
    "duong_di": [
     [
-     528.2,
-     507.4
+     803.4,
+     685.0
     ],
     [
-     523.1,
-     503.8
+     802.8,
+     684.7
     ],
     [
-     518.7,
-     516.0
+     802.1,
+     684.3
     ],
     [
-     514.8,
-     553.0
+     801.3,
+     683.8
     ],
     [
-     511.8,
-     604.0
+     800.6,
+     683.1
     ],
     [
-     510.3,
-     656.7
+     799.8,
+     682.3
     ],
     [
-     510.4,
-     697.6
+     799.0,
+     681.3
     ],
     [
-     512.1,
-     712.7
+     798.2,
+     680.1
     ],
     [
-     514.7,
-     710.5
+     797.4,
+     678.7
     ],
     [
-     517.7,
-     708.5
+     796.5,
+     677.0
     ],
     [
-     520.7,
-     707.1
+     795.7,
+     675.1
     ],
     [
-     523.7,
-     706.3
+     794.8,
+     672.9
     ],
     [
-     526.6,
-     703.0
+     793.9,
+     670.6
     ],
     [
-     529.6,
-     694.4
+     793.0,
+     668.0
     ],
     [
-     532.7,
-     681.8
+     792.1,
+     665.2
     ],
     [
-     535.8,
-     666.4
+     791.1,
+     662.2
     ],
     [
-     539.0,
-     649.2
+     790.2,
+     659.2
     ],
     [
-     542.4,
-     631.3
+     789.2,
+     656.0
     ],
     [
-     544.2,
-     612.8
+     788.3,
+     652.8
     ],
     [
-     544.9,
-     594.7
+     787.3,
+     649.5
     ],
     [
-     544.4,
-     577.8
+     786.2,
+     646.1
     ],
     [
-     542.5,
-     563.3
+     785.0,
+     642.6
     ],
     [
-     539.1,
-     552.1
+     783.7,
+     639.1
     ],
     [
-     534.4,
-     545.2
+     782.4,
+     635.5
     ],
     [
-     533.4,
-     543.4
+     780.9,
+     631.8
     ],
     [
-     531.9,
-     547.3
+     779.4,
+     628.1
     ],
     [
-     530.2,
-     554.1
+     777.8,
+     624.4
     ],
     [
-     528.8,
-     560.2
+     776.0,
+     620.7
     ],
     [
-     527.6,
-     565.7
+     774.1,
+     616.9
     ],
     [
-     526.7,
-     570.6
+     772.2,
+     613.1
     ],
     [
-     526.1,
-     575.0
+     770.1,
+     609.2
     ],
     [
-     525.8,
-     578.7
+     767.9,
+     605.3
     ],
     [
-     525.7,
-     582.0
+     765.6,
+     601.4
     ],
     [
-     526.0,
+     763.1,
+     597.3
+    ],
+    [
+     760.6,
+     593.2
+    ],
+    [
+     757.9,
+     589.0
+    ],
+    [
+     755.1,
+     584.7
+    ],
+    [
+     752.2,
+     580.3
+    ],
+    [
+     749.2,
+     575.8
+    ],
+    [
+     746.1,
+     571.2
+    ],
+    [
+     742.9,
+     566.5
+    ],
+    [
+     739.6,
+     561.6
+    ],
+    [
+     736.2,
+     556.6
+    ],
+    [
+     732.6,
+     551.6
+    ],
+    [
+     729.0,
+     546.4
+    ],
+    [
+     725.4,
+     541.1
+    ],
+    [
+     721.6,
+     535.7
+    ],
+    [
+     717.8,
+     530.2
+    ],
+    [
+     713.9,
+     524.6
+    ],
+    [
+     710.0,
+     518.9
+    ]
+   ]
+  },
+  {
+   "type": "chu_thich",
+   "text": "Thở bằng phổi",
+   "start_frame": 798,
+   "end_frame": 852,
+   "duong_di": [
+    [
+     624.8,
+     572.9
+    ],
+    [
+     626.8,
+     575.1
+    ],
+    [
+     628.1,
+     576.8
+    ],
+    [
+     629.3,
+     578.1
+    ],
+    [
+     630.2,
+     579.3
+    ],
+    [
+     630.8,
+     580.5
+    ],
+    [
+     631.2,
+     581.8
+    ],
+    [
+     631.4,
+     583.3
+    ],
+    [
+     631.3,
      584.8
     ],
     [
-     526.4,
-     587.1
+     630.9,
+     586.5
     ],
     [
-     527.2,
-     589.2
+     630.3,
+     588.3
     ],
     [
-     528.1,
+     629.4,
+     590.2
+    ],
+    [
+     628.2,
+     592.2
+    ],
+    [
+     626.7,
+     594.2
+    ],
+    [
+     625.0,
+     596.1
+    ],
+    [
+     622.9,
+     598.0
+    ],
+    [
+     620.6,
+     599.8
+    ],
+    [
+     618.0,
+     601.5
+    ],
+    [
+     615.2,
+     602.9
+    ],
+    [
+     612.1,
+     604.2
+    ],
+    [
+     608.7,
+     605.2
+    ],
+    [
+     605.2,
+     606.0
+    ],
+    [
+     601.5,
+     606.4
+    ],
+    [
+     597.6,
+     606.6
+    ],
+    [
+     593.6,
+     606.4
+    ],
+    [
+     589.5,
+     605.9
+    ],
+    [
+     585.3,
+     605.1
+    ],
+    [
+     581.2,
+     604.0
+    ],
+    [
+     577.0,
+     602.7
+    ],
+    [
+     572.8,
+     601.1
+    ],
+    [
+     568.7,
+     599.3
+    ],
+    [
+     564.7,
+     597.4
+    ],
+    [
+     560.9,
+     595.3
+    ],
+    [
+     557.1,
+     593.1
+    ],
+    [
+     553.5,
      591.0
     ],
     [
-     529.1,
-     592.5
+     550.1,
+     588.9
     ],
     [
-     530.2,
-     594.0
+     546.9,
+     586.8
     ],
     [
-     531.3,
-     595.4
+     543.9,
+     584.9
     ],
     [
-     532.2,
-     596.8
+     541.1,
+     583.1
     ],
     [
-     533.1,
-     598.3
+     538.5,
+     581.6
     ],
     [
-     533.6,
-     599.9
-    ],
-    [
-     534.0,
-     601.6
+     536.1,
+     580.3
     ],
     [
      534.0,
-     603.4
+     579.3
     ],
     [
-     533.6,
-     605.4
+     532.0,
+     578.6
     ],
     [
-     532.8,
-     607.6
+     530.3,
+     578.2
     ],
     [
-     531.5,
-     610.0
+     528.8,
+     578.2
     ],
     [
-     531.5,
-     611.8
+     527.5,
+     578.5
     ],
     [
-     534.3,
-     612.3
+     526.4,
+     579.1
     ],
     [
-     539.9,
-     611.5
+     525.4,
+     580.0
     ],
     [
-     548.3,
-     609.5
+     524.7,
+     581.2
     ],
     [
-     559.2,
-     606.7
+     524.1,
+     582.6
     ],
     [
-     572.6,
-     603.3
+     523.6,
+     584.3
     ],
     [
-     577.8,
-     602.9
+     523.3,
+     586.1
     ],
     [
-     582.4,
-     602.9
+     523.1,
+     588.0
     ],
     [
-     586.5,
-     603.2
-    ],
-    [
-     590.0,
-     603.9
+     522.9,
+     590.0
     ]
    ],
    "kieu": "chu_noi"
   },
   {
-   "type": "chu_thich",
-   "text": "24°C",
-   "start_frame": 1024,
-   "end_frame": 1127,
+   "type": "bieu_tuong",
+   "ky_hieu": "dau_x",
+   "start_frame": 852,
+   "end_frame": 886,
    "duong_di": [
     [
-     545.8,
-     666.5
+     642.9,
+     712.0
     ],
     [
-     552.2,
-     667.7
+     643.0,
+     714.1
     ],
     [
-     558.6,
-     668.9
-    ],
-    [
-     565.0,
-     670.0
-    ],
-    [
-     571.3,
-     671.2
-    ],
-    [
-     577.6,
-     672.2
-    ],
-    [
-     583.8,
-     673.3
-    ],
-    [
-     589.7,
-     674.2
-    ],
-    [
-     595.4,
-     675.1
-    ],
-    [
-     600.8,
-     675.9
-    ],
-    [
-     605.9,
-     676.7
-    ],
-    [
-     610.6,
-     677.4
-    ],
-    [
-     615.0,
-     678.1
-    ],
-    [
-     619.0,
-     678.7
-    ],
-    [
-     622.6,
-     679.3
-    ],
-    [
-     625.9,
-     679.8
-    ],
-    [
-     628.8,
-     680.3
-    ],
-    [
-     631.3,
-     680.7
-    ],
-    [
-     633.6,
-     681.1
-    ],
-    [
-     635.5,
-     681.5
-    ],
-    [
-     637.1,
-     681.9
-    ],
-    [
-     638.5,
-     682.2
-    ],
-    [
-     639.7,
-     682.5
-    ],
-    [
-     640.7,
-     682.8
-    ],
-    [
-     641.6,
-     683.1
-    ],
-    [
-     642.3,
-     683.3
+     642.9,
+     716.2
     ],
     [
      642.8,
-     683.6
+     718.4
     ],
     [
-     643.3,
-     683.8
+     642.6,
+     720.6
     ],
     [
-     643.7,
-     684.0
+     642.4,
+     722.7
     ],
     [
-     644.1,
-     684.2
+     642.0,
+     724.6
     ],
     [
-     644.4,
-     684.4
+     641.5,
+     726.4
     ],
     [
-     644.7,
-     684.7
+     640.9,
+     728.0
     ],
     [
-     644.9,
-     684.9
+     640.3,
+     729.5
     ],
     [
-     645.2,
-     685.1
+     639.5,
+     730.8
     ],
     [
-     645.4,
-     685.3
+     638.7,
+     731.9
     ],
     [
-     645.6,
-     685.4
+     637.8,
+     732.9
     ],
     [
-     645.9,
-     685.6
+     636.9,
+     733.7
     ],
     [
-     646.1,
-     685.8
+     635.9,
+     734.5
     ],
     [
-     646.3,
-     686.0
+     634.9,
+     735.2
     ],
     [
-     646.5,
-     686.2
+     633.8,
+     735.8
     ],
     [
-     646.8,
-     686.4
+     632.9,
+     736.5
     ],
     [
-     647.0,
-     686.5
+     631.9,
+     737.1
     ],
     [
-     647.3,
-     686.7
+     631.1,
+     737.8
     ],
     [
-     647.5,
-     686.9
+     630.4,
+     738.5
     ],
     [
-     647.7,
-     687.0
+     629.8,
+     739.3
     ],
     [
-     648.0,
-     687.2
+     629.5,
+     740.1
     ],
     [
-     648.2,
-     687.3
+     629.3,
+     741.1
     ],
     [
-     648.5,
-     687.5
+     631.4,
+     743.4
     ],
     [
-     648.8,
-     687.6
+     633.7,
+     746.1
     ],
     [
-     649.0,
-     687.7
+     636.1,
+     749.0
     ],
     [
-     649.3,
-     687.9
+     638.7,
+     752.0
     ],
     [
-     649.5,
-     688.0
+     641.4,
+     754.9
     ],
     [
-     649.7,
-     688.1
+     644.2,
+     757.6
     ],
     [
-     650.0,
-     688.2
+     645.7,
+     758.6
     ],
     [
-     650.2,
-     688.4
+     647.4,
+     759.5
     ],
     [
-     650.5,
-     688.5
+     649.4,
+     760.3
     ],
     [
-     650.7,
-     688.6
-    ],
-    [
-     650.9,
-     688.7
-    ],
-    [
-     651.2,
-     688.8
-    ],
-    [
-     651.4,
-     688.9
-    ],
-    [
-     651.6,
-     688.9
-    ],
-    [
-     651.8,
-     689.0
-    ],
-    [
-     652.0,
-     689.1
-    ],
-    [
-     652.2,
-     689.2
-    ],
-    [
-     652.3,
-     689.2
-    ],
-    [
-     652.5,
-     689.3
-    ],
-    [
-     652.7,
-     689.3
-    ],
-    [
-     652.8,
-     689.4
-    ],
-    [
-     652.9,
-     689.4
-    ],
-    [
-     653.1,
-     689.5
-    ],
-    [
-     653.2,
-     689.5
-    ],
-    [
-     653.3,
-     689.5
-    ],
-    [
-     653.4,
-     689.6
-    ],
-    [
-     653.4,
-     689.6
-    ],
-    [
-     653.5,
-     689.6
-    ],
-    [
-     653.5,
-     689.6
-    ],
-    [
-     653.6,
-     689.5
-    ],
-    [
-     653.7,
-     689.5
-    ],
-    [
-     653.8,
-     689.4
-    ],
-    [
-     653.8,
-     689.3
-    ],
-    [
-     654.0,
-     689.1
-    ],
-    [
-     654.1,
-     689.0
-    ],
-    [
-     654.2,
-     688.8
-    ],
-    [
-     654.3,
-     688.6
-    ],
-    [
-     654.5,
-     688.3
-    ],
-    [
-     654.6,
-     688.1
-    ],
-    [
-     654.8,
-     687.8
-    ],
-    [
-     654.9,
-     687.5
-    ],
-    [
-     655.1,
-     687.2
-    ],
-    [
-     655.3,
-     686.8
-    ],
-    [
-     655.5,
-     686.5
-    ],
-    [
-     655.7,
-     686.1
-    ],
-    [
-     655.9,
-     685.7
-    ],
-    [
-     656.1,
-     685.3
-    ],
-    [
-     656.3,
-     684.9
-    ],
-    [
-     656.5,
-     684.5
-    ],
-    [
-     656.8,
-     684.1
-    ],
-    [
-     657.0,
-     683.6
-    ],
-    [
-     657.2,
-     683.1
-    ],
-    [
-     657.5,
-     682.7
-    ],
-    [
-     657.7,
-     682.2
-    ],
-    [
-     658.0,
-     681.7
-    ],
-    [
-     658.2,
-     681.2
+     639.6,
+     761.3
     ]
    ],
-   "mau": "#2F7FC4",
-   "kieu": "the"
+   "co": 60
   },
   {
    "type": "chu_thich",
-   "text": "26°C",
-   "x": 260,
-   "y": 1165,
-   "start_frame": 1410,
-   "end_frame": 1504
+   "text": "32°C",
+   "start_frame": 983,
+   "end_frame": 1058,
+   "duong_di": [
+    [
+     434.4,
+     477.8
+    ],
+    [
+     431.9,
+     482.1
+    ],
+    [
+     429.4,
+     486.3
+    ],
+    [
+     426.9,
+     490.3
+    ],
+    [
+     424.4,
+     494.3
+    ],
+    [
+     422.0,
+     498.2
+    ],
+    [
+     419.5,
+     501.9
+    ],
+    [
+     417.1,
+     505.5
+    ],
+    [
+     414.7,
+     509.0
+    ],
+    [
+     412.4,
+     512.3
+    ],
+    [
+     410.0,
+     515.4
+    ],
+    [
+     407.7,
+     518.4
+    ],
+    [
+     405.4,
+     521.3
+    ],
+    [
+     403.1,
+     524.0
+    ],
+    [
+     400.8,
+     526.6
+    ],
+    [
+     398.6,
+     529.0
+    ],
+    [
+     396.3,
+     531.2
+    ],
+    [
+     394.1,
+     533.3
+    ],
+    [
+     391.9,
+     535.2
+    ],
+    [
+     389.8,
+     537.0
+    ],
+    [
+     387.6,
+     538.6
+    ],
+    [
+     385.4,
+     540.1
+    ],
+    [
+     383.3,
+     541.4
+    ],
+    [
+     381.1,
+     542.5
+    ],
+    [
+     379.0,
+     543.4
+    ],
+    [
+     376.8,
+     544.2
+    ],
+    [
+     374.6,
+     544.8
+    ],
+    [
+     372.4,
+     545.1
+    ],
+    [
+     370.2,
+     545.2
+    ],
+    [
+     367.9,
+     545.2
+    ],
+    [
+     365.6,
+     544.8
+    ],
+    [
+     363.2,
+     544.2
+    ],
+    [
+     360.9,
+     543.4
+    ],
+    [
+     358.2,
+     541.3
+    ],
+    [
+     355.2,
+     537.1
+    ],
+    [
+     351.7,
+     530.9
+    ],
+    [
+     347.7,
+     522.7
+    ],
+    [
+     343.4,
+     512.7
+    ],
+    [
+     338.7,
+     501.0
+    ],
+    [
+     333.6,
+     487.7
+    ],
+    [
+     328.2,
+     472.9
+    ],
+    [
+     322.4,
+     456.7
+    ],
+    [
+     316.4,
+     439.2
+    ],
+    [
+     310.1,
+     420.6
+    ],
+    [
+     303.5,
+     400.8
+    ],
+    [
+     296.8,
+     380.1
+    ],
+    [
+     289.9,
+     358.6
+    ],
+    [
+     282.9,
+     336.2
+    ],
+    [
+     275.8,
+     313.3
+    ],
+    [
+     268.6,
+     289.8
+    ],
+    [
+     261.4,
+     266.0
+    ],
+    [
+     254.2,
+     241.8
+    ],
+    [
+     247.0,
+     230
+    ],
+    [
+     239.9,
+     230
+    ],
+    [
+     232.9,
+     230
+    ],
+    [
+     226.1,
+     230
+    ],
+    [
+     219.5,
+     230
+    ],
+    [
+     213.1,
+     230
+    ],
+    [
+     207.0,
+     230
+    ],
+    [
+     201.2,
+     230
+    ],
+    [
+     195.9,
+     230
+    ],
+    [
+     191.0,
+     230
+    ],
+    [
+     186.8,
+     230
+    ],
+    [
+     183.3,
+     230
+    ],
+    [
+     180.1,
+     230
+    ],
+    [
+     176.8,
+     230
+    ],
+    [
+     173.5,
+     230
+    ],
+    [
+     170.2,
+     230
+    ],
+    [
+     166.8,
+     230
+    ],
+    [
+     163.4,
+     230
+    ],
+    [
+     160.0,
+     230
+    ],
+    [
+     156.6,
+     230
+    ],
+    [
+     153.1,
+     230
+    ],
+    [
+     149.7,
+     230
+    ],
+    [
+     146.3,
+     230
+    ]
+   ]
   },
   {
    "type": "chu_thich",
-   "text": "32°C · UVB",
-   "x": 790,
-   "y": 520,
-   "start_frame": 1416,
-   "end_frame": 1504
+   "text": "UVB",
+   "start_frame": 1025,
+   "end_frame": 1058,
+   "duong_di": [
+    [
+     891.0,
+     438.9
+    ],
+    [
+     887.8,
+     420.2
+    ],
+    [
+     884.5,
+     400.3
+    ],
+    [
+     881.3,
+     379.5
+    ],
+    [
+     878.1,
+     357.9
+    ],
+    [
+     875.0,
+     335.5
+    ],
+    [
+     871.9,
+     312.5
+    ],
+    [
+     869.0,
+     289.0
+    ],
+    [
+     866.2,
+     265.2
+    ],
+    [
+     863.6,
+     241.1
+    ],
+    [
+     861.1,
+     230
+    ],
+    [
+     858.8,
+     230
+    ],
+    [
+     856.7,
+     230
+    ],
+    [
+     854.7,
+     230
+    ],
+    [
+     853.0,
+     230
+    ],
+    [
+     851.5,
+     230
+    ],
+    [
+     850.2,
+     230
+    ],
+    [
+     849.1,
+     230
+    ],
+    [
+     848.2,
+     230
+    ],
+    [
+     847.6,
+     230
+    ],
+    [
+     847.3,
+     230
+    ],
+    [
+     847.4,
+     230
+    ],
+    [
+     847.6,
+     230
+    ],
+    [
+     847.8,
+     230
+    ],
+    [
+     848.0,
+     230
+    ],
+    [
+     848.2,
+     230
+    ],
+    [
+     848.5,
+     230
+    ],
+    [
+     848.8,
+     230
+    ],
+    [
+     849.1,
+     230
+    ],
+    [
+     849.5,
+     230
+    ],
+    [
+     849.9,
+     230
+    ],
+    [
+     850.4,
+     230
+    ],
+    [
+     850.8,
+     230
+    ]
+   ],
+   "mau": "#2F7FC4"
+  },
+  {
+   "type": "thoi_gian",
+   "text": "2 ngày sau",
+   "huong": "toi",
+   "start_frame": 1270,
+   "end_frame": 1330
+  },
+  {
+   "type": "bieu_tuong",
+   "ky_hieu": "song_mui",
+   "start_frame": 1335,
+   "end_frame": 1369,
+   "duong_di": [
+    [
+     284.5,
+     727.6
+    ],
+    [
+     274.4,
+     729.9
+    ],
+    [
+     263.9,
+     732.9
+    ],
+    [
+     253.2,
+     736.5
+    ],
+    [
+     242.1,
+     740.7
+    ],
+    [
+     231.0,
+     745.7
+    ],
+    [
+     219.7,
+     751.3
+    ],
+    [
+     208.5,
+     757.4
+    ],
+    [
+     197.4,
+     764.1
+    ],
+    [
+     186.6,
+     771.2
+    ],
+    [
+     176.3,
+     778.6
+    ],
+    [
+     166.6,
+     786.2
+    ],
+    [
+     157.8,
+     793.7
+    ],
+    [
+     150.0,
+     801.1
+    ],
+    [
+     143.5,
+     808.1
+    ],
+    [
+     138.4,
+     814.7
+    ],
+    [
+     134.8,
+     820.6
+    ],
+    [
+     133.0,
+     825.8
+    ],
+    [
+     133.0,
+     830.1
+    ],
+    [
+     135.7,
+     833.6
+    ],
+    [
+     141.9,
+     836.7
+    ],
+    [
+     151.2,
+     839.2
+    ],
+    [
+     163.5,
+     841.2
+    ],
+    [
+     178.3,
+     842.9
+    ],
+    [
+     195.6,
+     844.3
+    ],
+    [
+     215.1,
+     845.5
+    ],
+    [
+     236.5,
+     846.6
+    ],
+    [
+     259.9,
+     847.7
+    ],
+    [
+     285.0,
+     849.0
+    ],
+    [
+     311.7,
+     850.3
+    ],
+    [
+     339.9,
+     851.9
+    ],
+    [
+     369.5,
+     853.7
+    ],
+    [
+     400.1,
+     855.7
+    ],
+    [
+     431.7,
+     857.9
+    ]
+   ]
+  },
+  {
+   "type": "bieu_tuong",
+   "ky_hieu": "song_mui",
+   "start_frame": 1339,
+   "end_frame": 1369,
+   "duong_di": [
+    [
+     512.1,
+     740.7
+    ],
+    [
+     501.0,
+     745.7
+    ],
+    [
+     489.7,
+     751.3
+    ],
+    [
+     478.5,
+     757.4
+    ],
+    [
+     467.4,
+     764.1
+    ],
+    [
+     456.6,
+     771.2
+    ],
+    [
+     446.3,
+     778.6
+    ],
+    [
+     436.6,
+     786.2
+    ],
+    [
+     427.8,
+     793.7
+    ],
+    [
+     420.0,
+     801.1
+    ],
+    [
+     413.5,
+     808.1
+    ],
+    [
+     408.4,
+     814.7
+    ],
+    [
+     404.8,
+     820.6
+    ],
+    [
+     403.0,
+     825.8
+    ],
+    [
+     403.0,
+     830.1
+    ],
+    [
+     405.7,
+     833.6
+    ],
+    [
+     411.9,
+     836.7
+    ],
+    [
+     421.2,
+     839.2
+    ],
+    [
+     433.5,
+     841.2
+    ],
+    [
+     448.3,
+     842.9
+    ],
+    [
+     465.6,
+     844.3
+    ],
+    [
+     485.1,
+     845.5
+    ],
+    [
+     506.5,
+     846.6
+    ],
+    [
+     529.9,
+     847.7
+    ],
+    [
+     555.0,
+     849.0
+    ],
+    [
+     581.7,
+     850.3
+    ],
+    [
+     609.9,
+     851.9
+    ],
+    [
+     639.5,
+     853.7
+    ],
+    [
+     670.1,
+     855.7
+    ],
+    [
+     701.7,
+     857.9
+    ]
+   ]
+  },
+  {
+   "type": "chu_thich",
+   "text": "To hơn đầu",
+   "start_frame": 1455,
+   "end_frame": 1511,
+   "duong_di": [
+    [
+     566.5,
+     1190
+    ],
+    [
+     556.1,
+     1190
+    ],
+    [
+     547.3,
+     1190
+    ],
+    [
+     540.2,
+     1190
+    ],
+    [
+     534.7,
+     1187.6
+    ],
+    [
+     530.8,
+     1184.0
+    ],
+    [
+     528.5,
+     1180.8
+    ],
+    [
+     526.8,
+     1177.7
+    ],
+    [
+     524.9,
+     1174.6
+    ],
+    [
+     522.6,
+     1171.3
+    ],
+    [
+     520.1,
+     1167.9
+    ],
+    [
+     517.4,
+     1164.4
+    ],
+    [
+     514.4,
+     1160.9
+    ],
+    [
+     511.2,
+     1157.4
+    ],
+    [
+     507.9,
+     1153.8
+    ],
+    [
+     504.5,
+     1150.4
+    ],
+    [
+     501.2,
+     1147.0
+    ],
+    [
+     497.8,
+     1143.8
+    ],
+    [
+     494.5,
+     1140.7
+    ],
+    [
+     491.3,
+     1137.8
+    ],
+    [
+     488.3,
+     1135.1
+    ],
+    [
+     485.4,
+     1132.7
+    ],
+    [
+     482.6,
+     1130.6
+    ],
+    [
+     480.1,
+     1128.7
+    ],
+    [
+     477.7,
+     1127.1
+    ],
+    [
+     475.4,
+     1125.8
+    ],
+    [
+     473.4,
+     1124.8
+    ],
+    [
+     471.5,
+     1124.1
+    ],
+    [
+     469.7,
+     1123.6
+    ],
+    [
+     468.1,
+     1123.3
+    ],
+    [
+     466.7,
+     1123.3
+    ],
+    [
+     465.4,
+     1123.4
+    ],
+    [
+     464.3,
+     1123.7
+    ],
+    [
+     463.4,
+     1124.2
+    ],
+    [
+     462.7,
+     1124.7
+    ],
+    [
+     462.2,
+     1125.4
+    ],
+    [
+     461.9,
+     1126.2
+    ],
+    [
+     462.0,
+     1127.1
+    ],
+    [
+     462.4,
+     1128.2
+    ],
+    [
+     463.3,
+     1129.5
+    ],
+    [
+     465.1,
+     1131.0
+    ],
+    [
+     467.6,
+     1132.8
+    ],
+    [
+     470.9,
+     1135.0
+    ],
+    [
+     474.8,
+     1137.4
+    ],
+    [
+     479.5,
+     1140.2
+    ],
+    [
+     484.8,
+     1143.3
+    ],
+    [
+     490.6,
+     1146.7
+    ],
+    [
+     496.9,
+     1150.4
+    ],
+    [
+     503.7,
+     1154.3
+    ],
+    [
+     510.8,
+     1158.4
+    ],
+    [
+     518.3,
+     1162.6
+    ],
+    [
+     526.0,
+     1166.9
+    ],
+    [
+     534.0,
+     1171.2
+    ],
+    [
+     542.0,
+     1175.4
+    ],
+    [
+     550.1,
+     1179.5
+    ],
+    [
+     558.1,
+     1183.4
+    ]
+   ]
   },
   {
    "type": "bieu_tuong",
    "ky_hieu": "trai_tim",
-   "start_frame": 1534,
-   "end_frame": 1600,
+   "start_frame": 1946,
+   "end_frame": 2012,
    "duong_di": [
     [
-     760.3,
-     596.6
+     693.4,
+     671.0
     ],
     [
-     760.0,
-     595.6
+     691.8,
+     672.3
     ],
     [
-     759.7,
-     594.9
+     690.2,
+     673.7
     ],
     [
-     759.6,
-     594.4
+     688.4,
+     675.0
     ],
     [
-     759.6,
-     594.2
+     686.6,
+     676.4
     ],
     [
-     759.8,
-     594.3
+     684.8,
+     677.7
     ],
     [
-     760.1,
-     594.6
+     683.0,
+     678.9
     ],
     [
-     760.5,
-     595.1
+     681.2,
+     680.1
     ],
     [
-     761.1,
-     596.0
+     679.4,
+     681.1
     ],
     [
-     761.8,
-     597.0
+     677.7,
+     682.0
     ],
     [
-     762.6,
-     598.4
+     676.1,
+     682.7
     ],
     [
-     763.5,
-     599.9
+     674.6,
+     683.2
     ],
     [
-     764.5,
-     601.7
+     673.3,
+     683.5
     ],
     [
-     765.5,
-     603.7
+     672.1,
+     683.6
     ],
     [
-     766.7,
-     605.9
+     671.1,
+     683.5
     ],
     [
-     767.8,
-     608.2
+     670.2,
+     683.2
     ],
     [
-     769.0,
-     610.7
+     669.4,
+     682.7
     ],
     [
-     770.2,
-     613.3
+     668.5,
+     681.9
     ],
     [
-     771.4,
-     616.0
+     667.5,
+     681.0
     ],
     [
-     772.6,
-     618.8
+     666.5,
+     680.0
     ],
     [
-     773.7,
-     621.7
+     665.3,
+     678.8
     ],
     [
-     774.8,
-     624.6
+     664.2,
+     677.5
     ],
     [
-     775.8,
-     627.4
+     663.0,
+     676.2
     ],
     [
-     776.8,
-     630.2
+     661.8,
+     674.9
     ],
     [
-     777.7,
-     633.0
+     660.6,
+     673.7
     ],
     [
-     778.6,
-     635.7
+     659.4,
+     672.5
     ],
     [
-     779.3,
-     638.2
+     658.2,
+     671.4
     ],
     [
-     780.0,
-     640.6
+     656.9,
+     670.5
     ],
     [
-     780.6,
-     642.9
+     655.6,
+     669.7
     ],
     [
-     781.1,
-     645.0
+     654.3,
+     669.2
     ],
     [
-     781.4,
-     646.9
+     652.9,
+     668.9
     ],
     [
-     781.7,
-     648.7
+     651.6,
+     668.8
     ],
     [
-     781.9,
-     650.2
+     650.1,
+     669.0
     ],
     [
-     782.0,
-     651.5
+     648.6,
+     669.5
     ],
     [
-     782.0,
-     652.7
+     647.0,
+     670.2
     ],
     [
-     781.9,
-     653.6
+     645.3,
+     671.2
     ],
     [
-     781.6,
-     654.4
+     643.5,
+     672.4
     ],
     [
-     781.3,
-     655.0
+     641.6,
+     673.8
     ],
     [
-     780.9,
-     655.5
+     639.5,
+     675.5
     ],
     [
-     780.4,
-     655.8
-    ],
-    [
-     779.7,
-     656.0
-    ],
-    [
-     778.7,
-     656.3
-    ],
-    [
-     777.5,
-     656.6
-    ],
-    [
-     776.0,
-     657.0
-    ],
-    [
-     774.3,
-     657.5
-    ],
-    [
-     772.4,
-     658.0
-    ],
-    [
-     770.3,
-     658.7
-    ],
-    [
-     768.1,
-     659.4
-    ],
-    [
-     765.8,
-     660.3
-    ],
-    [
-     763.3,
-     661.3
-    ],
-    [
-     760.8,
-     662.4
-    ],
-    [
-     758.2,
-     663.7
-    ],
-    [
-     755.5,
-     665.1
-    ],
-    [
-     752.8,
-     666.5
-    ],
-    [
-     750.0,
-     668.1
-    ],
-    [
-     747.3,
-     669.8
-    ],
-    [
-     744.4,
-     671.6
-    ],
-    [
-     741.6,
-     673.4
-    ],
-    [
-     738.7,
-     675.3
-    ],
-    [
-     735.8,
+     637.3,
      677.3
     ],
     [
-     732.8,
+     634.9,
      679.3
     ],
     [
-     729.8,
-     681.3
+     629.9,
+     682.0
     ],
     [
-     726.8,
-     683.3
+     624.4,
+     684.3
     ],
     [
-     723.7,
-     685.4
+     618.5,
+     686.0
     ],
     [
-     720.6,
+     612.2,
      687.3
     ],
     [
-     717.4,
-     689.3
+     605.6,
+     688.2
+    ],
+    [
+     598.8,
+     688.6
+    ],
+    [
+     593.2,
+     689.7
+    ],
+    [
+     585.1,
+     691.0
+    ],
+    [
+     575.3,
+     692.3
+    ],
+    [
+     564.3,
+     693.7
+    ],
+    [
+     552.8,
+     695.2
+    ],
+    [
+     541.3,
+     696.8
+    ],
+    [
+     530.3,
+     698.5
+    ],
+    [
+     521.3,
+     696.6
+    ],
+    [
+     519.6,
+     695.2
+    ],
+    [
+     521.7,
+     692.3
+    ],
+    [
+     527.2,
+     689.2
+    ],
+    [
+     535.4,
+     687.0
+    ],
+    [
+     546.4,
+     686.8
+    ],
+    [
+     560.3,
+     688.8
+    ],
+    [
+     576.1,
+     691.6
+    ],
+    [
+     593.0,
+     693.5
+    ],
+    [
+     609.6,
+     694.0
+    ],
+    [
+     624.4,
+     692.9
+    ],
+    [
+     636.0,
+     690.3
+    ]
+   ]
+  },
+  {
+   "type": "chu_thich",
+   "text": "Tranh nắng",
+   "start_frame": 2195,
+   "end_frame": 2279,
+   "duong_di": [
+    [
+     396.0,
+     472.3
+    ],
+    [
+     396.1,
+     473.1
+    ],
+    [
+     396.2,
+     473.9
+    ],
+    [
+     396.3,
+     474.6
+    ],
+    [
+     396.4,
+     475.3
+    ],
+    [
+     396.3,
+     475.9
+    ],
+    [
+     396.3,
+     476.5
+    ],
+    [
+     396.2,
+     477.0
+    ],
+    [
+     396.0,
+     477.5
+    ],
+    [
+     395.8,
+     477.9
+    ],
+    [
+     395.5,
+     478.2
+    ],
+    [
+     395.2,
+     478.5
+    ],
+    [
+     394.8,
+     478.6
+    ],
+    [
+     394.4,
+     478.7
+    ],
+    [
+     393.9,
+     478.7
+    ],
+    [
+     393.4,
+     478.7
+    ],
+    [
+     392.8,
+     478.5
+    ],
+    [
+     392.2,
+     478.3
+    ],
+    [
+     391.5,
+     478.0
+    ],
+    [
+     390.8,
+     477.7
+    ],
+    [
+     390.0,
+     477.3
+    ],
+    [
+     389.2,
+     476.8
+    ],
+    [
+     388.4,
+     476.4
+    ],
+    [
+     387.5,
+     475.9
+    ],
+    [
+     386.6,
+     475.4
+    ],
+    [
+     385.7,
+     474.8
+    ],
+    [
+     384.7,
+     474.3
+    ],
+    [
+     383.7,
+     473.7
+    ],
+    [
+     382.7,
+     473.2
+    ],
+    [
+     381.6,
+     472.7
+    ],
+    [
+     380.6,
+     472.1
+    ],
+    [
+     379.5,
+     471.6
+    ],
+    [
+     378.3,
+     471.1
+    ],
+    [
+     377.2,
+     470.6
+    ],
+    [
+     376.0,
+     470.1
+    ],
+    [
+     374.8,
+     469.7
+    ],
+    [
+     373.5,
+     469.2
+    ],
+    [
+     372.3,
+     468.7
+    ],
+    [
+     371.0,
+     468.2
+    ],
+    [
+     369.7,
+     467.7
+    ],
+    [
+     368.3,
+     467.2
+    ],
+    [
+     366.9,
+     466.7
+    ],
+    [
+     365.6,
+     466.2
+    ],
+    [
+     364.1,
+     465.6
+    ],
+    [
+     362.7,
+     465.0
+    ],
+    [
+     361.3,
+     464.4
+    ],
+    [
+     359.8,
+     463.7
+    ],
+    [
+     358.3,
+     463.0
+    ],
+    [
+     356.9,
+     462.2
+    ],
+    [
+     355.4,
+     461.4
+    ],
+    [
+     353.9,
+     460.6
+    ],
+    [
+     352.4,
+     459.8
+    ],
+    [
+     350.9,
+     458.9
+    ],
+    [
+     349.4,
+     458.1
+    ],
+    [
+     348.0,
+     457.2
+    ],
+    [
+     346.5,
+     456.3
+    ],
+    [
+     345.0,
+     455.5
+    ],
+    [
+     343.5,
+     454.6
+    ],
+    [
+     342.0,
+     453.8
+    ],
+    [
+     340.5,
+     453.0
+    ],
+    [
+     338.9,
+     452.2
+    ],
+    [
+     337.4,
+     451.5
+    ],
+    [
+     335.8,
+     450.7
+    ],
+    [
+     334.2,
+     450.1
+    ],
+    [
+     332.6,
+     449.4
+    ],
+    [
+     331.0,
+     448.8
+    ],
+    [
+     329.3,
+     448.2
+    ],
+    [
+     327.6,
+     447.7
+    ],
+    [
+     325.9,
+     447.1
+    ],
+    [
+     324.2,
+     446.6
+    ],
+    [
+     322.6,
+     446.0
+    ],
+    [
+     320.9,
+     445.5
+    ],
+    [
+     319.2,
+     444.9
+    ],
+    [
+     317.6,
+     444.3
+    ],
+    [
+     316.0,
+     443.7
+    ],
+    [
+     314.5,
+     443.0
+    ],
+    [
+     313.0,
+     442.3
+    ],
+    [
+     311.6,
+     441.6
+    ],
+    [
+     310.3,
+     440.8
+    ],
+    [
+     309.0,
+     439.9
+    ],
+    [
+     307.8,
+     439.1
+    ],
+    [
+     306.8,
+     438.1
+    ],
+    [
+     305.8,
+     437.2
+    ],
+    [
+     304.8,
+     436.2
     ]
    ]
   },
   {
    "type": "bieu_tuong",
    "ky_hieu": "dau_x",
-   "start_frame": 1766,
-   "end_frame": 1827,
+   "start_frame": 2199,
+   "end_frame": 2253,
    "duong_di": [
     [
-     624.1,
-     792.9
+     596.4,
+     475.3
     ],
     [
-     685.6,
-     761.1
+     596.3,
+     475.9
     ],
     [
-     723.2,
-     709.1
+     596.3,
+     476.5
     ],
     [
-     731.9,
-     676.8
+     596.2,
+     477.0
     ],
     [
-     730.7,
-     689.2
+     596.0,
+     477.5
     ],
     [
-     710.5,
-     737.8
-    ],
-    [
-     656.4,
-     784.7
-    ],
-    [
-     598.8,
-     802.2
-    ],
-    [
-     584.3,
-     803.9
-    ],
-    [
-     624.4,
-     797.8
-    ],
-    [
-     687.4,
-     766.2
-    ],
-    [
-     726.3,
-     713.7
-    ],
-    [
-     735.4,
-     680.7
-    ],
-    [
-     733.4,
-     692.8
-    ],
-    [
-     711.8,
-     741.2
-    ],
-    [
-     656.1,
-     787.4
-    ],
-    [
-     597.7,
-     804.2
-    ],
-    [
-     583.3,
-     805.6
-    ],
-    [
-     623.8,
-     799.7
-    ],
-    [
-     687.4,
-     768.1
-    ],
-    [
-     726.5,
-     715.7
-    ],
-    [
-     735.3,
-     682.7
-    ],
-    [
-     732.9,
-     694.7
-    ],
-    [
-     711.3,
-     742.9
-    ],
-    [
-     656.4,
-     788.9
-    ],
-    [
-     599.2,
-     805.9
-    ],
-    [
-     585.4,
-     807.5
-    ],
-    [
-     625.3,
-     801.3
-    ],
-    [
-     686.8,
-     769.3
-    ],
-    [
-     723.5,
-     717.2
-    ],
-    [
-     730.7,
-     684.6
-    ],
-    [
-     728.1,
-     696.4
-    ],
-    [
-     708.2,
-     743.8
-    ],
-    [
-     656.7,
-     789.9
-    ],
-    [
-     602.4,
-     808.0
-    ],
-    [
-     589.2,
-     809.8
-    ],
-    [
-     627.1,
-     802.4
-    ],
-    [
-     684.2,
-     769.3
-    ],
-    [
-     716.4,
-     717.3
-    ],
-    [
-     721.3,
-     685.3
-    ],
-    [
-     716.5,
-     709.8
-    ],
-    [
-     696.6,
-     751.8
-    ],
-    [
-     669.9,
-     779.3
-    ],
-    [
-     660.4,
-     785.9
-    ],
-    [
-     670.1,
-     778.5
-    ],
-    [
-     681.2,
-     767.5
-    ],
-    [
-     680.9,
-     767.3
-    ],
-    [
-     680.6,
-     767.2
-    ],
-    [
-     680.3,
-     767.1
-    ],
-    [
-     679.9,
-     767.1
-    ],
-    [
-     679.6,
-     767.2
-    ],
-    [
-     679.2,
-     767.4
-    ],
-    [
-     678.8,
-     767.7
-    ],
-    [
-     678.4,
-     768.1
-    ],
-    [
-     678.0,
-     768.6
-    ],
-    [
-     677.6,
-     769.2
-    ],
-    [
-     677.1,
-     770.0
-    ],
-    [
-     676.7,
-     770.8
-    ],
-    [
-     676.8,
-     770.8
-    ],
-    [
-     678.1,
-     769.2
-    ],
-    [
-     680.2,
-     766.0
-    ]
-   ]
-  },
-  {
-   "type": "thoi_gian",
-   "text": "2 ngày sau",
-   "huong": "toi",
-   "start_frame": 2073,
-   "end_frame": 2139
-  },
-  {
-   "type": "bieu_tuong",
-   "ky_hieu": "song_mui",
-   "start_frame": 2168,
-   "end_frame": 2246,
-   "duong_di": [
-    [
-     290.4,
-     766.4
-    ],
-    [
-     289.9,
-     769.6
-    ],
-    [
-     289.4,
-     773.2
-    ],
-    [
-     288.8,
-     777.2
-    ],
-    [
-     288.1,
-     781.5
-    ],
-    [
-     287.5,
-     786.0
-    ],
-    [
-     286.9,
-     790.8
-    ],
-    [
-     286.4,
-     795.7
-    ],
-    [
-     285.9,
-     800.5
-    ],
-    [
-     285.7,
-     805.3
-    ],
-    [
-     285.6,
-     809.9
-    ],
-    [
-     285.7,
-     814.3
-    ],
-    [
-     285.9,
-     818.5
-    ],
-    [
-     286.1,
-     822.4
-    ],
-    [
-     286.5,
-     826.1
-    ],
-    [
-     287.0,
-     829.5
-    ],
-    [
-     287.5,
-     832.5
-    ],
-    [
-     288.2,
-     835.3
-    ],
-    [
-     289.0,
-     837.8
-    ],
-    [
-     289.8,
-     840.0
-    ],
-    [
-     290.6,
-     841.9
-    ],
-    [
-     291.3,
-     843.6
-    ],
-    [
-     292.1,
-     845.1
-    ],
-    [
-     292.6,
-     846.3
-    ],
-    [
-     293.1,
-     847.4
-    ],
-    [
-     293.3,
-     848.3
-    ],
-    [
-     293.3,
-     849.2
-    ],
-    [
-     293.1,
-     849.9
-    ],
-    [
-     292.6,
-     850.5
-    ],
-    [
-     292.0,
-     851.2
-    ],
-    [
-     291.1,
-     851.7
-    ],
-    [
-     290.1,
-     852.3
-    ],
-    [
-     289.0,
-     852.9
-    ],
-    [
-     287.8,
-     853.5
-    ],
-    [
-     286.7,
-     854.1
-    ],
-    [
-     285.7,
-     854.7
-    ],
-    [
-     284.9,
-     855.4
-    ],
-    [
-     284.4,
-     856.0
-    ],
-    [
-     284.2,
-     856.7
-    ],
-    [
-     284.3,
-     857.5
-    ],
-    [
-     284.9,
-     858.2
-    ],
-    [
-     285.9,
-     859.0
-    ],
-    [
-     287.3,
-     859.9
-    ],
-    [
-     289.1,
-     860.7
-    ],
-    [
-     291.3,
-     861.6
-    ],
-    [
-     293.8,
-     862.5
-    ],
-    [
-     296.5,
-     863.4
-    ],
-    [
-     299.4,
-     864.4
-    ],
-    [
-     302.5,
-     865.4
-    ],
-    [
-     305.5,
-     866.5
-    ],
-    [
-     308.4,
-     867.6
-    ],
-    [
-     311.2,
-     868.7
-    ],
-    [
-     313.9,
-     869.9
-    ],
-    [
-     316.3,
-     871.1
-    ],
-    [
-     318.4,
-     872.3
-    ],
-    [
-     320.3,
-     873.5
-    ],
-    [
-     321.9,
-     874.7
-    ],
-    [
-     323.2,
-     875.8
-    ],
-    [
-     324.4,
-     876.9
-    ],
-    [
-     325.4,
-     878.0
-    ],
-    [
-     326.3,
-     879.0
-    ],
-    [
-     327.2,
-     879.8
-    ],
-    [
-     328.1,
-     880.6
-    ],
-    [
-     329.2,
-     881.2
-    ],
-    [
-     330.3,
-     881.8
-    ],
-    [
-     331.7,
-     882.2
-    ],
-    [
-     333.3,
-     882.4
-    ],
-    [
-     335.1,
-     882.6
-    ],
-    [
-     337.1,
-     882.6
-    ],
-    [
-     339.4,
-     882.6
-    ],
-    [
-     341.8,
-     882.6
-    ],
-    [
-     344.3,
-     882.5
-    ],
-    [
-     346.8,
-     882.4
-    ],
-    [
-     349.3,
-     882.3
-    ],
-    [
-     351.7,
-     882.4
-    ],
-    [
-     353.9,
-     882.5
-    ],
-    [
-     355.9,
-     882.7
-    ],
-    [
-     357.6,
-     883.1
-    ]
-   ]
-  },
-  {
-   "type": "bieu_tuong",
-   "ky_hieu": "song_mui",
-   "start_frame": 2176,
-   "end_frame": 2246,
-   "duong_di": [
-    [
-     575.9,
-     800.5
-    ],
-    [
-     575.7,
-     805.3
-    ],
-    [
-     575.6,
-     809.9
-    ],
-    [
-     575.7,
-     814.3
-    ],
-    [
-     575.9,
-     818.5
-    ],
-    [
-     576.1,
-     822.4
-    ],
-    [
-     576.5,
-     826.1
-    ],
-    [
-     577.0,
-     829.5
-    ],
-    [
-     577.5,
-     832.5
-    ],
-    [
-     578.2,
-     835.3
-    ],
-    [
-     579.0,
-     837.8
-    ],
-    [
-     579.8,
-     840.0
-    ],
-    [
-     580.6,
-     841.9
-    ],
-    [
-     581.3,
-     843.6
-    ],
-    [
-     582.1,
-     845.1
-    ],
-    [
-     582.6,
-     846.3
-    ],
-    [
-     583.1,
-     847.4
-    ],
-    [
-     583.3,
-     848.3
-    ],
-    [
-     583.3,
-     849.2
-    ],
-    [
-     583.1,
-     849.9
-    ],
-    [
-     582.6,
-     850.5
-    ],
-    [
-     582.0,
-     851.2
-    ],
-    [
-     581.1,
-     851.7
-    ],
-    [
-     580.1,
-     852.3
-    ],
-    [
-     579.0,
-     852.9
-    ],
-    [
-     577.8,
-     853.5
-    ],
-    [
-     576.7,
-     854.1
-    ],
-    [
-     575.7,
-     854.7
-    ],
-    [
-     574.9,
-     855.4
-    ],
-    [
-     574.4,
-     856.0
-    ],
-    [
-     574.2,
-     856.7
-    ],
-    [
-     574.3,
-     857.5
-    ],
-    [
-     574.9,
-     858.2
-    ],
-    [
-     575.9,
-     859.0
-    ],
-    [
-     577.3,
-     859.9
-    ],
-    [
-     579.1,
-     860.7
-    ],
-    [
-     581.3,
-     861.6
-    ],
-    [
-     583.8,
-     862.5
-    ],
-    [
-     586.5,
-     863.4
-    ],
-    [
-     589.4,
-     864.4
-    ],
-    [
-     592.5,
-     865.4
+     595.8,
+     477.9
     ],
     [
      595.5,
-     866.5
+     478.2
     ],
     [
-     598.4,
-     867.6
+     595.2,
+     478.5
     ],
     [
-     601.2,
-     868.7
+     594.8,
+     478.6
     ],
     [
-     603.9,
-     869.9
+     594.4,
+     478.7
     ],
     [
-     606.3,
-     871.1
+     593.9,
+     478.7
     ],
     [
-     608.4,
-     872.3
+     593.4,
+     478.7
     ],
     [
-     610.3,
-     873.5
+     592.8,
+     478.5
     ],
     [
-     611.9,
-     874.7
+     592.2,
+     478.3
     ],
     [
-     613.2,
-     875.8
+     591.5,
+     478.0
     ],
     [
-     614.4,
-     876.9
+     590.8,
+     477.7
     ],
     [
-     615.4,
-     878.0
+     590.0,
+     477.3
     ],
     [
-     616.3,
-     879.0
+     589.2,
+     476.8
     ],
     [
-     617.2,
-     879.8
+     588.4,
+     476.4
     ],
     [
-     618.1,
-     880.6
+     587.5,
+     475.9
     ],
     [
-     619.2,
-     881.2
+     586.6,
+     475.4
     ],
     [
-     620.3,
-     881.8
+     585.7,
+     474.8
     ],
     [
-     621.7,
-     882.2
+     584.7,
+     474.3
     ],
     [
-     623.3,
-     882.4
+     583.7,
+     473.7
     ],
     [
-     625.1,
-     882.6
+     582.7,
+     473.2
     ],
     [
-     627.1,
-     882.6
+     581.6,
+     472.7
     ],
     [
-     629.4,
-     882.6
+     580.6,
+     472.1
     ],
     [
-     631.8,
-     882.6
+     579.5,
+     471.6
     ],
     [
-     634.3,
-     882.5
+     578.3,
+     471.1
     ],
     [
-     636.8,
-     882.4
+     577.2,
+     470.6
     ],
     [
-     639.3,
-     882.3
+     576.0,
+     470.1
     ],
     [
-     641.7,
-     882.4
+     574.8,
+     469.7
     ],
     [
-     643.9,
-     882.5
+     573.5,
+     469.2
     ],
     [
-     645.9,
-     882.7
+     572.3,
+     468.7
     ],
     [
-     647.6,
-     883.1
+     571.0,
+     468.2
+    ],
+    [
+     569.7,
+     467.7
+    ],
+    [
+     568.3,
+     467.2
+    ],
+    [
+     566.9,
+     466.7
+    ],
+    [
+     565.6,
+     466.2
+    ],
+    [
+     564.1,
+     465.6
+    ],
+    [
+     562.7,
+     465.0
+    ],
+    [
+     561.3,
+     464.4
+    ],
+    [
+     559.8,
+     463.7
+    ],
+    [
+     558.3,
+     463.0
+    ],
+    [
+     556.9,
+     462.2
+    ],
+    [
+     555.4,
+     461.4
+    ],
+    [
+     553.9,
+     460.6
+    ],
+    [
+     552.4,
+     459.8
+    ],
+    [
+     550.9,
+     458.9
+    ],
+    [
+     549.4,
+     458.1
+    ],
+    [
+     548.0,
+     457.2
+    ],
+    [
+     546.5,
+     456.3
+    ],
+    [
+     545.0,
+     455.5
+    ],
+    [
+     543.5,
+     454.6
+    ]
+   ],
+   "co": 60
+  },
+  {
+   "type": "thoi_gian",
+   "text": "Vài tuần sau",
+   "huong": "toi",
+   "start_frame": 2579,
+   "end_frame": 2644
+  },
+  {
+   "type": "bieu_tuong",
+   "ky_hieu": "cham_than",
+   "start_frame": 2682,
+   "end_frame": 2718,
+   "duong_di": [
+    [
+     520.2,
+     758.7
+    ],
+    [
+     538.0,
+     758.1
+    ],
+    [
+     557.0,
+     752.3
+    ],
+    [
+     576.2,
+     742.3
+    ],
+    [
+     595.1,
+     729.5
+    ],
+    [
+     612.9,
+     715.8
+    ],
+    [
+     629.1,
+     703.2
+    ],
+    [
+     643.3,
+     693.8
+    ],
+    [
+     656.3,
+     688.7
+    ],
+    [
+     667.5,
+     689.2
+    ],
+    [
+     676.2,
+     696.1
+    ],
+    [
+     683.3,
+     708.7
+    ],
+    [
+     694.5,
+     720.8
+    ],
+    [
+     704.7,
+     734.4
+    ],
+    [
+     709.3,
+     745.7
+    ],
+    [
+     708.7,
+     748.5
+    ],
+    [
+     710.0,
+     747.8
+    ],
+    [
+     713.5,
+     746.0
+    ],
+    [
+     724.7,
+     748.2
+    ],
+    [
+     733.0,
+     748.5
+    ],
+    [
+     726.3,
+     744.9
+    ],
+    [
+     678.0,
+     749.4
+    ],
+    [
+     642.8,
+     771.0
+    ],
+    [
+     600.2,
+     793.9
+    ],
+    [
+     551.5,
+     815.8
+    ],
+    [
+     499.2,
+     833.6
+    ],
+    [
+     445.6,
+     844.4
+    ],
+    [
+     401.7,
+     842.2
+    ],
+    [
+     378.1,
+     831.8
+    ],
+    [
+     361.0,
+     823.9
+    ],
+    [
+     346.0,
+     815.3
+    ],
+    [
+     327.2,
+     805.3
+    ],
+    [
+     336.4,
+     790.7
+    ],
+    [
+     380.7,
+     780.6
+    ],
+    [
+     442.3,
+     775.7
+    ],
+    [
+     507.9,
+     774.6
     ]
    ]
   },
   {
    "type": "chu_thich",
-   "text": "Đá to hơn đầu",
-   "start_frame": 2377,
-   "end_frame": 2461,
+   "text": "Tìm đất đẻ trứng",
+   "start_frame": 2880,
+   "end_frame": 2957,
    "duong_di": [
     [
-     499.3,
-     1154.8
+     534.9,
+     577.9
     ],
     [
-     507.4,
-     1153.4
+     538.3,
+     577.2
     ],
     [
-     515.6,
-     1152.2
+     541.8,
+     576.3
     ],
     [
-     523.7,
-     1151.3
+     545.3,
+     575.4
     ],
     [
-     531.7,
-     1150.6
+     548.9,
+     574.4
     ],
     [
-     539.4,
-     1150.1
+     552.5,
+     573.3
     ],
     [
-     546.8,
-     1149.9
+     556.0,
+     572.2
     ],
     [
-     553.8,
-     1149.9
+     559.6,
+     571.0
     ],
     [
-     560.2,
-     1150.2
+     563.1,
+     569.9
     ],
     [
-     566.2,
-     1150.5
+     566.5,
+     568.7
     ],
     [
-     571.6,
-     1151.1
+     569.9,
+     567.6
     ],
     [
-     576.4,
-     1151.6
+     573.1,
+     566.5
     ],
     [
-     580.7,
-     1152.3
+     576.2,
+     565.4
     ],
     [
-     584.4,
-     1152.8
+     579.2,
+     564.4
     ],
     [
-     587.6,
-     1153.3
+     582.1,
+     563.3
     ],
     [
-     590.3,
-     1153.6
+     584.8,
+     562.3
     ],
     [
-     592.6,
-     1153.7
+     587.3,
+     561.4
     ],
     [
-     594.5,
-     1153.5
+     589.6,
+     560.4
     ],
     [
-     596.1,
-     1152.9
+     591.7,
+     559.5
     ],
     [
-     597.3,
-     1152.1
+     593.6,
+     558.6
     ],
     [
-     598.3,
-     1150.8
+     595.4,
+     557.6
     ],
     [
-     599.1,
-     1149.2
+     596.9,
+     556.7
     ],
     [
-     599.7,
-     1147.3
+     598.2,
+     555.8
     ],
     [
-     600.1,
-     1145.0
-    ],
-    [
-     600.4,
-     1142.4
-    ],
-    [
-     600.5,
-     1139.5
-    ],
-    [
-     600.5,
-     1136.5
-    ],
-    [
-     600.4,
-     1133.2
+     599.3,
+     554.8
     ],
     [
      600.2,
-     1129.9
+     553.9
+    ],
+    [
+     600.9,
+     553.0
+    ],
+    [
+     601.5,
+     552.1
+    ],
+    [
+     601.8,
+     551.3
+    ],
+    [
+     602.0,
+     550.5
+    ],
+    [
+     602.0,
+     549.8
+    ],
+    [
+     601.8,
+     549.2
+    ],
+    [
+     601.5,
+     548.6
+    ],
+    [
+     601.2,
+     548.1
+    ],
+    [
+     600.9,
+     547.7
+    ],
+    [
+     600.6,
+     547.4
+    ],
+    [
+     600.3,
+     547.2
     ],
     [
      599.9,
-     1126.5
+     547.0
     ],
     [
-     599.4,
-     1123.2
+     599.6,
+     547.0
+    ],
+    [
+     599.2,
+     547.1
     ],
     [
      598.8,
-     1119.8
+     547.2
     ],
     [
-     598.1,
-     1116.6
+     598.4,
+     547.5
     ],
     [
-     597.2,
-     1113.4
+     598.0,
+     547.8
     ],
     [
-     596.2,
-     1110.4
+     597.6,
+     548.3
     ],
     [
-     595.1,
-     1107.6
+     597.1,
+     548.8
     ],
     [
-     593.9,
-     1104.9
+     596.6,
+     549.3
+    ],
+    [
+     596.1,
+     549.9
+    ],
+    [
+     595.5,
+     550.4
+    ],
+    [
+     594.8,
+     551.0
+    ],
+    [
+     594.1,
+     551.6
+    ],
+    [
+     593.4,
+     552.2
     ],
     [
      592.6,
-     1102.4
+     552.8
     ],
     [
-     591.2,
-     1100.1
+     591.8,
+     553.4
     ],
     [
-     589.7,
-     1097.9
+     590.9,
+     553.9
     ],
     [
-     588.2,
-     1096.0
+     590.0,
+     554.4
     ],
     [
-     586.7,
-     1094.3
+     589.0,
+     554.9
     ],
     [
-     585.1,
-     1092.8
+     587.9,
+     555.4
     ],
     [
-     583.6,
-     1091.6
+     586.9,
+     555.9
+    ],
+    [
+     585.7,
+     556.4
+    ],
+    [
+     584.6,
+     556.9
+    ],
+    [
+     583.4,
+     557.3
     ],
     [
      582.2,
-     1090.6
+     557.8
     ],
     [
-     580.8,
-     1089.8
+     580.9,
+     558.4
     ],
     [
-     579.6,
-     1089.4
+     579.7,
+     558.9
     ],
     [
-     578.5,
-     1089.1
-    ],
-    [
-     577.6,
-     1089.2
-    ],
-    [
-     576.9,
-     1089.4
-    ],
-    [
-     576.4,
-     1089.9
-    ],
-    [
-     576.0,
-     1090.6
-    ],
-    [
-     575.8,
-     1091.4
-    ],
-    [
-     575.8,
-     1092.3
-    ],
-    [
-     575.9,
-     1093.2
-    ],
-    [
-     576.1,
-     1094.1
-    ],
-    [
-     576.3,
-     1095.0
-    ],
-    [
-     576.6,
-     1095.8
+     578.4,
+     559.4
     ],
     [
      577.0,
-     1096.4
+     559.9
     ],
     [
-     577.2,
-     1096.8
+     575.7,
+     560.5
     ],
     [
-     577.5,
-     1097.0
+     574.3,
+     561.0
     ],
     [
-     577.6,
-     1097.0
+     573.0,
+     561.6
     ],
     [
-     577.6,
-     1096.7
+     571.6,
+     562.1
     ],
     [
-     577.5,
-     1096.2
-    ],
-    [
-     577.2,
-     1095.5
-    ],
-    [
-     576.8,
-     1094.6
-    ],
-    [
-     576.1,
-     1093.6
-    ],
-    [
-     575.4,
-     1092.5
-    ],
-    [
-     574.5,
-     1091.4
-    ],
-    [
-     573.5,
-     1090.2
-    ],
-    [
-     572.4,
-     1089.2
-    ],
-    [
-     571.2,
-     1088.2
-    ],
-    [
-     570.0,
-     1087.4
+     570.2,
+     562.7
     ],
     [
      568.8,
-     1086.8
+     563.2
     ],
     [
-     567.7,
-     1086.5
+     567.4,
+     563.7
     ],
     [
-     566.6,
-     1086.4
+     566.0,
+     564.2
     ],
     [
-     565.6,
-     1086.6
+     564.6,
+     564.7
     ],
     [
-     564.8,
-     1087.1
+     563.2,
+     565.1
     ],
     [
-     564.2,
-     1087.8
+     561.8,
+     565.5
     ],
     [
-     563.8,
-     1088.9
+     560.3,
+     565.9
+    ]
+   ]
+  },
+  {
+   "type": "bieu_tuong",
+   "ky_hieu": "cham_than",
+   "start_frame": 2840,
+   "end_frame": 2880,
+   "duong_di": [
+    [
+     864.4,
+     682.4
     ],
     [
-     563.5,
-     1090.3
+     847.1,
+     688.4
     ],
     [
-     563.6,
-     1092.0
+     833.8,
+     694.0
     ],
     [
-     563.9,
-     1094.0
+     823.6,
+     699.5
     ],
     [
-     564.4,
-     1096.3
+     814.4,
+     705.2
+    ],
+    [
+     806.1,
+     710.8
+    ],
+    [
+     798.8,
+     716.0
+    ],
+    [
+     792.5,
+     720.7
+    ],
+    [
+     787.1,
+     724.6
+    ],
+    [
+     782.8,
+     727.6
+    ],
+    [
+     779.6,
+     729.5
+    ],
+    [
+     777.6,
+     730.4
+    ],
+    [
+     776.7,
+     730.1
+    ],
+    [
+     776.5,
+     728.7
+    ],
+    [
+     776.5,
+     726.3
+    ],
+    [
+     776.6,
+     723.0
+    ],
+    [
+     776.7,
+     719.0
+    ],
+    [
+     776.9,
+     714.4
+    ],
+    [
+     777.0,
+     709.5
+    ],
+    [
+     777.1,
+     705.5
+    ],
+    [
+     777.4,
+     703.2
+    ],
+    [
+     777.8,
+     702.7
+    ],
+    [
+     778.4,
+     703.7
+    ],
+    [
+     781.4,
+     705.6
+    ],
+    [
+     788.0,
+     707.4
+    ],
+    [
+     796.7,
+     705.2
+    ],
+    [
+     806.0,
+     702.5
+    ],
+    [
+     814.5,
+     699.2
+    ],
+    [
+     821.4,
+     695.8
+    ],
+    [
+     826.4,
+     692.4
+    ],
+    [
+     829.6,
+     689.4
+    ],
+    [
+     831.5,
+     687.1
+    ],
+    [
+     832.8,
+     685.7
+    ],
+    [
+     834.1,
+     684.8
+    ],
+    [
+     835.6,
+     683.8
+    ],
+    [
+     837.1,
+     681.9
+    ],
+    [
+     838.6,
+     678.3
+    ],
+    [
+     840.1,
+     673.4
+    ],
+    [
+     841.6,
+     667.5
+    ],
+    [
+     843.1,
+     661.3
+    ]
+   ]
+  },
+  {
+   "type": "chu_thich",
+   "text": "Sâu 20 cm",
+   "start_frame": 3092,
+   "end_frame": 3152,
+   "duong_di": [
+    [
+     564.0,
+     1099.4
+    ],
+    [
+     559.5,
+     1099.6
+    ],
+    [
+     554.8,
+     1099.9
+    ],
+    [
+     550.1,
+     1100.3
+    ],
+    [
+     545.3,
+     1100.9
+    ],
+    [
+     540.5,
+     1101.5
+    ],
+    [
+     535.5,
+     1102.4
+    ],
+    [
+     530.5,
+     1103.3
+    ],
+    [
+     525.4,
+     1104.4
+    ],
+    [
+     520.2,
+     1105.6
+    ],
+    [
+     514.9,
+     1107.0
+    ],
+    [
+     509.5,
+     1108.4
+    ],
+    [
+     504.0,
+     1110.0
+    ],
+    [
+     498.5,
+     1111.6
+    ],
+    [
+     492.9,
+     1113.3
+    ],
+    [
+     487.2,
+     1115.1
+    ],
+    [
+     481.5,
+     1116.9
+    ],
+    [
+     475.7,
+     1118.8
+    ],
+    [
+     469.9,
+     1120.6
+    ],
+    [
+     464.1,
+     1122.4
+    ],
+    [
+     458.3,
+     1124.2
+    ],
+    [
+     452.5,
+     1125.9
+    ],
+    [
+     446.7,
+     1127.6
+    ],
+    [
+     441.0,
+     1129.1
+    ],
+    [
+     435.4,
+     1130.4
+    ],
+    [
+     430.0,
+     1131.6
+    ],
+    [
+     424.6,
+     1132.7
+    ],
+    [
+     419.4,
+     1133.5
+    ],
+    [
+     414.4,
+     1134.2
+    ],
+    [
+     409.6,
+     1134.6
+    ],
+    [
+     405.0,
+     1134.8
+    ],
+    [
+     400.7,
+     1134.8
+    ],
+    [
+     396.7,
+     1134.5
+    ],
+    [
+     393.0,
+     1134.0
+    ],
+    [
+     389.6,
+     1133.3
+    ],
+    [
+     386.4,
+     1132.5
+    ],
+    [
+     383.1,
+     1131.8
+    ],
+    [
+     379.8,
+     1131.4
+    ],
+    [
+     376.4,
+     1131.0
+    ],
+    [
+     373.0,
+     1130.9
+    ],
+    [
+     369.7,
+     1130.9
+    ],
+    [
+     366.3,
+     1131.0
+    ],
+    [
+     362.9,
+     1131.3
+    ],
+    [
+     359.6,
+     1131.7
+    ],
+    [
+     356.3,
+     1132.2
+    ],
+    [
+     353.0,
+     1132.8
+    ],
+    [
+     349.8,
+     1133.6
+    ],
+    [
+     346.6,
+     1134.4
+    ],
+    [
+     343.4,
+     1135.3
+    ],
+    [
+     340.3,
+     1136.3
+    ],
+    [
+     337.2,
+     1137.4
+    ],
+    [
+     334.1,
+     1138.4
+    ],
+    [
+     331.1,
+     1139.5
+    ],
+    [
+     328.1,
+     1140.6
+    ],
+    [
+     325.1,
+     1141.7
+    ],
+    [
+     322.2,
+     1142.7
+    ],
+    [
+     319.3,
+     1143.7
+    ],
+    [
+     316.5,
+     1144.7
+    ],
+    [
+     313.7,
+     1145.6
+    ],
+    [
+     311.0,
+     1146.4
     ]
    ]
   },
   {
    "type": "thoi_gian",
-   "text": "Đêm đó",
+   "text": "Vài hôm sau",
    "huong": "toi",
-   "dem": true,
-   "start_frame": 2631,
-   "end_frame": 2682
-  },
-  {
-   "type": "bieu_tuong",
-   "ky_hieu": "cham_than",
-   "start_frame": 2772,
-   "end_frame": 2806,
-   "duong_di": [
-    [
-     641.4,
-     575.5
-    ],
-    [
-     660.9,
-     576.0
-    ],
-    [
-     679.4,
-     577.6
-    ],
-    [
-     696.9,
-     582.8
-    ],
-    [
-     712.2,
-     593.2
-    ],
-    [
-     724.2,
-     608.2
-    ],
-    [
-     734.4,
-     630.3
-    ],
-    [
-     741.2,
-     656.2
-    ],
-    [
-     744.0,
-     682.6
-    ],
-    [
-     743.4,
-     708.7
-    ],
-    [
-     740.1,
-     734.2
-    ],
-    [
-     734.6,
-     758.8
-    ],
-    [
-     727.3,
-     782.7
-    ],
-    [
-     718.6,
-     805.7
-    ],
-    [
-     708.4,
-     827.8
-    ],
-    [
-     696.6,
-     848.7
-    ],
-    [
-     687.7,
-     860.3
-    ],
-    [
-     685.2,
-     859.5
-    ],
-    [
-     683.1,
-     859.0
-    ],
-    [
-     681.4,
-     859.3
-    ],
-    [
-     680.0,
-     860.3
-    ],
-    [
-     678.9,
-     862.4
-    ],
-    [
-     678.1,
-     865.8
-    ],
-    [
-     677.5,
-     870.6
-    ],
-    [
-     677.3,
-     877.0
-    ],
-    [
-     677.4,
-     885.2
-    ],
-    [
-     677.8,
-     895.4
-    ],
-    [
-     678.6,
-     907.6
-    ],
-    [
-     686.1,
-     905.8
-    ],
-    [
-     693.0,
-     904.1
-    ],
-    [
-     698.8,
-     904.1
-    ],
-    [
-     703.4,
-     906.0
-    ],
-    [
-     707.0,
-     910.2
-    ],
-    [
-     702.0,
-     891.8
-    ]
-   ]
+   "start_frame": 3664,
+   "end_frame": 3742
   },
   {
    "type": "bieu_tuong",
    "ky_hieu": "trai_tim",
-   "start_frame": 3221,
-   "end_frame": 3291,
+   "start_frame": 3745,
+   "end_frame": 3805,
    "duong_di": [
     [
-     687.0,
-     737.9
+     722.8,
+     661.8
     ],
     [
-     690.8,
-     739.7
+     723.7,
+     659.9
     ],
     [
-     694.5,
-     741.9
+     724.6,
+     657.3
     ],
     [
-     698.1,
-     744.6
-    ],
-    [
-     701.4,
-     747.6
-    ],
-    [
-     704.4,
-     750.8
-    ],
-    [
-     707.0,
-     754.2
-    ],
-    [
-     709.3,
-     757.7
-    ],
-    [
-     711.2,
-     761.1
-    ],
-    [
-     712.6,
-     764.2
-    ],
-    [
-     713.6,
-     767.1
-    ],
-    [
-     713.9,
-     769.4
-    ],
-    [
-     713.4,
-     771.2
-    ],
-    [
-     712.2,
-     772.3
-    ],
-    [
-     710.7,
-     772.7
-    ],
-    [
-     708.9,
-     772.3
-    ],
-    [
-     707.0,
-     771.1
-    ],
-    [
-     705.2,
-     769.6
-    ],
-    [
-     703.5,
-     768.3
-    ],
-    [
-     702.1,
-     767.2
-    ],
-    [
-     701.0,
-     766.4
-    ],
-    [
-     700.5,
-     765.8
-    ],
-    [
-     700.7,
-     765.4
-    ],
-    [
-     701.6,
-     765.3
-    ],
-    [
-     703.4,
-     765.4
-    ],
-    [
-     705.6,
-     765.8
-    ],
-    [
-     707.9,
-     766.2
-    ],
-    [
-     710.0,
-     766.8
-    ],
-    [
-     712.2,
-     767.3
-    ],
-    [
-     714.3,
-     767.8
-    ],
-    [
-     716.5,
-     768.2
-    ],
-    [
-     718.6,
-     768.5
-    ],
-    [
-     720.6,
-     768.8
-    ],
-    [
-     722.7,
-     769.0
-    ],
-    [
-     724.8,
-     769.2
+     725.6,
+     654.2
     ],
     [
      726.9,
-     769.2
+     653.1
     ],
     [
-     728.9,
-     769.1
+     728.3,
+     652.1
     ],
     [
-     731.0,
-     769.0
+     729.9,
+     651.3
     ],
     [
-     733.1,
-     768.7
+     731.7,
+     650.7
     ],
     [
-     735.2,
-     768.4
+     733.7,
+     650.3
     ],
     [
-     737.3,
-     767.9
+     735.8,
+     650.0
     ],
     [
-     739.4,
-     767.4
+     738.0,
+     649.9
     ],
     [
-     741.5,
-     766.8
+     740.4,
+     650.0
     ],
     [
-     743.6,
-     766.0
+     743.0,
+     650.3
     ],
     [
      745.7,
-     765.2
+     650.7
     ],
     [
-     747.8,
-     764.3
+     748.5,
+     651.3
     ],
     [
-     749.9,
-     763.3
+     751.5,
+     652.1
     ],
     [
-     752.0,
-     762.3
+     754.5,
+     652.9
     ],
     [
-     754.0,
-     761.1
+     757.6,
+     653.9
     ],
     [
-     756.1,
-     759.9
-    ],
-    [
-     758.1,
-     758.7
-    ],
-    [
-     760.1,
-     757.4
-    ],
-    [
-     762.1,
-     756.1
+     760.7,
+     655.0
     ],
     [
      764.0,
-     754.7
+     656.2
     ],
     [
-     765.9,
-     753.3
+     767.2,
+     657.5
     ],
     [
-     767.7,
-     751.9
+     770.4,
+     658.8
     ],
     [
-     769.5,
-     750.5
+     773.7,
+     660.1
     ],
     [
-     771.2,
-     749.2
+     776.9,
+     661.5
     ],
     [
-     772.9,
-     747.8
+     780.1,
+     662.9
     ],
     [
-     774.5,
-     746.4
+     783.2,
+     664.2
     ],
     [
-     776.1,
-     745.1
+     786.3,
+     665.5
     ],
     [
-     777.6,
-     743.8
+     789.4,
+     666.7
     ],
     [
-     779.0,
-     742.6
+     792.3,
+     667.9
     ],
     [
-     780.3,
-     741.4
+     795.2,
+     668.9
     ],
     [
-     781.5,
-     740.3
+     798.1,
+     669.9
     ],
     [
-     782.7,
-     739.3
+     800.9,
+     670.8
     ],
     [
-     783.8,
-     738.3
+     803.5,
+     671.5
     ],
     [
-     784.8,
-     737.4
+     806.2,
+     672.1
     ],
     [
-     785.7,
-     736.6
+     808.7,
+     672.6
     ],
     [
-     786.5,
-     735.9
+     811.2,
+     673.0
+    ],
+    [
+     813.6,
+     673.2
+    ],
+    [
+     815.9,
+     673.2
+    ],
+    [
+     818.2,
+     673.1
+    ],
+    [
+     820.4,
+     672.9
+    ],
+    [
+     822.5,
+     672.6
+    ],
+    [
+     824.6,
+     672.1
+    ],
+    [
+     826.6,
+     671.5
+    ],
+    [
+     828.6,
+     670.8
+    ],
+    [
+     830.8,
+     670.0
+    ],
+    [
+     833.1,
+     669.2
+    ],
+    [
+     835.5,
+     668.3
+    ],
+    [
+     838.1,
+     667.3
+    ],
+    [
+     840.7,
+     666.3
+    ],
+    [
+     843.6,
+     665.3
+    ],
+    [
+     846.5,
+     664.3
+    ],
+    [
+     849.5,
+     663.3
+    ],
+    [
+     852.6,
+     662.4
+    ],
+    [
+     855.9,
+     661.4
+    ],
+    [
+     859.2,
+     660.5
+    ],
+    [
+     862.7,
+     659.7
+    ],
+    [
+     866.2,
+     659.0
+    ],
+    [
+     869.8,
+     658.3
+    ],
+    [
+     873.5,
+     657.7
+    ],
+    [
+     877.2,
+     657.1
     ]
    ]
   }
@@ -3418,254 +4249,349 @@
    "gain_db": -18
   },
   {
-   "file": "bup.wav",
-   "frame": 14,
+   "file": "tom.wav",
+   "frame": 10,
+   "gain_db": -9
+  },
+  {
+   "file": "bich.wav",
+   "frame": 331,
+   "gain_db": -9
+  },
+  {
+   "file": "bich.wav",
+   "frame": 360,
+   "gain_db": -13
+  },
+  {
+   "file": "vut.wav",
+   "frame": 405,
+   "gain_db": -15
+  },
+  {
+   "file": "tom.wav",
+   "frame": 436,
+   "gain_db": -15
+  },
+  {
+   "file": "tom.wav",
+   "frame": 465,
+   "gain_db": -13
+  },
+  {
+   "file": "vut.wav",
+   "frame": 527,
    "gain_db": -16
   },
   {
    "file": "cao.wav",
-   "frame": 20,
-   "gain_db": -15
-  },
-  {
-   "file": "cao.wav",
-   "frame": 44,
-   "gain_db": -15
-  },
-  {
-   "file": "cao.wav",
-   "frame": 172,
-   "gain_db": -15
-  },
-  {
-   "file": "cao.wav",
-   "frame": 204,
-   "gain_db": -15
-  },
-  {
-   "file": "cao.wav",
-   "frame": 232,
-   "gain_db": -15
-  },
-  {
-   "file": "cao.wav",
-   "frame": 258,
-   "gain_db": -15
-  },
-  {
-   "file": "cao.wav",
-   "frame": 288,
-   "gain_db": -15
-  },
-  {
-   "file": "vut.wav",
-   "frame": 338,
-   "gain_db": -13
-  },
-  {
-   "file": "bich.wav",
-   "frame": 366,
-   "gain_db": -8
-  },
-  {
-   "file": "tom.wav",
-   "frame": 416,
-   "gain_db": -8
-  },
-  {
-   "file": "cao.wav",
-   "frame": 642,
-   "gain_db": -19
-  },
-  {
-   "file": "cao.wav",
-   "frame": 666,
-   "gain_db": -19
-  },
-  {
-   "file": "vut.wav",
-   "frame": 883,
-   "gain_db": -15
-  },
-  {
-   "file": "tom.wav",
-   "frame": 896,
-   "gain_db": -13
-  },
-  {
-   "file": "bich.wav",
-   "frame": 901,
-   "gain_db": -12
-  },
-  {
-   "file": "bup.wav",
-   "frame": 1024,
-   "gain_db": -17
-  },
-  {
-   "file": "bich.wav",
-   "frame": 1357,
-   "gain_db": -13
-  },
-  {
-   "file": "ting.wav",
-   "frame": 1378,
-   "gain_db": -15
-  },
-  {
-   "file": "bup.wav",
-   "frame": 1619,
-   "gain_db": -19
-  },
-  {
-   "file": "bup.wav",
-   "frame": 1627,
-   "gain_db": -19
-  },
-  {
-   "file": "bup.wav",
-   "frame": 1635,
-   "gain_db": -19
-  },
-  {
-   "file": "bup.wav",
-   "frame": 1643,
-   "gain_db": -19
-  },
-  {
-   "file": "bup.wav",
-   "frame": 1651,
-   "gain_db": -19
-  },
-  {
-   "file": "bup.wav",
-   "frame": 1741,
-   "gain_db": -14
-  },
-  {
-   "file": "vut.wav",
-   "frame": 1766,
-   "gain_db": -20
-  },
-  {
-   "file": "bup.wav",
-   "frame": 1813,
-   "gain_db": -15
-  },
-  {
-   "file": "vut.wav",
-   "frame": 1947,
-   "gain_db": -14
-  },
-  {
-   "file": "tom.wav",
-   "frame": 1959,
-   "gain_db": -5
-  },
-  {
-   "file": "vut.wav",
-   "frame": 2075,
-   "gain_db": -16
-  },
-  {
-   "file": "bich.wav",
-   "frame": 2306,
-   "gain_db": -11
-  },
-  {
-   "file": "tom.wav",
-   "frame": 2340,
-   "gain_db": -21
-  },
-  {
-   "file": "tom.wav",
-   "frame": 2347,
-   "gain_db": -21
-  },
-  {
-   "file": "tom.wav",
-   "frame": 2354,
-   "gain_db": -21
-  },
-  {
-   "file": "tom.wav",
-   "frame": 2361,
-   "gain_db": -21
-  },
-  {
-   "file": "tom.wav",
-   "frame": 2368,
-   "gain_db": -21
-  },
-  {
-   "file": "tom.wav",
-   "frame": 2375,
-   "gain_db": -21
-  },
-  {
-   "file": "tom.wav",
-   "frame": 2382,
-   "gain_db": -21
-  },
-  {
-   "file": "tom.wav",
-   "frame": 2389,
-   "gain_db": -21
-  },
-  {
-   "file": "ting.wav",
-   "frame": 2529,
-   "gain_db": -17
-  },
-  {
-   "file": "vut.wav",
-   "frame": 2765,
-   "gain_db": -12
-  },
-  {
-   "file": "bich.wav",
-   "frame": 2804,
-   "gain_db": -6
-  },
-  {
-   "file": "cao.wav",
-   "frame": 2855,
-   "gain_db": -21
-  },
-  {
-   "file": "vut.wav",
-   "frame": 2953,
-   "gain_db": -15
-  },
-  {
-   "file": "bich.wav",
-   "frame": 2985,
-   "gain_db": -11
-  },
-  {
-   "file": "ting.wav",
-   "frame": 3012,
+   "frame": 729,
    "gain_db": -18
   },
   {
-   "file": "bich.wav",
-   "frame": 3131,
-   "gain_db": -16
+   "file": "cao.wav",
+   "frame": 746,
+   "gain_db": -18
+  },
+  {
+   "file": "vut.wav",
+   "frame": 889,
+   "gain_db": -15
   },
   {
    "file": "bich.wav",
-   "frame": 3140,
-   "gain_db": -16
+   "frame": 905,
+   "gain_db": -11
   },
   {
    "file": "bich.wav",
-   "frame": 3149,
+   "frame": 969,
+   "gain_db": -14
+  },
+  {
+   "file": "ting.wav",
+   "frame": 981,
+   "gain_db": -17
+  },
+  {
+   "file": "bich.wav",
+   "frame": 1015,
+   "gain_db": -14
+  },
+  {
+   "file": "ting.wav",
+   "frame": 1027,
+   "gain_db": -17
+  },
+  {
+   "file": "tom.wav",
+   "frame": 1208,
+   "gain_db": -9
+  },
+  {
+   "file": "bup.wav",
+   "frame": 1221,
    "gain_db": -16
   },
   {
    "file": "bup.wav",
-   "frame": 3221,
+   "frame": 1233,
+   "gain_db": -16
+  },
+  {
+   "file": "vut.wav",
+   "frame": 1272,
+   "gain_db": -16
+  },
+  {
+   "file": "bich.wav",
+   "frame": 1382,
+   "gain_db": -11
+  },
+  {
+   "file": "tom.wav",
+   "frame": 1447,
+   "gain_db": -21
+  },
+  {
+   "file": "tom.wav",
+   "frame": 1457,
+   "gain_db": -21
+  },
+  {
+   "file": "tom.wav",
+   "frame": 1467,
+   "gain_db": -21
+  },
+  {
+   "file": "tom.wav",
+   "frame": 1477,
+   "gain_db": -21
+  },
+  {
+   "file": "tom.wav",
+   "frame": 1487,
+   "gain_db": -21
+  },
+  {
+   "file": "ting.wav",
+   "frame": 1511,
+   "gain_db": -18
+  },
+  {
+   "file": "vut.wav",
+   "frame": 1630,
+   "gain_db": -15
+  },
+  {
+   "file": "tom.wav",
+   "frame": 1639,
+   "gain_db": -7
+  },
+  {
+   "file": "bup.wav",
+   "frame": 1729,
+   "gain_db": -17
+  },
+  {
+   "file": "bup.wav",
+   "frame": 1946,
+   "gain_db": -18
+  },
+  {
+   "file": "bup.wav",
+   "frame": 2137,
+   "gain_db": -14
+  },
+  {
+   "file": "bup.wav",
+   "frame": 2195,
+   "gain_db": -17
+  },
+  {
+   "file": "bup.wav",
+   "frame": 2375,
+   "gain_db": -15
+  },
+  {
+   "file": "vut.wav",
+   "frame": 2400,
+   "gain_db": -15
+  },
+  {
+   "file": "tom.wav",
+   "frame": 2412,
+   "gain_db": -11
+  },
+  {
+   "file": "bich.wav",
+   "frame": 2417,
+   "gain_db": -11
+  },
+  {
+   "file": "bich.wav",
+   "frame": 2457,
+   "gain_db": -11
+  },
+  {
+   "file": "vut.wav",
+   "frame": 2579,
+   "gain_db": -16
+  },
+  {
+   "file": "bich.wav",
+   "frame": 2676,
+   "gain_db": -17
+  },
+  {
+   "file": "bich.wav",
+   "frame": 2689,
+   "gain_db": -17
+  },
+  {
+   "file": "bich.wav",
+   "frame": 2702,
+   "gain_db": -17
+  },
+  {
+   "file": "cao.wav",
+   "frame": 2742,
+   "gain_db": -17
+  },
+  {
+   "file": "cao.wav",
+   "frame": 2762,
+   "gain_db": -17
+  },
+  {
+   "file": "cao.wav",
+   "frame": 2782,
+   "gain_db": -17
+  },
+  {
+   "file": "cao.wav",
+   "frame": 2802,
+   "gain_db": -17
+  },
+  {
+   "file": "cao.wav",
+   "frame": 2874,
+   "gain_db": -19
+  },
+  {
+   "file": "cao.wav",
+   "frame": 2955,
    "gain_db": -20
+  },
+  {
+   "file": "cao.wav",
+   "frame": 2987,
+   "gain_db": -20
+  },
+  {
+   "file": "vut.wav",
+   "frame": 3056,
+   "gain_db": -15
+  },
+  {
+   "file": "bich.wav",
+   "frame": 3072,
+   "gain_db": -9
+  },
+  {
+   "file": "bich.wav",
+   "frame": 3156,
+   "gain_db": -14
+  },
+  {
+   "file": "cao.wav",
+   "frame": 3286,
+   "gain_db": -18
+  },
+  {
+   "file": "cao.wav",
+   "frame": 3301,
+   "gain_db": -18
+  },
+  {
+   "file": "cao.wav",
+   "frame": 3316,
+   "gain_db": -18
+  },
+  {
+   "file": "bup.wav",
+   "frame": 3326,
+   "gain_db": -16
+  },
+  {
+   "file": "bup.wav",
+   "frame": 3334,
+   "gain_db": -16
+  },
+  {
+   "file": "bup.wav",
+   "frame": 3342,
+   "gain_db": -16
+  },
+  {
+   "file": "bup.wav",
+   "frame": 3350,
+   "gain_db": -16
+  },
+  {
+   "file": "bup.wav",
+   "frame": 3358,
+   "gain_db": -16
+  },
+  {
+   "file": "cao.wav",
+   "frame": 3371,
+   "gain_db": -19
+  },
+  {
+   "file": "ting.wav",
+   "frame": 3426,
+   "gain_db": -18
+  },
+  {
+   "file": "tom.wav",
+   "frame": 3470,
+   "gain_db": -13
+  },
+  {
+   "file": "vut.wav",
+   "frame": 3553,
+   "gain_db": -14
+  },
+  {
+   "file": "bich.wav",
+   "frame": 3575,
+   "gain_db": -12
+  },
+  {
+   "file": "bup.wav",
+   "frame": 3643,
+   "gain_db": -15
+  },
+  {
+   "file": "vut.wav",
+   "frame": 3664,
+   "gain_db": -16
+  },
+  {
+   "file": "ting.wav",
+   "frame": 3745,
+   "gain_db": -19
+  },
+  {
+   "file": "vut.wav",
+   "frame": 3807,
+   "gain_db": -20
+  },
+  {
+   "file": "vut.wav",
+   "frame": 3935,
+   "gain_db": -16
   }
  ],
  "bgm": null

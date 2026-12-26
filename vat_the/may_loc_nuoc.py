@@ -7,7 +7,8 @@ from vat_the.khoi_phu_tro import goc_rong, ong
 class MayLoc:
     """The cord dips over the right rim at y = y_day: that loop is what an animal can climb."""
 
-    def __init__(self, bounds, y_day=-0.095):
+    def __init__(self, bounds, y_day=-0.095, vong_day=True):
+        """vong_day=False: the cord just drops behind the tank, no loop over the right rim."""
         b = bounds
         rim, left, right = b.rim_top_z, b.inner_x[0], b.inner_x[1]
         t = b.wall_t
@@ -30,6 +31,11 @@ class MayLoc:
         self.x_day, self.y_day = right - 0.024, y_day
         rx_in, mid, outside = rx - 0.024, rx + t / 2, rx + t + 0.022
         top, table = 0.021, b.base_z - rim + 0.017
+        if not vong_day:
+            ong("day_loc", [(out - 0.03, 0.06, 0.036), (out + 0.01, back + 0.010, 0.020), (out + 0.05, back + 0.040, -0.10),
+                            (out + 0.10, back + 0.045, table + 0.04), (out + 0.22, back + 0.05, table), (0.0, back + 0.06, table)],
+                0.0062, dark, parent=root, outline=False)
+            return
         ong("day_loc", [(out - 0.03, 0.06, 0.036), (out + 0.02, back + 0.030, 0.024), (0.0, back + 0.034, 0.020),
                         (rx, back + 0.032, 0.022), (outside + 0.01, back - 0.07, 0.024), (outside, y_day + 0.050, 0.023),
                         (mid, y_day + 0.032, top), (rx_in, y_day + 0.022, 0.014), (rx_in - 0.002, y_day + 0.014, -0.060),
