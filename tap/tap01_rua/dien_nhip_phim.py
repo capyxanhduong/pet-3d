@@ -29,8 +29,8 @@ def chu(text, start, end, vat, dx=0, dy=0, **k):
 
 
 BEATS = [  # (first words, last words, camera, acting, visible event)
-    ("Bạn mua một", "cái lavabo", "3/4 cao, lượn vào lòng chậu", "Đạp chân giữa không, rơi tòm xuống chậu", "Vòi đang chảy, sóng tròn loang ra"),
-    ("xả nước ngập", "nó chơi", "Hạ dần sát mặt nước", "Bò rồi nổi lên bơi", "Nước dâng đầy chậu, vòi tắt"),
+    ("Bạn mua một", "cái lavabo", "Cận mặt, rơi cùng rùa rồi bật lên nhìn từ trên", "Há miệng quạt chân, rơi tõm xuống, xoay bên nào cũng cụng thành", "Nước bắn tung, dấu chấm than, chậu chật ních"),
+    ("xả nước ngập", "nó chơi", "Hạ dần, vòng theo cú xoay", "Bị nước xối trúng mai, quay tít một vòng rồi nổi lên bơi", "Vòi xả mạnh, nước dâng đầy chậu"),
     ("Mới đầu nó", "vui vẻ", "Vòng cung ngược chiều bơi", "Bơi ba vòng tung tăng", "Quay đủ ba vòng quanh chậu"),
     ("Nhưng chỉ vài", "chán ngắt", "Đẩy gần dần", "Bơi chậm, mắt lim dim", "Mí mắt sụp xuống"),
     ("bơi hai sải", "quá nhỏ", "Cận góc phải thành sứ", "Đạp hai sải, cụng đầu hai lần, đạp tại chỗ", "Đầu dội lại, dấu chấm than"),
@@ -99,6 +99,7 @@ def main():
                   "mùi", "lọc", "to", "đầu", "chặn", "rung", "móng", "múa", "tán", "tỉnh", "đè", "sai", "cắn", "lũa", "hòa", "bình", "đập", "cào",
                   "trứng", "20", "phân", "cát", "phẳng", "vách", "lưới", "canxi", "nghỉ", "dưỡng"],
         callouts=[
+            ky_hieu("cham_than", 32, 34, dx=10, dy=-235),
             ky_hieu("cham_than", f("cụng đầu"), 48, dx=10, dy=-235),
             chu("1,2 m", f("Bạn đổi ngay") + 16, f("đổ nước sâu") + 6, "canh_tren", dx=270, dy=-75),
             chu("Thở bằng phổi", f("bằng phổi") - 4, f("kiệt sức"), "duc", dy=-240, kieu="chu_noi"),
@@ -123,7 +124,8 @@ def main():
     )
     drop = f("Bạn đổi ngay")
     eggs = [f("đẻ từng quả") + 3 + i * 8 for i in range(5)]
-    cues = [("vut.wav", 1, -18), ("tom.wav", 10, -9), ("bich.wav", f("cụng đầu"), -9), ("bich.wav", f("đụng thành sứ") + 17, -13),
+    cues = [("vut.wav", 0, -12), ("tom.wav", 13, -4), ("bich.wav", 31, -10), ("cao.wav", 38, -19), ("bich.wav", 59, -12),
+            ("nuoc_xoi.wav", f("xả nước"), -13), ("tom.wav", f("xả nước") + 1, -13), ("bich.wav", f("cụng đầu"), -9), ("bich.wav", f("đụng thành sứ") + 17, -13),
             ("vut.wav", drop + 2, -15), ("tom.wav", drop + 33, -15), ("tom.wav", f("đổ nước sâu") + 2, -13), ("vut.wav", f("lật ngửa") - 4, -16),
             ("cao.wav", f("bám mãi") + 14, -18), ("cao.wav", f("trượt tuột"), -18),
             ("vut.wav", f("Bạn xây vào") + 4, -15), ("bich.wav", f("Bạn xây vào") + 20, -11), ("bich.wav", f("kẹp thêm") + 6, -14),

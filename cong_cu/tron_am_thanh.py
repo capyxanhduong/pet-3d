@@ -78,7 +78,13 @@ def make_sfx():
         grit = sosfilt(butter(2, (1400, 5200), "band", fs=RATE, output="sos"), rng.standard_normal(len(t)))
         return grit * (np.sin(np.pi * np.clip(t / 0.13, 0, 1)) + 0.8 * np.sin(np.pi * np.clip((t - 0.15) / 0.14, 0, 1)))
 
-    for name, build in (("bup", pop), ("vut", whoosh), ("ting", ding), ("bich", thud), ("tom", splash), ("cao", scratch)):
+    def pour():
+        t = time(1.35)
+        rush = sosfilt(butter(2, (300, 2600), "band", fs=RATE, output="sos"), rng.standard_normal(len(t)))
+        flutter = sosfilt(butter(1, 14, fs=RATE, output="sos"), rng.standard_normal(len(t)))
+        return rush * (1 + 0.5 * flutter / np.abs(flutter).max()) * np.clip(t / 0.05, 0, 1) * np.clip((t[-1] - t) / 0.45, 0, 1)
+
+    for name, build in (("bup", pop), ("vut", whoosh), ("ting", ding), ("bich", thud), ("tom", splash), ("cao", scratch), ("nuoc_xoi", pour)):
         path = SFX_DIR / f"{name}.wav"
         if path.exists():
             continue

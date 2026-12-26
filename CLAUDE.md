@@ -63,6 +63,7 @@ Mỗi phần tử `beats` có `text`, khung đầu/cuối và 3 trường **bắ
 ## Render
 - `view_transform = "Standard"`, `look = "None"`, `use_dof = False`, `media_type = "VIDEO"`, 30 FPS.
 - Blender: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`. Engine `BLENDER_EEVEE` (5.3 không còn tên `BLENDER_EEVEE_NEXT`).
+- Sửa một đoạn thì **chỉ render lại đoạn đó**: `xuat_video.py ... --khung 1-403,3936-3970 --out <video cũ>.mp4` tự ghép vào video đã có. Không render lại cả tập.
 - Tối đa **2 worker Blender song song**. **Cấm** tự hạ samples, độ phân giải hay chất lượng bản final.
 
 ## Luật đạo diễn (cứng)

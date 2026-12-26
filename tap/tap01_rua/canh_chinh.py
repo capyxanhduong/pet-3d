@@ -59,8 +59,8 @@ def dao_dien(b):
     """Props of the main tank and of the basin."""
     m = M
     lav = Lavabo(LX, 0.0, TOP_Z)
-    lav.muc_nuoc((1, 0.045), (m["xa_nuoc"] - 14, 0.045), (m["xa_nuoc"] + 34, 0.105), (CAT_LOOP - 1, 0.105), (CAT_LOOP, 0.045))
-    lav.chay((1, 1), (m["xa_nuoc"] + 34, 1), (m["xa_nuoc"] + 44, 0), (CAT_LOOP - 1, 0), (CAT_LOOP, 1))
+    lav.muc_nuoc((1, 0.062), (m["xa_nuoc"], 0.062), (m["xa_nuoc"] + 38, 0.105), (CAT_LOOP - 1, 0.105), (CAT_LOOP, 0.062))
+    lav.chay((1, 0), (m["xa_nuoc"] - 2, 0), (m["xa_nuoc"] + 1, 2.0), (m["xa_nuoc"] + 32, 2.0), (m["xa_nuoc"] + 40, 0))
 
     dao1 = BaiPhoiNang(b)
     add_prop(dao1.root, m["xay_dao"] + 4, "drop_bounce", height=0.70, duration=18)
@@ -148,36 +148,63 @@ def rua_duc(b, dao1, dao2):
     mat, deck1, deck2 = T(NUOC), dao1.mat_bai + r.dung, dao2.mat_bai + r.dung
 
     def tren_lavabo(f):
-        """Held just above the basin: first and last frame of the film."""
+        """Hanging above the basin, face to the camera: first and last frame of the film."""
         den_ve_dau(r, f)
-        r.dat_vi_tri(f, (LX - 0.045, -0.030, T(0.270)), 20)
-        r.a["nga"][f if f > 1 else 0:] = 8
-        r.a["co"][f if f > 1 else 0:] = 1.3
+        r.dat_vi_tri(f, (LX - 0.006, 0.012, T(0.350)), -74)
+        i = f if f > 1 else 0
+        r.a["nga"][i:], r.a["co"][i:], r.a["mieng"][i:] = 14, 1.25, 16
 
-    # 1. dropped into the basin while the tap runs
+    # 1. HOOK. Falls together with the camera, hits the shallow water in half a second
     tren_lavabo(1)
-    r._dap_chan(1, 20, 8, 1.0)
-    r.den("z", 2, 13, T(SAN) + r.dung + 0.004)
-    r.den("nga", 4, 16, 0)
-    gon_song(LX - 0.045, -0.030, T(0.045), 11, manh=0.55, trong=(LX - 0.15, LX + 0.15, -0.11, 0.11))
-    r.den("co", 14, 26, 1.0)
+    san, hit = T(SAN) + r.dung + 0.004, 15
+    r._dap_chan(1, 24, 7, 1.15)
+    fall = np.clip(np.arange(-1, hit - 1) / (hit - 2), 0, 1)
+    r.a["z"][1:hit + 1] = T(0.350) - (T(0.350) - san) * fall ** 2
+    r.a["z"][hit:] = san
+    r.den("nga", hit - 2, hit + 6, 0)
+    gon_song(LX - 0.006, 0.012, T(0.062), hit - 1, manh=0.8, giot=34, trong=(LX - 0.13, LX + 0.13, -0.11, 0.11), bung=1.5)
+    r.den("mieng", hit + 4, hit + 14, 0)
+    r.den("co", hit, hit + 6, 0.6)
+    r.den("co", hit + 7, hit + 13, 1.0)
+    # no room at all: every turn ends against the porcelain
+    r.boi_cung_thanh(hit + 7, 32, 46, (LX + 0.052, -0.004, san))
+    r.boi_cung_thanh(47, 60, 74, (LX - 0.052, 0.010, san))
+    r._dap_chan(34, 46, 8, 0.8)
+    r._dap_chan(62, 78, 8, 0.8)
+    # full blast on the shell: spun round like a leaf, then afloat
     f = m["xa_nuoc"]
-    r.bo(22, f + 6, [(LX + 0.02, -0.05, T(SAN) + r.dung + 0.003), (LX + 0.07, -0.01, T(SAN) + r.dung + 0.003), (LX + 0.02, 0.04, T(0.048))], nhip=11)
-    r.boi(f + 7, m["moi_dau"] - 2, vong(LX, 0, 0.075, 0.042, T(0.086), 70, 0.8), nhip=13)
+    r.den("x", 72, f, LX + 0.004)
+    r.den("y", 72, f, 0.022)
+    turn = r.a["huong"][f]
+    for k in range(3):
+        gon_song(LX + 0.004, 0.020, T(0.070 + 0.012 * k), f + 1 + 9 * k, manh=0.8, giot=16, trong=(LX - 0.13, LX + 0.13, -0.11, 0.11), bung=0.8)
+    r.den("huong", f + 1, f + 32, turn + 400)
+    r.den("x", f + 4, f + 24, LX - 0.030)
+    r.den("y", f + 4, f + 24, -0.016)
+    r.den("z", f + 4, f + 34, T(0.086))
+    r.rung("nghieng", f, f + 36, 17, 12)
+    r.rung("nga", f, f + 36, 11, 15)
+    r._dap_chan(f, f + 34, 7, 1.1)
+    r.den("co", f, f + 4, 0.55)
+    r.den("co", f + 14, f + 26, 1.15)
+    r.den("mieng", f + 14, f + 20, 14)
+    r.den("mieng", f + 30, f + 38, 0)
+    r.boi(f + 35, m["moi_dau"] - 2, [(LX + 0.02, -0.035, T(0.086)), (LX + 0.06, 0.0, T(0.086))], nhip=12)
     # 2. happy laps
-    r.boi(m["moi_dau"] - 1, m["nhung_chi"] - 2, vong(LX, 0, 0.088, 0.048, T(0.086), 0, 3.2), nhip=10, manh=1.15)
+    r.boi(m["moi_dau"] - 1, m["nhung_chi"] - 2, vong(LX, 0, 0.066, 0.040, T(0.086), 0, 3.2), nhip=10, manh=1.15)
     # 3. two strokes and bump, twice
     f = m["nhung_chi"] - 1
-    r.boi(f, m["hai_sai"] - 2, [(LX - 0.02, 0.045, T(0.086)), (LX - 0.085, 0.01, T(0.086))], nhip=18, manh=0.7, huong_cuoi=-5)
+    r.boi(f, m["hai_sai"] - 2, [(LX - 0.01, 0.035, T(0.086)), (LX - 0.055, 0.008, T(0.086))], nhip=18, manh=0.7, huong_cuoi=-5)
     r.den("mi", f + 20, f + 40, 0.35)
     r.den("mi", m["hai_sai"] - 6, m["hai_sai"], 0.0)
-    r.boi_cung_thanh(m["hai_sai"] - 1, m["cung"], m["dung_thanh"] + 6, (LX + 0.110, -0.012, T(0.086)))
+    r.boi_cung_thanh(m["hai_sai"] - 1, m["cung"], m["dung_thanh"] + 6, (LX + 0.070, -0.010, T(0.086)))
     f = m["dung_thanh"] + 7
-    r.boi_cung_thanh(f, f + 10, CAT_DOI_BE - 2, (LX + 0.110, -0.004, T(0.086)))
+    r.boi_cung_thanh(f, f + 10, CAT_DOI_BE - 2, (LX + 0.070, -0.004, T(0.086)))
     r.den("mi", f + 32, f + 40, 0.5)
     r.rung("z", f + 14, CAT_DOI_BE - 1, 0.003, 26)
     r._dap_chan(f + 14, CAT_DOI_BE - 1, 24, 0.5)
-    r.giu_trong_chau(30, CAT_DOI_BE - 1, (LX, 0), *long_chau(0.086), T(SAN))
+    r.giu_trong_chau(hit + 1, m["xa_nuoc"] - 1, (LX, 0), *long_chau(0.062), T(SAN))
+    r.giu_trong_chau(m["xa_nuoc"], CAT_DOI_BE - 1, (LX, 0), *long_chau(0.086), T(SAN))
 
     # 4. the big tank: lowered in, water rises, rolls over and rights itself
     den_ve_dau(r, CAT_DOI_BE)
@@ -489,8 +516,8 @@ def rua_duc_tiep(r, cai, b, dao1, dao2):
 
     # loop: back above the basin, exactly as in frame 1
     den_ve_dau(r, CAT_LOOP)
-    r.dat_vi_tri(CAT_LOOP, (LX - 0.045, -0.030, T(0.270)), 20)
-    r.a["nga"][CAT_LOOP:], r.a["co"][CAT_LOOP:] = 8, 1.3
+    r.dat_vi_tri(CAT_LOOP, (LX - 0.006, 0.012, T(0.350)), -74)
+    r.a["nga"][CAT_LOOP:], r.a["co"][CAT_LOOP:], r.a["mieng"][CAT_LOOP:] = 14, 1.25, 16
     r._dap_chan(CAT_LOOP, TONG, 8, 1.0)
     r.rung("z", CAT_LOOP, TONG, 0.010, 17)
 
@@ -571,12 +598,13 @@ def ke_hoach_bay(b):
     wide, cheo, trai = goc_toan_canh(b), goc_cheo(b), goc_cheo(b, "trai")
     gan, low, top = goc_cheo(b, gan=True), goc_can_mat_cat(b), goc_tu_tren(b)
     bon = g(cheo, x=LX, y=0.0, z=0.10)
-    mo_dau = g(bon, z=0.12, az=30, el=27, d=1.30)
+    mo_dau = g(bon, z=0.10, az=-20, el=22, d=0.36)
     lavabo = [
-        (1, mo_dau, 0.10, 0), (30, g(bon, az=24, el=43, d=1.12), 0.25, 0), (m["xa_nuoc"] + 20, g(bon, az=12, el=46, d=1.00), 0.25, 0),
-        (m["moi_dau"] + 20, g(bon, az=-4, el=45, d=0.92), 0.30, 0), (m["moi_dau"] + 70, g(bon, az=-22, el=43, d=0.86), 0.35, 0),
-        (m["nhung_chi"] + 10, g(bon, az=-6, el=45, d=0.80), 0.45, 0), (m["cung"] - 8, g(bon, az=10, el=46, d=0.64), 0.75, 0),
-        (m["dung_thanh"] + 18, g(bon, az=20, el=44, d=0.52), 0.85, 0), (CAT_DOI_BE - 1, g(bon, az=4, el=48, d=0.58), 0.80, 0)]
+        (1, mo_dau, 1.0, 0), (9, g(bon, az=-19, el=32, d=0.37), 1.0, 0), (17, g(bon, z=0.08, az=-12, el=56, d=0.52), 0.75, 0), (32, g(bon, z=0.08, az=2, el=60, d=0.72), 0.35, 0),
+        (60, g(bon, z=0.08, az=-12, el=54, d=0.66), 0.45, 0), (m["xa_nuoc"] + 4, g(bon, z=0.10, az=4, el=47, d=0.80), 0.35, 0), (m["xa_nuoc"] + 32, g(bon, az=20, el=46, d=0.68), 0.50, 0),
+        (m["moi_dau"] + 20, g(bon, az=2, el=48, d=0.78), 0.30, 0), (m["moi_dau"] + 70, g(bon, az=-22, el=46, d=0.74), 0.35, 0),
+        (m["nhung_chi"] + 10, g(bon, az=-6, el=46, d=0.70), 0.45, 0), (m["cung"] - 8, g(bon, az=10, el=46, d=0.56), 0.75, 0),
+        (m["dung_thanh"] + 18, g(bon, az=20, el=45, d=0.46), 0.85, 0), (CAT_DOI_BE - 1, g(bon, az=4, el=48, d=0.51), 0.80, 0)]
     be_lon = [
         (CAT_DOI_BE, wide, 0.0, 0), (CAT_DOI_BE + 34, g(wide, az=4, el=15, d=3.3), 0.10, 0), (m["do_nuoc"] + 20, g(wide, z=0.20, az=12, el=12, d=2.0), 0.35, 0),
         (m["lat_ngua"] - 4, g(low, z=0.14, az=8, el=8, d=0.95), 0.80, 0), (m["xoay_nguoi"] + 8, g(low, z=0.14, az=-8, el=9, d=0.86), 0.80, 0),
@@ -620,7 +648,7 @@ def ke_hoach_bay(b):
         (CAT_VAI_HOM, g(cheo, x=0.40, y=0.08, z=0.28, az=-22, el=11, d=0.72), 0, 0.55), (m["duoi_cuoi"] + 10, g(cheo, x=0.39, y=0.08, z=0.28, az=-6, el=11, d=0.62), 0, 0.50),
         (m["tu_mot"] - 10, g(cheo, x=0.30, y=0.05, z=0.28, az=8, el=12, d=1.00), 0, 0.35), (m["tu_mot"] + 60, g(cheo, x=0.05, y=0.0, z=0.27, az=10, el=14, d=2.35), 0, 0.05),
         (CAT_LOOP - 20, g(wide, az=2, el=16, d=3.95), 0, 0), (CAT_LOOP - 1, wide, 0, 0)]
-    loop = [(CAT_LOOP, g(bon, z=0.14, az=50, el=22, d=1.95), 0.05, 0), (TONG, mo_dau, 0.10, 0)]
+    loop = [(CAT_LOOP, g(bon, z=0.16, az=-46, el=30, d=1.45), 0.15, 0), (TONG, mo_dau, 1.0, 0)]
     return [lavabo, be_lon, vai_tuan, vai_hom, loop]
 
 
@@ -632,7 +660,12 @@ def duong_bay(plans, duc, cai):
         k /= k.sum()
         for plan in plans:                                  # never smooth across a cut
             a, z = plan[0][0] - 1, plan[-1][0]
-            h[a:z] = np.stack([np.convolve(np.pad(h[a:z, i], 24, "edge"), k, "valid") for i in range(3)], 1)
+            raw = h[a:z].copy()
+            h[a:z] = np.stack([np.convolve(np.pad(raw[:, i], 24, "edge"), k, "valid") for i in range(3)], 1)
+            if a == 0:                                      # the hook: stay glued to the fall, relax after it
+                near = np.stack([np.convolve(np.pad(raw[:, i], 2, "edge"), (0.1, 0.2, 0.4, 0.2, 0.1), "valid") for i in range(3)], 1)
+                u = np.clip((np.arange(z) - 14) / 26, 0, 1)[:, None]
+                h[a:z] = near + (h[a:z] - near) * u * u * (3 - 2 * u)
         return h
 
     hd, hc = head(duc), head(cai)

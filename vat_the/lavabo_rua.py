@@ -7,7 +7,7 @@ from loi.hinh_khoi import box, disc, ellipsoid
 from loi.vat_lieu_toon import flat, toon, toon_wood
 from vat_the.khoi_phu_tro import goc_rong, khoa_gia_tri, ong, tron_xoay, tu_bmesh, vat_lieu_mo
 
-RX, RY, CAO = 0.250, 0.180, 0.160       # outer half axes, height
+RX, RY, CAO = 0.200, 0.152, 0.155       # outer half axes, height
 SAN = 0.016                             # inner floor above the counter
 
 
@@ -48,15 +48,16 @@ class Lavabo:
         disc("lo_xa", 0.012, 0.002, (0, 0.0, SAN + 0.0055), toon("#59636B"), axis="Z", outline=False, parent=root)
 
         # tap: swan neck from behind the basin
-        ty, self.voi = 0.225, (0.0, 0.060)
+        ty, self.voi = 0.198, (0.0, 0.045)
         disc("de_voi", 0.030, 0.018, (0, ty, 0.009), steel, axis="Z", thickness=0.004, parent=root)
-        ong("co_voi", [(0, ty, 0.01), (0, ty, 0.20), (0, ty - 0.035, 0.295), (0, 0.105, 0.300), (0, 0.060, 0.262)], 0.0135, steel, parent=root, sides=14)
+        ong("co_voi", [(0, ty, 0.01), (0, ty, 0.20), (0, ty - 0.035, 0.295), (0, 0.090, 0.300), (0, 0.045, 0.262)], 0.0135, steel, parent=root, sides=14)
         ong("tay_voi", [(0.0, ty, 0.055), (0.062, ty, 0.080)], 0.0085, steel, parent=root)
         self.day_voi = 0.255
         mat, self.dong = vat_lieu_mo("tia_nuoc", "#BDE9F5", 0.75)
         stream = tron_xoay("tia_nuoc", [(0.0105, 0.0), (0.0085, 1.0)], mat, (0, self.voi[1], SAN), root, 14, outline=False)
         stream.scale = (1, 1, self.day_voi - SAN)
         stream.visible_shadow = False
+        self.tia = stream
         # water: a unit oval sheet, scaled to the basin at its level
         mat2, self.do_trong = vat_lieu_mo("nuoc_lavabo", "#6FC3DA", 0.42)
         self.nuoc = tron_xoay("nuoc_lavabo", [(1.0, 0.0), (0.001, 0.0)], mat2, parent=root, outline=False)
@@ -90,8 +91,11 @@ class Lavabo:
                 self.nuoc.keyframe_insert("scale", frame=fr)
 
     def chay(self, *keys):
-        """Running water: (frame, strength 0..1), ..."""
-        khoa_gia_tri(self.dong.outputs[0], *((f, 0.75 * v) for f, v in keys))
+        """Running water: (frame, strength), ...  1 = a normal jet, 2 = full blast."""
+        khoa_gia_tri(self.dong.outputs[0], *((f, 0.80 * min(v, 1.0)) for f, v in keys))
+        for f, v in keys:                       # strength above 1 = a thicker jet
+            self.tia.scale[0] = self.tia.scale[1] = max(v, 0.05)
+            self.tia.keyframe_insert("scale", frame=f)
 
 
 def _dat(size, loc):
