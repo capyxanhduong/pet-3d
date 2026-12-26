@@ -108,7 +108,11 @@ const Symbol: React.FC<{kind: KyHieu; size: number; colour: string; angle: numbe
   return svg(<Stroke d="M50 6a44 44 0 1 1-.1 0z" color={colour} width={6} dash="20 17" />, {rotate: `${frame * 1.5}deg`});
 };
 
-export const CalloutPill: React.FC<Callout & {x: number; y: number}> = (c) => {
+export const CalloutPill: React.FC<Callout & {x: number; y: number}> = (props) => {
+  const frame = useCurrentFrame();
+  const path = props.duong_di;
+  const [x, y] = path?.length ? path[Math.min(frame, path.length - 1)] : [props.x, props.y];
+  const c = {...props, x, y};
   if (c.type === 'bieu_tuong') {
     const size = c.co ?? (c.ky_hieu === 'vong_tron' || c.ky_hieu === 'trai_tim' ? 84 : 72);
     return (

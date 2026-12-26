@@ -67,7 +67,18 @@ def make_sfx():
         knock = sosfilt(butter(2, 900, fs=RATE, output="sos"), rng.standard_normal(len(t))) * np.exp(-t * 70)
         return body + 0.8 * knock
 
-    for name, build in (("bup", pop), ("vut", whoosh), ("ting", ding), ("bich", thud)):
+    def splash():
+        t = time(0.55)
+        low = sosfilt(butter(2, (180, 1400), "band", fs=RATE, output="sos"), rng.standard_normal(len(t))) * np.exp(-t * 9)
+        spray = sosfilt(butter(2, 2500, "high", fs=RATE, output="sos"), rng.standard_normal(len(t)))
+        return low + 0.16 * spray * np.exp(-t * 6) * np.clip(t * 25, 0, 1) + 0.5 * np.sin(2 * np.pi * (190 * t - 130 * t ** 2)) * np.exp(-t * 14)
+
+    def scratch():
+        t = time(0.30)
+        grit = sosfilt(butter(2, (1400, 5200), "band", fs=RATE, output="sos"), rng.standard_normal(len(t)))
+        return grit * (np.sin(np.pi * np.clip(t / 0.13, 0, 1)) + 0.8 * np.sin(np.pi * np.clip((t - 0.15) / 0.14, 0, 1)))
+
+    for name, build in (("bup", pop), ("vut", whoosh), ("ting", ding), ("bich", thud), ("tom", splash), ("cao", scratch)):
         path = SFX_DIR / f"{name}.wav"
         if path.exists():
             continue

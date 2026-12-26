@@ -54,7 +54,7 @@ Font **Be Vietnam Pro 800**, đóng gói sẵn trong dự án (không tải mạ
 | `chu_thich`, `kieu: "chu_noi"` | Chữ đậm `44 px` có viền, không nền | như trên | `dem` (chữ trắng viền đen), `mau` |
 | `bieu_tuong` | SVG nét đậm viền tối, `56–84 px`, có chuyển động | **bắt buộc** `x`, `y` | `ky_hieu`: `cham_than`, `dau_x`, `trai_tim`, `song_mui`, `mui_ten` (`goc_do`), `vong_tron` (`co` lớn tùy ý); `mau` |
 
-Đồ họa đứng yên trên màn hình, không bám vật khi máy quay di chuyển: đặt nhãn bám vật trong đoạn máy gần như đứng.
+Mặc định đồ họa đứng yên trên màn hình. Muốn bám vật khi máy bay, thêm `duong_di`: danh sách `[x, y]`, đúng một điểm cho mỗi khung hiển thị.
 - Video nền và PiP dùng `OffthreadVideo`; `xuat_2d.py` render với `--concurrency=2`.
 
 ## 4b. Âm thanh (code: `cong_cu/tron_am_thanh.py`)

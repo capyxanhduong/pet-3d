@@ -61,6 +61,12 @@ def check_callout(item):
     for axis, limit in (("x", 1080), ("y", 1920)):
         if axis in item and not 0 <= item[axis] <= limit:
             fail(f"{kind}: {axis}={item[axis]} is outside 0..{limit}")
+    path = item.get("duong_di")
+    if path is not None:
+        span = item["end_frame"] - item["start_frame"]
+        if len(path) != span or not all(0 <= x <= 1080 and 0 <= y <= 1920 for x, y in path):
+            fail(f"{kind}: duong_di needs {span} on-screen [x, y] points, got {len(path)}")
+        item["x"], item["y"] = path[0]
     if kind == "bieu_tuong":
         if item.get("ky_hieu") not in SYMBOLS:
             fail(f"bieu_tuong: ky_hieu must be one of {SYMBOLS}, got {item.get('ky_hieu')}")

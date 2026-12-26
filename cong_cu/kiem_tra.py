@@ -13,6 +13,8 @@ Exit code is non-zero if any gate fails. Needs <file>.meta.json (loi.canh_co_ban
 
 A pet marks its head with pet["head_verts"] (vertex indices) or pet["head_obj"] (object name, for rigs
 made of several parts). A prop with prop["appear_frame"] (set by add_prop) is ignored before that frame.
+tank["nghi_z"] (world z of the surface it lands on): while the tank hangs above it, only its walls are solid
+and animals are checked against that surface.
 scene["pov_frames"] = [first, last, ...]: the lens is the animal's eye, so gate 1 skips the pet head there.
 scene["is_pip"] = True: no tank or label needed, and a prop may stand in for the pet as the subject.
 """
@@ -148,6 +150,14 @@ def outside_safe(points):
     return None
 
 
+def hits(solid, c, rel, rest):
+    """tank_hits(), except that a tank still in the air has no floor of its own."""
+    in_wall, under = tank_hits(solid - c, rel)
+    if rest is not None and c[2] > rest + 0.002:
+        under = solid[:, 2] < rest - 0.008
+    return in_wall, under
+
+
 previous = {}
 for frame in range(scene.frame_start, scene.frame_end + 1):
     scene.frame_set(frame)
@@ -157,7 +167,7 @@ for frame in range(scene.frame_start, scene.frame_end + 1):
     boxes = []
     for tank in tanks:
         c = np.array(tank.evaluated_get(dg).matrix_world.translation)
-        boxes.append((c, list(tank["bounds"])))
+        boxes.append((c, list(tank["bounds"]), tank.get("nghi_z")))
         tracked[tank.name] = (c, tank.hide_render)
         if frame in establishing:
             bad = outside_safe(world_points(tank, dg))
@@ -177,8 +187,8 @@ for frame in range(scene.frame_start, scene.frame_end + 1):
             if bad:
                 errors[1].append((frame, f"{prop.name} {bad}"))
         solid = world_points(prop, dg, edges=True) if boxes else None
-        for c, rel in boxes:
-            in_wall, under = tank_hits(solid - c, rel)
+        for c, rel, rest in boxes:
+            in_wall, under = hits(solid, c, rel, rest)
             if in_wall.any() or under.any():
                 errors[3].append((frame, f"{prop.name}: {int(in_wall.sum())} in wall, "
                                          f"{int(under.sum())} under floor"))
@@ -201,8 +211,8 @@ for frame in range(scene.frame_start, scene.frame_end + 1):
             if bad:
                 errors[1].append((frame, f"{pet.name} {bad}"))
         solid = world_points(pet, dg, edges=True) if boxes else None
-        for c, rel in boxes:
-            in_wall, under = tank_hits(solid - c, rel)
+        for c, rel, rest in boxes:
+            in_wall, under = hits(solid, c, rel, rest)
             if in_wall.any() or under.any():
                 errors[3].append((frame, f"{pet.name}: {int(in_wall.sum())} points in wall, "
                                          f"{int(under.sum())} under floor"))

@@ -105,6 +105,11 @@ scene["establishing_frames"] = [first, last]         # khung phải thấy trọ
 save_blend(ROOT / "bo_nho_dem" / "tapXX.blend")            # ghi kèm tapXX.meta.json (kiem_tra và xuat_video đọc)
 ```
 - Gắn role cho `kiem_tra.py`: `obj["role"]` = `pet` (kèm `radius` nếu bò theo curve, và `head_verts` hoặc `head_obj` = tên object đầu cho rig nhiều mảnh như rùa), `tank`, `prop`, `camera`. Asset và core tự gắn; asset mới phải tự gắn.
+- Bể được hạ từ trên xuống: đặt `tank["nghi_z"] = TOP_Z` để `kiem_tra.py` không coi khoảng không dưới bể là sàn.
+- Đồ họa phải bám vật khi máy bay: thêm `duong_di` (mỗi khung một cặp `[x, y]`) vào callout. Tập 1 tự tính từ quỹ đạo camera.
+- Kho dùng lại trong `vat_the/`: `rua_nuoc` (diễn xuất + `giu_trong()` tự đẩy thú khỏi kính), `chau_nhua_rua`, `bai_phoi_nang`, `den_suoi_uvb`, `vien_thuc_an` (kèm `gon_song`), `may_loc_nuoc`, `nap_luoi`, `chen_nuoc`, `ran_ngo`.
+- Mẫu tập hoàn chỉnh: `tap/tap01_rua/`. Chạy `canh_chinh.py`, rồi `dien_nhip_phim.py`. Mọi mốc lấy bằng `moc("cụm từ trong lời đọc")`, không gõ số khung tay.
+- Quay qua thành bể vào bãi cao: góc `elevation` dưới 15° hoặc trên 40°, nếu không thanh viền trước cắt ngang thú.
 - PiP: `init_scene(frames, pip=True)` đặt `scene["is_pip"]`, khung ngang `1216×720`, không cần bể và tem; vẫn phải có `pet` hoặc `prop`.
 - Mẫu chuẩn: `canh_test/test01_ran_vuot_be.py`, `vat_the/ran_ngo.py`.
 
